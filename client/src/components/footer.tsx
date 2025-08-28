@@ -22,20 +22,20 @@ export default function Footer() {
               전주공업고등학교
             </h3>
             <p className="text-gray-300 mb-6 leading-relaxed" data-testid="text-school-description">
-              직업교육을 선도하는 세계 최고의 명품 마이스터고 졸업생 이력관리시스템
+              직업교육을 선도하는 세계 최고의 명품 특성화고 졸업생 이력관리시스템
             </p>
             <div className="space-y-3 text-gray-300">
               <div className="flex items-center" data-testid="contact-address">
                 <i className="fas fa-map-marker-alt w-5 text-primary"></i>
-                <span className="ml-3">전라북도 전주시 덕진구 백제대로 783</span>
+                <span className="ml-3">전북특별자치도 전주시 덕진구 여산로 101</span>
               </div>
               <div className="flex items-center" data-testid="contact-phone">
                 <i className="fas fa-phone w-5 text-primary"></i>
-                <span className="ml-3">063-210-9350</span>
+                <span className="ml-3">063-210-9390</span>
               </div>
               <div className="flex items-center" data-testid="contact-email">
                 <i className="fas fa-envelope w-5 text-primary"></i>
-                <span className="ml-3">dreamstart@jt.hs.kr</span>
+                <span className="ml-3">dreambridge</span>
               </div>
             </div>
           </div>

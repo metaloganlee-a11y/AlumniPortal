@@ -11,7 +11,7 @@ export default function HeroSection() {
               <span className="text-yellow-300">졸업생 네트워크</span>
             </h1>
             <p className="text-xl text-blue-100 mb-8 leading-relaxed" data-testid="text-hero-description">
-              전북기계공고 졸업생의 성공적인 진로와 지속적인 성장을 지원합니다. 
+              전주공고 졸업생의 성공적인 진로와 지속적인 성장을 지원합니다. 
               풍부한 네트워크를 통해 새로운 기회를 발견하세요.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
