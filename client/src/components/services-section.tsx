@@ -51,6 +51,55 @@ export default function ServicesSection() {
       description: "개인 이력과 경력 현황을 체계적으로 관리하고 업데이트할 수 있습니다.",
       color: "service-teal",
       textColor: "text-teal-600"
+    },
+    {
+      icon: "fas fa-calendar-check",
+      title: "취업박람회정보",
+      description: "다양한 취업박람회 및 채용행사 정보를 제공하여 직접 만날 수 있는 기회를 제공합니다.",
+      color: "bg-emerald-600",
+      textColor: "text-emerald-600"
+    },
+    {
+      icon: "fas fa-certificate",
+      title: "기술자격증 지원",
+      description: "산업 기술자격증 취득을 위한 정보제공, 교육과정 안내 및 지원 서비스를 제공합니다.",
+      color: "bg-amber-600",
+      textColor: "text-amber-600"
+    },
+    {
+      icon: "fas fa-rocket",
+      title: "창업지원서비스",
+      description: "창업 아이디어 발굴부터 사업계획서 작성, 투자유치까지 창업 전 과정을 지원합니다.",
+      color: "bg-rose-600",
+      textColor: "text-rose-600"
+    },
+    {
+      icon: "fas fa-globe-asia",
+      title: "지역내 해외기업 취업지원",
+      description: "지역에 소재한 해외기업 및 글로벌 기업 취업을 위한 정보와 지원을 제공합니다.",
+      color: "bg-cyan-600",
+      textColor: "text-cyan-600"
+    },
+    {
+      icon: "fas fa-robot",
+      title: "이력서 첨삭 서비스",
+      description: "AI 및 전문가 지원을 통한 이력서 작성 및 첨삭 서비스로 완벽한 이력서를 만들어보세요.",
+      color: "bg-violet-600",
+      textColor: "text-violet-600"
+    },
+    {
+      icon: "fas fa-industry",
+      title: "산업체 견학 프로그램",
+      description: "실제 현장 경험을 통해 산업 동향을 파악하고 취업 기회를 탐색할 수 있습니다.",
+      color: "bg-slate-600",
+      textColor: "text-slate-600"
+    },
+    {
+      icon: "fas fa-brain",
+      title: "맞춤형 채용 AI 추천",
+      description: "최신 채용정보와 개인 성향 분석을 통한 AI 맞춤형 채용정보 추천 서비스를 제공합니다.",
+      color: "bg-pink-600",
+      textColor: "text-pink-600"
     }
   ];
 
