@@ -59,7 +59,7 @@ export default function SuccessStories() {
             성공 스토리
           </h2>
           <p className="text-xl text-muted-foreground" data-testid="text-stories-description">
-            전주공고 졸업생들의 다양한 성공 사례를 만나보세요
+            전북기계공고 졸업생들의 다양한 성공 사례를 만나보세요
           </p>
         </div>
 

@@ -25,7 +25,7 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center space-x-4">
-            <div className="text-2xl font-bold text-primary" data-testid="logo">Dream Bridge</div>
+            <div className="text-2xl font-bold text-primary" data-testid="logo">꿈틀</div>
             <div className="hidden md:block text-sm text-muted-foreground">
               전주공업고등학교 졸업생 네트워크
             </div>

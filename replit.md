@@ -1,8 +1,8 @@
-# DREEAM BRIDGE - 전주공업고등학교 졸업생 네트워크
+# 꿈틀 - 전주공업고등학교 졸업생 네트워크
 
 ## Overview
 
-Dream Bridge is a comprehensive alumni network platform for Jeonju Technical High School graduates. The application serves as a career support system that connects alumni, provides job placement services, career counseling, and educational programs. The platform aims to facilitate networking between graduates and support their professional development through various services including employment information, mentoring opportunities, and document issuance.
+꿈틀 is a comprehensive alumni network platform for Jeonju Technical High School graduates. The application serves as a career support system that connects alumni, provides job placement services, career counseling, and educational programs. The platform aims to facilitate networking between graduates and support their professional development through various services including employment information, mentoring opportunities, and document issuance.
 
 ## User Preferences
 
