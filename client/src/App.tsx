@@ -65,6 +65,22 @@ function DashboardRouter() {
   }
 }
 
+function HomeOrDashboard() {
+  const { user, isLoading } = useAuth();
+
+  if (isLoading) {
+    return <LoadingScreen />;
+  }
+
+  // 로그인된 사용자는 대시보드로 리다이렉트
+  if (user) {
+    return <DashboardRouter />;
+  }
+
+  // 로그인되지 않은 사용자는 홈페이지 표시
+  return <Home />;
+}
+
 function Router() {
   const { isLoading } = useAuth();
 
@@ -75,12 +91,22 @@ function Router() {
   return (
     <Switch>
       {/* 메인 페이지 - 로그인 상태에 따라 홈 또는 대시보드 */}
-      <Route path="/" component={Home} />
+      <Route path="/" component={HomeOrDashboard} />
       
       {/* 로그인 관련 페이지 */}
       <Route path="/login" component={KakaoLogin} />
       <Route path="/test-login" component={TestLogin} />
       <Route path="/dashboard" component={DashboardRouter} />
+      
+      {/* 관리자 전용 페이지 */}
+      <Route path="/admin">
+        {() => {
+          const { user } = useAuth();
+          if (!user) return <KakaoLogin />;
+          if (user.userType !== 'admin') return <div className="p-8 text-center"><h1 className="text-2xl font-bold text-red-600">접근 권한이 없습니다</h1><p className="text-gray-600 mt-2">관리자만 접근 가능합니다.</p></div>;
+          return <AdminDashboard />;
+        }}
+      </Route>
       
       {/* 모든 서비스 페이지 - 로그인 없이 접근 가능 */}
       <Route path="/jobs" component={JobsPage} />
