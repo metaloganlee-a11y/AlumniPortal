@@ -1,13 +1,16 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { MessageCircle } from 'lucide-react';
+import { MessageCircle, User, GraduationCap, Building, Shield } from 'lucide-react';
+import { apiRequest } from '@/lib/queryClient';
 
 export function KakaoLogin() {
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const [selectedUserType, setSelectedUserType] = useState('student');
+  const { login, refreshUser } = useAuth();
   const { toast } = useToast();
 
   const handleKakaoLogin = async () => {
@@ -43,6 +46,55 @@ export function KakaoLogin() {
     }
   };
 
+  const handleDevLogin = async () => {
+    setIsLoading(true);
+    try {
+      const res = await apiRequest('POST', '/api/auth/dev-login', {
+        userType: selectedUserType
+      });
+      
+      if (res.ok) {
+        await refreshUser();
+        toast({
+          title: '개발 로그인 성공',
+          description: `${selectedUserType} 계정으로 로그인되었습니다.`,
+        });
+      } else {
+        throw new Error('Dev login failed');
+      }
+    } catch (error) {
+      toast({
+        title: '개발 로그인 실패',
+        description: '개발 로그인 중 오류가 발생했습니다.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const getUserTypeIcon = (type: string) => {
+    switch (type) {
+      case 'student': return <User className="w-4 h-4" />;
+      case 'graduate': return <GraduationCap className="w-4 h-4" />;
+      case 'teacher': return <User className="w-4 h-4" />;
+      case 'company': return <Building className="w-4 h-4" />;
+      case 'admin': return <Shield className="w-4 h-4" />;
+      default: return <User className="w-4 h-4" />;
+    }
+  };
+
+  const getUserTypeLabel = (type: string) => {
+    switch (type) {
+      case 'student': return '재학생';
+      case 'graduate': return '졸업생';
+      case 'teacher': return '교사';
+      case 'company': return '기업';
+      case 'admin': return '관리자';
+      default: return type;
+    }
+  };
+
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-4" data-testid="login-page">
       <Card className="w-full max-w-md" data-testid="login-card">
@@ -67,6 +119,70 @@ export function KakaoLogin() {
             <MessageCircle className="w-5 h-5 mr-2" />
             {isLoading ? '로그인 중...' : '카카오톡으로 로그인'}
           </Button>
+          
+          <div className="relative">
+            <div className="absolute inset-0 flex items-center">
+              <span className="w-full border-t" />
+            </div>
+            <div className="relative flex justify-center text-xs uppercase">
+              <span className="bg-white px-2 text-muted-foreground">
+                개발 테스트
+              </span>
+            </div>
+          </div>
+
+          <div className="space-y-3">
+            <Select value={selectedUserType} onValueChange={setSelectedUserType}>
+              <SelectTrigger data-testid="select-user-type">
+                <SelectValue placeholder="사용자 유형 선택" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="student">
+                  <div className="flex items-center">
+                    {getUserTypeIcon('student')}
+                    <span className="ml-2">재학생</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="graduate">
+                  <div className="flex items-center">
+                    {getUserTypeIcon('graduate')}
+                    <span className="ml-2">졸업생</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="teacher">
+                  <div className="flex items-center">
+                    {getUserTypeIcon('teacher')}
+                    <span className="ml-2">교사</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="company">
+                  <div className="flex items-center">
+                    {getUserTypeIcon('company')}
+                    <span className="ml-2">기업</span>
+                  </div>
+                </SelectItem>
+                <SelectItem value="admin">
+                  <div className="flex items-center">
+                    {getUserTypeIcon('admin')}
+                    <span className="ml-2">관리자</span>
+                  </div>
+                </SelectItem>
+              </SelectContent>
+            </Select>
+            
+            <Button
+              onClick={handleDevLogin}
+              disabled={isLoading}
+              variant="outline"
+              className="w-full"
+              data-testid="button-dev-login"
+            >
+              {getUserTypeIcon(selectedUserType)}
+              <span className="ml-2">
+                {isLoading ? '로그인 중...' : `${getUserTypeLabel(selectedUserType)}으로 테스트 로그인`}
+              </span>
+            </Button>
+          </div>
           
           <div className="text-center text-sm text-gray-500">
             <p>카카오톡 계정으로 간편하게 로그인하고</p>

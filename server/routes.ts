@@ -54,6 +54,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Session middleware
   app.use(session(sessionConfig));
 
+  // Development only - Test login endpoint
+  if (process.env.NODE_ENV === 'development') {
+    app.post("/api/auth/dev-login", async (req, res) => {
+      try {
+        const { userType = 'student' } = req.body;
+        
+        // Create or get test user
+        let user = await storage.getUserByKakaoId('dev-test-user');
+        
+        if (!user) {
+          const userData = {
+            kakaoId: 'dev-test-user',
+            email: 'test@jeonju-tech.kr',
+            name: '테스트 사용자',
+            profileImage: null,
+            userType: userType as any,
+            status: "active" as const,
+            isDetailProfileCompleted: true,
+          };
+          
+          user = await storage.createUser(userData);
+          
+          // Create test profile
+          const profileData = {
+            userId: user.id,
+            studentId: '2024001',
+            graduationYear: userType === 'graduate' ? 2020 : undefined,
+            major: '컴퓨터공학과',
+            currentStatus: userType === 'graduate' ? 'employed' : 'studying',
+            address: '전북 전주시',
+            currentCompany: userType === 'graduate' ? '테크기업' : undefined,
+            currentPosition: userType === 'graduate' ? '개발자' : undefined,
+            bio: '전주공고 출신 개발자입니다.',
+            skills: ['JavaScript', 'React', 'Node.js'],
+            interests: ['웹개발', '앱개발'],
+            goals: '풀스택 개발자가 되고 싶습니다.',
+          };
+          
+          await storage.createUserProfile(profileData);
+        }
+
+        // Store user in session
+        req.session.user = user;
+        
+        res.json({ 
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            profileImage: user.profileImage,
+            userType: user.userType,
+            isDetailProfileCompleted: user.isDetailProfileCompleted,
+          }
+        });
+      } catch (error) {
+        console.error("Dev login error:", error);
+        res.status(500).json({ error: "Dev login failed" });
+      }
+    });
+  }
+
   // Auth routes
   app.post("/api/auth/kakao-login", async (req, res) => {
     try {
