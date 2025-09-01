@@ -9,6 +9,8 @@ import { StudentDashboard } from "./components/dashboards/student-dashboard";
 import { TeacherDashboard } from "./components/dashboards/teacher-dashboard";
 import { CompanyDashboard } from "./components/dashboards/company-dashboard";
 import { AdminDashboard } from "./components/dashboards/admin-dashboard";
+import { UserProfilePage } from "@/components/profile/user-profile-page";
+import { UserConnectionSystem } from "@/components/network/user-connection-system";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
 import JobsPage from "@/pages/jobs";
@@ -129,19 +131,10 @@ function Router() {
       <Route path="/company-registration" component={CompanyRegistrationPage} />
       
       {/* 프로필 관련 페이지 */}
-      <Route path="/profile">
-        <div className="p-8 text-center">
-          <h1 className="text-2xl font-bold">프로필 관리</h1>
-          <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-        </div>
-      </Route>
-      
-      <Route path="/profile/complete">
-        <div className="p-8 text-center">
-          <h1 className="text-2xl font-bold">프로필 완성</h1>
-          <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-        </div>
-      </Route>
+      <Route path="/profile" component={UserProfilePage} />
+      <Route path="/profile/:userId" component={UserProfilePage} />
+      <Route path="/network" component={UserConnectionSystem} />
+      <Route path="/connections" component={UserConnectionSystem} />
       
       <Route component={NotFound} />
     </Switch>

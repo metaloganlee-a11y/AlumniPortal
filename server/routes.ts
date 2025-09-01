@@ -1166,13 +1166,62 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get users by type for management
+  app.get('/api/admin/users/type/:userType', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { userType } = req.params;
+      const { limit = 50, offset = 0 } = req.query;
+      const users = await storage.getUsersByTypeAdmin(userType, parseInt(limit as string), parseInt(offset as string));
+      
+      res.json({ users });
+    } catch (error) {
+      console.error('Get users by type error:', error);
+      res.status(500).json({ error: 'Failed to get users by type' });
+    }
+  });
+
+  // Update user (admin only)
+  app.put('/api/admin/users/:id', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { id } = req.params;
+      const updatedUser = await storage.updateUser(id, req.body);
+      res.json({ user: updatedUser });
+    } catch (error) {
+      console.error('Update user error:', error);
+      res.status(500).json({ error: 'Failed to update user' });
+    }
+  });
+
+  // Create user (admin only)
+  app.post('/api/admin/users', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const newUser = await storage.createUserAdmin(req.body);
+      res.json({ user: newUser });
+    } catch (error) {
+      console.error('Create user error:', error);
+      res.status(500).json({ error: 'Failed to create user' });
+    }
+  });
+
   app.delete('/api/admin/users/:id', requireAuth, async (req, res) => {
     try {
       if (req.session.user!.userType !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
       }
 
-      await storage.deleteUser(req.params.id);
+      await storage.deleteUserAdmin(req.params.id);
       res.json({ message: 'User deleted successfully' });
     } catch (error) {
       console.error('Delete user error:', error);
@@ -1229,6 +1278,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update job posting (admin only)
+  app.put('/api/admin/job-postings/:id', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { id } = req.params;
+      const updatedJob = await storage.updateJobPosting(id, req.body);
+      res.json({ jobPosting: updatedJob });
+    } catch (error) {
+      console.error('Update job posting error:', error);
+      res.status(500).json({ error: 'Failed to update job posting' });
+    }
+  });
+
+  // Create job posting (admin only)
+  app.post('/api/admin/job-postings', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const newJob = await storage.createJobPostingAdmin(req.body);
+      res.json({ jobPosting: newJob });
+    } catch (error) {
+      console.error('Create job posting error:', error);
+      res.status(500).json({ error: 'Failed to create job posting' });
+    }
+  });
+
   app.delete('/api/admin/job-postings/:id', requireAuth, async (req, res) => {
     try {
       if (req.session.user!.userType !== 'admin') {
@@ -1257,6 +1337,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Get posts error:', error);
       res.status(500).json({ error: 'Failed to get posts' });
+    }
+  });
+
+  // Update post (admin only)
+  app.put('/api/admin/posts/:id', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { id } = req.params;
+      const updatedPost = await storage.updatePost(id, req.body);
+      res.json({ post: updatedPost });
+    } catch (error) {
+      console.error('Update post error:', error);
+      res.status(500).json({ error: 'Failed to update post' });
+    }
+  });
+
+  // Create post (admin only)
+  app.post('/api/admin/posts', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const newPost = await storage.createPostAdmin(req.body);
+      res.json({ post: newPost });
+    } catch (error) {
+      console.error('Create post error:', error);
+      res.status(500).json({ error: 'Failed to create post' });
     }
   });
 
@@ -1291,13 +1402,44 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Update success story (admin only)
+  app.put('/api/admin/success-stories/:id', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { id } = req.params;
+      const updatedStory = await storage.updateSuccessStoryAdmin(id, req.body);
+      res.json({ successStory: updatedStory });
+    } catch (error) {
+      console.error('Update success story error:', error);
+      res.status(500).json({ error: 'Failed to update success story' });
+    }
+  });
+
+  // Create success story (admin only)
+  app.post('/api/admin/success-stories', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const newStory = await storage.createSuccessStoryAdmin(req.body);
+      res.json({ successStory: newStory });
+    } catch (error) {
+      console.error('Create success story error:', error);
+      res.status(500).json({ error: 'Failed to create success story' });
+    }
+  });
+
   app.delete('/api/admin/success-stories/:id', requireAuth, async (req, res) => {
     try {
       if (req.session.user!.userType !== 'admin') {
         return res.status(403).json({ error: 'Admin access required' });
       }
 
-      await storage.deleteSuccessStory(req.params.id);
+      await storage.deleteSuccessStoryAdmin(req.params.id);
       res.json({ message: 'Success story deleted successfully' });
     } catch (error) {
       console.error('Delete success story error:', error);
@@ -1364,6 +1506,130 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Delete message error:', error);
       res.status(500).json({ error: 'Failed to delete message' });
+    }
+  });
+
+  // User profile and networking APIs
+  app.get('/api/users/:userId', requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const user = await storage.getUser(userId);
+      if (!user) {
+        return res.status(404).json({ error: 'User not found' });
+      }
+      res.json({ user });
+    } catch (error) {
+      console.error('Get user error:', error);
+      res.status(500).json({ error: 'Failed to get user' });
+    }
+  });
+
+  app.get('/api/users/:userId/stats', requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const stats = {
+        postsCount: 0,
+        connectionsCount: 0,
+        profileViews: 0,
+        achievementsCount: 0
+      };
+      res.json({ stats });
+    } catch (error) {
+      console.error('Get user stats error:', error);
+      res.status(500).json({ error: 'Failed to get user stats' });
+    }
+  });
+
+  app.get('/api/users/:userId/posts', requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const posts = await storage.getPostsByAuthor(userId);
+      res.json({ posts });
+    } catch (error) {
+      console.error('Get user posts error:', error);
+      res.status(500).json({ error: 'Failed to get user posts' });
+    }
+  });
+
+  app.get('/api/users/:userId/connections', requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const connections = [];
+      res.json({ connections });
+    } catch (error) {
+      console.error('Get user connections error:', error);
+      res.status(500).json({ error: 'Failed to get user connections' });
+    }
+  });
+
+  app.post('/api/users/:userId/follow', requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const followerId = req.session.user!.id;
+      // Implement follow logic here
+      res.json({ message: 'User followed successfully' });
+    } catch (error) {
+      console.error('Follow user error:', error);
+      res.status(500).json({ error: 'Failed to follow user' });
+    }
+  });
+
+  app.post('/api/users/:userId/unfollow', requireAuth, async (req, res) => {
+    try {
+      const { userId } = req.params;
+      const followerId = req.session.user!.id;
+      // Implement unfollow logic here
+      res.json({ message: 'User unfollowed successfully' });
+    } catch (error) {
+      console.error('Unfollow user error:', error);
+      res.status(500).json({ error: 'Failed to unfollow user' });
+    }
+  });
+
+  // Network discovery APIs
+  app.get('/api/network/discover', requireAuth, async (req, res) => {
+    try {
+      const users = await storage.getAllUsers({}, 50, 0);
+      res.json({ users });
+    } catch (error) {
+      console.error('Get discover users error:', error);
+      res.status(500).json({ error: 'Failed to get discover users' });
+    }
+  });
+
+  app.get('/api/network/connections', requireAuth, async (req, res) => {
+    try {
+      const connections = [];
+      res.json({ connections });
+    } catch (error) {
+      console.error('Get connections error:', error);
+      res.status(500).json({ error: 'Failed to get connections' });
+    }
+  });
+
+  app.get('/api/network/requests', requireAuth, async (req, res) => {
+    try {
+      const requests = [];
+      res.json({ requests });
+    } catch (error) {
+      console.error('Get connection requests error:', error);
+      res.status(500).json({ error: 'Failed to get connection requests' });
+    }
+  });
+
+  app.get('/api/network/stats', requireAuth, async (req, res) => {
+    try {
+      const stats = {
+        totalConnections: 0,
+        pendingRequests: 0,
+        mutualConnections: 0,
+        profileViews: 0,
+        networkGrowthRate: 0
+      };
+      res.json({ stats });
+    } catch (error) {
+      console.error('Get network stats error:', error);
+      res.status(500).json({ error: 'Failed to get network stats' });
     }
   });
 

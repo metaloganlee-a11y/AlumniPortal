@@ -11,6 +11,9 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
+import { AdminPopupSystem } from '@/components/admin/admin-popup-system';
+import { AllUserManagementPages } from '@/components/admin/user-management-pages';
+import { ContentCrudSystem } from '@/components/admin/content-crud-system';
 import { 
   Users, Settings, Database, MessageSquare, Bell, TrendingUp, 
   AlertTriangle, Activity, BarChart3, Trash2, Eye, Edit, 
@@ -1045,11 +1048,12 @@ export function AdminDashboard() {
           </div>
 
           <TabsContent value="overview" className="space-y-6">
+            <AdminPopupSystem />
             <OverviewTab />
           </TabsContent>
 
           <TabsContent value="users" className="space-y-6">
-            <UsersTab />
+            <AllUserManagementPages />
           </TabsContent>
 
           <TabsContent value="companies" className="space-y-6">
@@ -1057,7 +1061,7 @@ export function AdminDashboard() {
           </TabsContent>
 
           <TabsContent value="content" className="space-y-6">
-            <ContentTab />
+            <ContentCrudSystem />
           </TabsContent>
 
           <TabsContent value="messaging" className="space-y-6">

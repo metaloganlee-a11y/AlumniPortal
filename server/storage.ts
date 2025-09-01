@@ -608,8 +608,23 @@ export class DatabaseStorage implements IStorage {
     return await query;
   }
 
-  // Delete user (admin only)
-  async deleteUser(id: string): Promise<void> {
+  // Get users by type for management
+  async getUsersByTypeAdmin(userType: string, limit: number = 50, offset: number = 0): Promise<User[]> {
+    return await db.select().from(users)
+      .where(eq(users.userType, userType as any))
+      .orderBy(desc(users.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  // Create user (admin only)
+  async createUserAdmin(userData: InsertUser): Promise<User> {
+    const [newUser] = await db.insert(users).values(userData).returning();
+    return newUser;
+  }
+
+  // Delete user (admin only) 
+  async deleteUserAdmin(id: string): Promise<void> {
     await db.delete(users).where(eq(users.id, id));
   }
 
@@ -644,6 +659,31 @@ export class DatabaseStorage implements IStorage {
     return allJobs.slice(offset, offset + limit);
   }
 
+  // Update job posting (admin only)
+  async updateJobPosting(id: string, jobData: Partial<InsertJobPosting>): Promise<JobPosting | undefined> {
+    const [updatedJob] = await db
+      .update(jobPostings)
+      .set({ ...jobData, updatedAt: new Date() })
+      .where(eq(jobPostings.id, id))
+      .returning();
+    return updatedJob;
+  }
+
+  // Create job posting (admin only)
+  async createJobPostingAdmin(jobData: InsertJobPosting): Promise<JobPosting> {
+    const [newJob] = await db.insert(jobPostings).values(jobData).returning();
+    return newJob;
+  }
+
+  // Get posts by author
+  async getPostsByAuthor(authorId: string, limit: number = 50, offset: number = 0): Promise<Post[]> {
+    return await db.select().from(posts)
+      .where(eq(posts.authorId, authorId))
+      .orderBy(desc(posts.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
   // Delete job posting (admin only)
   async deleteJobPosting(id: string): Promise<void> {
     await db.delete(jobPostings).where(eq(jobPostings.id, id));
@@ -662,6 +702,23 @@ export class DatabaseStorage implements IStorage {
     await db.delete(posts).where(eq(posts.id, id));
   }
 
+
+  // Update post (admin only)
+  async updatePost(id: string, postData: Partial<InsertPost>): Promise<Post | undefined> {
+    const [updatedPost] = await db
+      .update(posts)
+      .set({ ...postData, updatedAt: new Date() })
+      .where(eq(posts.id, id))
+      .returning();
+    return updatedPost;
+  }
+
+  // Create post (admin only)
+  async createPostAdmin(postData: InsertPost): Promise<Post> {
+    const [newPost] = await db.insert(posts).values(postData).returning();
+    return newPost;
+  }
+
   // Get all success stories for admin
   async getAllSuccessStories(limit: number = 50, offset: number = 0): Promise<SuccessStory[]> {
     return await db.select().from(successStories)
@@ -670,10 +727,27 @@ export class DatabaseStorage implements IStorage {
       .offset(offset);
   }
 
+  // Update success story (admin only)
+  async updateSuccessStoryAdmin(id: string, storyData: Partial<InsertSuccessStory>): Promise<SuccessStory | undefined> {
+    const [updatedStory] = await db
+      .update(successStories)
+      .set({ ...storyData, updatedAt: new Date() })
+      .where(eq(successStories.id, id))
+      .returning();
+    return updatedStory;
+  }
+
+  // Create success story (admin only)
+  async createSuccessStoryAdmin(storyData: InsertSuccessStory): Promise<SuccessStory> {
+    const [newStory] = await db.insert(successStories).values(storyData).returning();
+    return newStory;
+  }
+
   // Delete success story (admin only)
-  async deleteSuccessStory(id: string): Promise<void> {
+  async deleteSuccessStoryAdmin(id: string): Promise<void> {
     await db.delete(successStories).where(eq(successStories.id, id));
   }
+
 
   // Get all notifications for admin management
   async getAllNotifications(limit: number = 100, offset: number = 0): Promise<Notification[]> {
