@@ -1,15 +1,40 @@
 import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
+import { 
+  DropdownMenu, 
+  DropdownMenuContent, 
+  DropdownMenuItem, 
+  DropdownMenuTrigger 
+} from "@/components/ui/dropdown-menu";
+import { Link } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
+  const { user, isAuthenticated } = useAuth();
 
   const navItems = [
-    { label: "주요 서비스", href: "#services" },
-    { label: "성공 스토리", href: "#stories" },
-    { label: "최신 채용정보", href: "#latest" },
-    { label: "문의하기", href: "#contact" },
+    { label: "홈", href: "/" },
+    { label: "채용정보", href: "/jobs" },
+    { label: "동문 네트워킹", href: "/networking" },
+    { label: "진로상담", href: "/counseling" },
+  ];
+
+  const serviceItems = [
+    { label: "채용정보", href: "/jobs" },
+    { label: "동문 네트워킹", href: "/networking" },
+    { label: "진로상담", href: "/counseling" },
+    { label: "평생교육", href: "/education" },
+    { label: "증명서 발급", href: "/certifications" },
+    { label: "경력 관리", href: "/career" },
+    { label: "취업박람회", href: "/job-fair" },
+    { label: "창업지원", href: "/startup" },
+    { label: "해외기업 취업", href: "/global" },
+    { label: "AI 추천", href: "/ai-recommendations" },
+    { label: "산업체 견학", href: "/industry-visit" },
+    { label: "성공사례", href: "/success-stories" },
+    { label: "현황 모니터링", href: "/monitoring" },
   ];
 
   const scrollToSection = (href: string) => {
@@ -33,21 +58,54 @@ export default function Navigation() {
           
           <div className="hidden md:flex items-center space-x-8">
             {navItems.map((item) => (
-              <button
+              <Link
                 key={item.href}
-                onClick={() => scrollToSection(item.href)}
+                href={item.href}
                 className="text-foreground hover:text-primary transition-colors"
                 data-testid={`nav-${item.label.replace(/\s+/g, '-')}`}
               >
                 {item.label}
-              </button>
+              </Link>
             ))}
-            <Button 
-              className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-              data-testid="button-login"
-            >
-              로그인
-            </Button>
+            
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <button className="text-foreground hover:text-primary transition-colors">
+                  전체 서비스 ▼
+                </button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent className="w-48">
+                {serviceItems.map((item) => (
+                  <DropdownMenuItem key={item.href} asChild>
+                    <Link href={item.href} className="w-full">
+                      {item.label}
+                    </Link>
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuContent>
+            </DropdownMenu>
+
+            {isAuthenticated ? (
+              <div className="flex items-center space-x-4">
+                <span className="text-sm text-muted-foreground">
+                  {user?.username || '사용자'}님
+                </span>
+                <Button 
+                  variant="outline"
+                  onClick={() => window.location.href = '/api/logout'}
+                  data-testid="button-logout"
+                >
+                  로그아웃
+                </Button>
+              </div>
+            ) : (
+              <Button asChild
+                className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                data-testid="button-login"
+              >
+                <Link href="/login">로그인</Link>
+              </Button>
+            )}
           </div>
 
           <div className="md:hidden">
@@ -60,21 +118,56 @@ export default function Navigation() {
               <SheetContent>
                 <div className="flex flex-col space-y-4 mt-8">
                   {navItems.map((item) => (
-                    <button
+                    <Link
                       key={item.href}
-                      onClick={() => scrollToSection(item.href)}
+                      href={item.href}
+                      onClick={() => setIsOpen(false)}
                       className="text-left text-foreground hover:text-primary transition-colors py-2"
                       data-testid={`mobile-nav-${item.label.replace(/\s+/g, '-')}`}
                     >
                       {item.label}
-                    </button>
+                    </Link>
                   ))}
-                  <Button 
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors mt-4"
-                    data-testid="button-mobile-login"
-                  >
-                    로그인
-                  </Button>
+                  
+                  <div className="pt-4 border-t">
+                    <p className="text-sm font-medium text-foreground mb-2">전체 서비스</p>
+                    {serviceItems.map((item) => (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={() => setIsOpen(false)}
+                        className="block text-left text-muted-foreground hover:text-primary transition-colors py-1 pl-2"
+                        data-testid={`mobile-service-${item.label.replace(/\s+/g, '-')}`}
+                      >
+                        {item.label}
+                      </Link>
+                    ))}
+                  </div>
+                  
+                  {isAuthenticated ? (
+                    <div className="pt-4 border-t">
+                      <p className="text-sm text-muted-foreground mb-2">
+                        {user?.username || '사용자'}님
+                      </p>
+                      <Button 
+                        variant="outline"
+                        onClick={() => {
+                          window.location.href = '/api/logout';
+                          setIsOpen(false);
+                        }}
+                        data-testid="button-mobile-logout"
+                      >
+                        로그아웃
+                      </Button>
+                    </div>
+                  ) : (
+                    <Button asChild
+                      className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors mt-4"
+                      data-testid="button-mobile-login"
+                    >
+                      <Link href="/login" onClick={() => setIsOpen(false)}>로그인</Link>
+                    </Button>
+                  )}
                 </div>
               </SheetContent>
             </Sheet>
