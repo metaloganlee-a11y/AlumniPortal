@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 interface Graduate {
   name: string;
@@ -45,22 +46,23 @@ export default function SuccessStories() {
   return (
     <section id="stories" className="py-20 bg-white">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="text-center mb-4">
-          <Button 
-            className="bg-primary text-primary-foreground px-4 py-2 font-semibold hover:bg-primary/90 transition-colors"
-            data-testid="button-view-all-stories"
-          >
-            전체보기
-          </Button>
-        </div>
-        
         <div className="text-center mb-16">
           <h2 className="text-3xl md:text-4xl font-bold text-foreground mb-4" data-testid="text-stories-title">
             성공 스토리
           </h2>
-          <p className="text-xl text-muted-foreground" data-testid="text-stories-description">
+          <p className="text-xl text-muted-foreground mb-8" data-testid="text-stories-description">
             전주공고 졸업생들의 다양한 성공 사례를 만나보세요
           </p>
+          <Button asChild
+            className="bg-gradient-to-r from-purple-600 to-pink-600 text-white px-8 py-3 font-bold hover:from-purple-700 hover:to-pink-700 transition-all transform hover:scale-105 shadow-lg rounded-full"
+            data-testid="button-view-all-stories"
+          >
+            <Link href="/success-stories">
+              <i className="fas fa-star mr-2" aria-hidden="true"></i>
+              성공스토리 전체보기
+              <i className="fas fa-arrow-right ml-2" aria-hidden="true"></i>
+            </Link>
+          </Button>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
