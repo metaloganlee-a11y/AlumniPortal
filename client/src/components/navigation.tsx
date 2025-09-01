@@ -9,10 +9,33 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { Link } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
+import { apiRequest } from "@/lib/queryClient";
 
 export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
-  const { user, isAuthenticated } = useAuth();
+  const { user, isAuthenticated, logout, refreshUser } = useAuth();
+
+  const handleTestLogin = async () => {
+    try {
+      const response = await apiRequest('POST', '/api/auth/dev-login', {
+        userType: 'student'
+      });
+      
+      if (response.ok) {
+        await refreshUser();
+      }
+    } catch (error) {
+      console.error('테스트 로그인 실패:', error);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+    } catch (error) {
+      console.error('로그아웃 실패:', error);
+    }
+  };
 
   const navItems = [
     { label: "홈", href: "/" },
@@ -110,23 +133,35 @@ export default function Navigation() {
               {isAuthenticated ? (
                 <div className="flex items-center space-x-4">
                   <span className="text-sm text-muted-foreground">
-                    {user?.email || '사용자'}님
+                    {user?.name || user?.email || '사용자'}님
                   </span>
                   <Button 
                     variant="outline"
-                    onClick={() => window.location.href = '/api/logout'}
+                    onClick={handleLogout}
                     data-testid="button-logout"
                   >
                     로그아웃
                   </Button>
                 </div>
               ) : (
-                <Button asChild
-                  className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                  data-testid="button-login"
-                >
-                  <Link href="/login">로그인</Link>
-                </Button>
+                <div className="flex items-center space-x-2">
+                  {process.env.NODE_ENV === 'development' && (
+                    <Button 
+                      variant="outline"
+                      onClick={handleTestLogin}
+                      data-testid="button-test-login"
+                      size="sm"
+                    >
+                      테스트 로그인
+                    </Button>
+                  )}
+                  <Button asChild
+                    className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                    data-testid="button-login"
+                  >
+                    <Link href="/login">로그인</Link>
+                  </Button>
+                </div>
               )}
             </div>
           </div>
@@ -203,12 +238,12 @@ export default function Navigation() {
                   {isAuthenticated ? (
                     <div className="pt-4 border-t">
                       <p className="text-sm text-muted-foreground mb-2">
-                        {user?.email || '사용자'}님
+                        {user?.name || user?.email || '사용자'}님
                       </p>
                       <Button 
                         variant="outline"
                         onClick={() => {
-                          window.location.href = '/api/logout';
+                          handleLogout();
                           setIsOpen(false);
                         }}
                         data-testid="button-mobile-logout"
@@ -217,12 +252,26 @@ export default function Navigation() {
                       </Button>
                     </div>
                   ) : (
-                    <Button asChild
-                      className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors mt-4"
-                      data-testid="button-mobile-login"
-                    >
-                      <Link href="/login" onClick={() => setIsOpen(false)}>로그인</Link>
-                    </Button>
+                    <div className="pt-4 border-t space-y-3">
+                      {process.env.NODE_ENV === 'development' && (
+                        <Button 
+                          variant="outline"
+                          onClick={() => {
+                            handleTestLogin();
+                            setIsOpen(false);
+                          }}
+                          data-testid="button-mobile-test-login"
+                        >
+                          테스트 로그인
+                        </Button>
+                      )}
+                      <Button asChild
+                        className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                        data-testid="button-mobile-login"
+                      >
+                        <Link href="/login" onClick={() => setIsOpen(false)}>로그인</Link>
+                      </Button>
+                    </div>
                   )}
                 </div>
               </SheetContent>

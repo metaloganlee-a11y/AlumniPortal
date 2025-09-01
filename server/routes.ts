@@ -234,11 +234,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
-  app.get("/api/auth/me", requireAuth, async (req, res) => {
+  app.get("/api/auth/me", async (req, res) => {
     try {
-      const user = await storage.getUser(req.user.id);
+      // 세션이 없거나 사용자가 없으면 null 반환 (401 에러 대신)
+      if (!req.session || !req.session.user) {
+        return res.json({ user: null, profile: null });
+      }
+
+      const user = await storage.getUser(req.session.user.id);
       if (!user) {
-        return res.status(404).json({ error: "User not found" });
+        // 세션에는 있지만 DB에서 사용자를 찾을 수 없으면 세션 정리
+        req.session.user = null;
+        return res.json({ user: null, profile: null });
       }
       
       const profile = await storage.getUserProfile(user.id);

@@ -62,11 +62,22 @@ export function AuthProvider({ children }: AuthProviderProps) {
     try {
       setIsLoading(true);
       const res = await apiRequest('GET', '/api/auth/me');
-      const data = await res.json();
-      setUser(data.user);
-      setProfile(data.profile || null);
+      
+      if (res.ok) {
+        const data = await res.json();
+        setUser(data.user);
+        setProfile(data.profile || null);
+      } else {
+        // 서버 에러인 경우만 로그 출력
+        if (res.status >= 500) {
+          console.error('Server error while refreshing user:', res.status);
+        }
+        setUser(null);
+        setProfile(null);
+      }
     } catch (error) {
-      console.error('Failed to refresh user:', error);
+      // 네트워크 에러나 예상치 못한 에러만 로그 출력
+      console.error('Network error while refreshing user:', error);
       setUser(null);
       setProfile(null);
     } finally {
