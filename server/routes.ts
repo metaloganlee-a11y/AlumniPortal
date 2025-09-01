@@ -54,6 +54,148 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Session middleware
   app.use(session(sessionConfig));
 
+  // Success Stories API endpoints
+  app.get("/api/success-stories", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 20;
+      const offset = parseInt(req.query.offset as string) || 0;
+      const isFeatured = req.query.featured === 'true' ? true : req.query.featured === 'false' ? false : undefined;
+      
+      const stories = await storage.getSuccessStories(limit, offset, isFeatured);
+      res.json(stories);
+    } catch (error) {
+      console.error('Error fetching success stories:', error);
+      res.status(500).json({ error: "Failed to fetch success stories" });
+    }
+  });
+
+  app.get("/api/success-stories/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      
+      // First check if it's one of our main dashboard stories
+      const mainStories = [
+        {
+          id: "kim-minsu-hyundai-2018",
+          title: "현대자동차에서의 도전과 성장",
+          authorName: "김민수",
+          authorImage: "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&h=300",
+          graduationYear: "2018년",
+          department: "기계과",
+          currentPosition: "생산기술팀 팀장",
+          currentCompany: "현대자동차",
+          introduction: "안녕하세요, 전주공업고등학교 기계과 2018년 졸업생 김민수입니다. 현재 현대자동차에서 생산기술팀 팀장으로 근무하고 있습니다.",
+          schoolLife: "학교에서는 기계설계와 제조 기술을 중점적으로 공부했습니다. 특히 실습 위주의 교육이 현재 업무에 큰 도움이 되고 있습니다.",
+          studyExperience: "CAD 설계, CNC 가공, 품질관리 등 다양한 분야를 학습했으며, 졸업 후에도 지속적으로 기술 트렌드를 따라가며 공부하고 있습니다.",
+          careerChallenge: "졸업 후 현대자동차 생산직으로 시작해서 현재 팀장 직책까지 올라오기까지 많은 도전과 노력이 있었습니다.",
+          currentWork: "현재는 자동차 생산라인의 효율성 개선과 신기술 도입을 담당하고 있으며, 팀원들과 함께 품질 향상을 위해 노력하고 있습니다.",
+          futureVision: "앞으로도 자동차 산업의 발전에 기여하고, 후배들에게 실무 경험을 전수하며 함께 성장해 나가고 싶습니다.",
+          tags: ["현대자동차", "기계설계", "생산기술", "품질관리", "팀리더십"],
+          createdAt: "2025-08-10",
+          views: 1250,
+          likes: 89,
+          comments: 24
+        },
+        {
+          id: "park-jiyoung-lg-2019",
+          title: "LG전자에서 품질관리 전문가로 성장하기",
+          authorName: "박지영",
+          authorImage: "/attached_assets/generated_images/LG전자_여성_엔지니어_전문사진_5ada5584.png",
+          graduationYear: "2019년",
+          department: "전자과",
+          currentPosition: "품질관리 선임연구원",
+          currentCompany: "LG전자",
+          introduction: "안녕하세요, 전주공업고등학교 전자과 2019년 졸업생 박지영입니다. 현재 LG전자에서 품질관리 선임연구원으로 일하고 있습니다.",
+          schoolLife: "학교에서는 전자회로 설계와 마이크로프로세서 제어 등을 배웠습니다. 실습을 통해 이론과 실무를 연결하는 능력을 기를 수 있었습니다.",
+          studyExperience: "전자공학 기초부터 시작해서 PCB 설계, 임베디드 시스템까지 폭넓게 학습했으며, 졸업 후에는 품질관리 분야 전문성을 쌓아왔습니다.",
+          careerChallenge: "LG전자 입사 후 품질관리 부서에서 시작해서 현재까지 다양한 제품의 품질 개선 프로젝트를 담당해왔습니다.",
+          currentWork: "현재는 스마트폰과 가전제품의 품질 테스트 및 개선 업무를 담당하고 있으며, 새로운 품질 관리 시스템 도입을 추진하고 있습니다.",
+          futureVision: "앞으로는 AI와 IoT 기술을 활용한 스마트 품질관리 시스템 개발에 참여하고, 후배들에게 실무 경험을 전수하고 싶습니다.",
+          tags: ["LG전자", "품질관리", "전자공학", "스마트폰", "가전제품"],
+          createdAt: "2025-08-08",
+          views: 980,
+          likes: 76,
+          comments: 18
+        },
+        {
+          id: "lee-junho-mekatech-2016",
+          title: "창업을 통한 꿈의 실현",
+          authorName: "이준호",
+          authorImage: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=300&h=300",
+          graduationYear: "2016년",
+          department: "기계과",
+          currentPosition: "대표이사",
+          currentCompany: "(주)메카텍",
+          introduction: "안녕하세요, 전주공업고등학교 기계과 2016년 졸업생 이준호입니다. 현재 테크스타트업 (주)메카텍의 대표이사로 일하고 있습니다.",
+          schoolLife: "학교에서는 기계설계와 자동화 시스템을 공부했습니다. 특히 창의적인 문제해결 능력을 기를 수 있었던 프로젝트 수업이 인상 깊었습니다.",
+          studyExperience: "기계공학 기초와 3D 설계, 로봇공학 등을 학습했으며, 졸업 후에는 스타트업 생태계와 경영학을 추가로 공부했습니다.",
+          careerChallenge: "대기업에서 2년간 근무한 후 창업을 결심했습니다. 초기 자금 조달과 팀 구성, 기술 개발 등 많은 어려움이 있었습니다.",
+          currentWork: "현재는 산업용 로봇과 자동화 솔루션을 개발하는 회사를 운영하고 있으며, 중소기업의 스마트팩토리 구축을 지원하고 있습니다.",
+          futureVision: "앞으로는 글로벌 시장으로 사업을 확장하고, 후배들에게 창업 멘토링을 제공하며 지역 경제 발전에 기여하고 싶습니다.",
+          tags: ["창업", "스타트업", "로봇공학", "스마트팩토리", "자동화솔루션"],
+          createdAt: "2025-08-05",
+          views: 1450,
+          likes: 112,
+          comments: 35
+        }
+      ];
+      
+      const mainStory = mainStories.find(story => story.id === id);
+      if (mainStory) {
+        return res.json(mainStory);
+      }
+      
+      // If not found in main stories, check database
+      const story = await storage.getSuccessStory(id);
+      if (!story) {
+        return res.status(404).json({ error: "Success story not found" });
+      }
+      
+      // Increment view count
+      await storage.incrementSuccessStoryViews(id);
+      res.json(story);
+    } catch (error) {
+      console.error('Error fetching success story:', error);
+      res.status(500).json({ error: "Failed to fetch success story" });
+    }
+  });
+
+  app.get("/api/success-stories/:id/comments", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const comments = await storage.getSuccessStoryComments(id);
+      res.json(comments);
+    } catch (error) {
+      console.error('Error fetching comments:', error);
+      res.status(500).json({ error: "Failed to fetch comments" });
+    }
+  });
+
+  app.post("/api/success-stories/:id/comments", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { content, authorId } = req.body;
+      
+      if (!content || !authorId) {
+        return res.status(400).json({ error: "Content and authorId are required" });
+      }
+      
+      const comment = await storage.createSuccessStoryComment({
+        id: `comment-${Date.now()}`,
+        storyId: id,
+        authorId,
+        content,
+        createdAt: new Date(),
+        updatedAt: new Date()
+      });
+      
+      res.status(201).json(comment);
+    } catch (error) {
+      console.error('Error creating comment:', error);
+      res.status(500).json({ error: "Failed to create comment" });
+    }
+  });
+
   // Development only - Test login endpoint
   if (process.env.NODE_ENV === 'development') {
     app.post("/api/auth/dev-login", async (req, res) => {
