@@ -1,118 +1,915 @@
+import React, { useState } from 'react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { apiRequest } from '@/lib/queryClient';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Input } from '@/components/ui/input';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
+import { useToast } from '@/hooks/use-toast';
 import { useAuth } from '@/hooks/useAuth';
 import { 
-  Users, 
-  Building, 
-  Briefcase, 
-  TrendingUp, 
-  User,
-  Bell,
-  Settings,
-  Activity,
-  AlertTriangle,
-  CheckCircle,
-  Clock,
-  BarChart3,
-  Shield,
-  Database,
-  MessageCircle,
-  Bot,
-  Bookmark
+  Users, Settings, Database, MessageSquare, Bell, TrendingUp, 
+  AlertTriangle, Activity, BarChart3, Trash2, Eye, Edit, 
+  Building, Briefcase, FileText, Award, Shield, Clock, CheckCircle
 } from 'lucide-react';
-import { Link } from 'wouter';
-import { AiNotificationPanel } from '@/components/ai-notification-panel';
-import { NotificationCenter } from '@/components/notification-center';
 
 export function AdminDashboard() {
-  const { user, profile } = useAuth();
+  const { user } = useAuth();
+  const [activeTab, setActiveTab] = useState('overview');
+  const [selectedUserType, setSelectedUserType] = useState('all');
+  const [searchQuery, setSearchQuery] = useState('');
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
 
-  const systemStats = {
-    totalUsers: 1247,
-    totalStudents: 834,
-    totalGraduates: 356,
-    totalTeachers: 28,
-    totalCompanies: 89,
-    activeJobs: 156,
-    totalApplications: 524,
-    systemUptime: '99.8%'
+  // System overview query
+  const { data: overview, isLoading: overviewLoading } = useQuery({
+    queryKey: ['/api/admin/overview'],
+    retry: false,
+  });
+
+  // Users query with filtering
+  const { data: usersData, isLoading: usersLoading } = useQuery({
+    queryKey: ['/api/admin/users', selectedUserType],
+    queryFn: () => fetch(`/api/admin/users${selectedUserType !== 'all' ? `?userType=${selectedUserType}` : ''}`).then(res => res.json()),
+    retry: false,
+  });
+
+  // Companies query
+  const { data: companiesData } = useQuery({
+    queryKey: ['/api/admin/companies'],
+    queryFn: () => fetch('/api/admin/companies').then(res => res.json()),
+    retry: false,
+  });
+
+  // Job postings query
+  const { data: jobPostingsData } = useQuery({
+    queryKey: ['/api/admin/job-postings'],
+    queryFn: () => fetch('/api/admin/job-postings').then(res => res.json()),
+    retry: false,
+  });
+
+  // Posts query
+  const { data: postsData } = useQuery({
+    queryKey: ['/api/admin/posts'],
+    queryFn: () => fetch('/api/admin/posts').then(res => res.json()),
+    retry: false,
+  });
+
+  // Success stories query
+  const { data: successStoriesData } = useQuery({
+    queryKey: ['/api/admin/success-stories'],
+    queryFn: () => fetch('/api/admin/success-stories').then(res => res.json()),
+    retry: false,
+  });
+
+  // Notifications query
+  const { data: notificationsData } = useQuery({
+    queryKey: ['/api/admin/all-notifications'],
+    queryFn: () => fetch('/api/admin/all-notifications').then(res => res.json()),
+    retry: false,
+  });
+
+  // Messages query
+  const { data: messagesData } = useQuery({
+    queryKey: ['/api/admin/all-messages'],
+    queryFn: () => fetch('/api/admin/all-messages').then(res => res.json()),
+    retry: false,
+  });
+
+  // Delete mutations
+  const deleteUserMutation = useMutation({
+    mutationFn: (userId: string) => 
+      fetch(`/api/admin/users/${userId}`, { method: 'DELETE' }).then(res => res.json()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/overview'] });
+      toast({ title: '성공', description: '사용자가 삭제되었습니다.' });
+    },
+  });
+
+  const deleteCompanyMutation = useMutation({
+    mutationFn: (companyId: string) => 
+      fetch(`/api/admin/companies/${companyId}`, { method: 'DELETE' }).then(res => res.json()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/companies'] });
+      toast({ title: '성공', description: '기업이 삭제되었습니다.' });
+    },
+  });
+
+  const deleteJobPostingMutation = useMutation({
+    mutationFn: (jobId: string) => 
+      fetch(`/api/admin/job-postings/${jobId}`, { method: 'DELETE' }).then(res => res.json()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/job-postings'] });
+      toast({ title: '성공', description: '채용공고가 삭제되었습니다.' });
+    },
+  });
+
+  const deletePostMutation = useMutation({
+    mutationFn: (postId: string) => 
+      fetch(`/api/admin/posts/${postId}`, { method: 'DELETE' }).then(res => res.json()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/posts'] });
+      toast({ title: '성공', description: '게시글이 삭제되었습니다.' });
+    },
+  });
+
+  const deleteSuccessStoryMutation = useMutation({
+    mutationFn: (storyId: string) => 
+      fetch(`/api/admin/success-stories/${storyId}`, { method: 'DELETE' }).then(res => res.json()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/success-stories'] });
+      toast({ title: '성공', description: '성공사례가 삭제되었습니다.' });
+    },
+  });
+
+  const deleteNotificationMutation = useMutation({
+    mutationFn: (notificationId: string) => 
+      fetch(`/api/admin/notifications/${notificationId}`, { method: 'DELETE' }).then(res => res.json()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/all-notifications'] });
+      toast({ title: '성공', description: '알림이 삭제되었습니다.' });
+    },
+  });
+
+  const deleteMessageMutation = useMutation({
+    mutationFn: (messageId: string) => 
+      fetch(`/api/admin/messages/${messageId}`, { method: 'DELETE' }).then(res => res.json()),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/all-messages'] });
+      toast({ title: '성공', description: '메시지가 삭제되었습니다.' });
+    },
+  });
+
+  // AI 알림 발송 기능
+  const sendAINotificationsMutation = useMutation({
+    mutationFn: (data: { notificationType: string; targetUserTypes: string[]; title: string; content: string }) => 
+      fetch('/api/admin/send-ai-notifications', { 
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      }).then(res => res.json()),
+    onSuccess: (data: any) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/admin/all-notifications'] });
+      toast({ 
+        title: '알림 전송 완료', 
+        description: `${data.sentCount || 0}명의 사용자에게 알림을 전송했습니다.`
+      });
+    },
+  });
+
+  // 시스템 통계 카드들
+  const StatCards = () => {
+    if (overviewLoading) return <div>시스템 정보 로딩 중...</div>;
+
+    const stats = (overview as any)?.stats || {};
+    
+    return (
+      <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-8">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">전체 사용자</CardTitle>
+            <Users className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalUsers || 0}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">재학생</CardTitle>
+            <Users className="h-4 w-4 text-blue-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalStudents || 0}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">졸업생</CardTitle>
+            <Users className="h-4 w-4 text-green-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalGraduates || 0}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">교사</CardTitle>
+            <Users className="h-4 w-4 text-purple-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalTeachers || 0}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">등록 기업</CardTitle>
+            <Building className="h-4 w-4 text-orange-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.totalCompanies || 0}</div>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">활성 채용공고</CardTitle>
+            <Briefcase className="h-4 w-4 text-red-600" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.activeJobPostings || 0}</div>
+          </CardContent>
+        </Card>
+      </div>
+    );
   };
 
-  const recentActivities = [
-    {
-      id: 1,
-      type: 'user_registered',
-      message: '새로운 사용자 등록: 김○○',
-      timestamp: '5분 전',
-      status: 'info'
-    },
-    {
-      id: 2,
-      type: 'job_posted',
-      message: 'A기업에서 새 채용공고 등록',
-      timestamp: '15분 전',
-      status: 'success'
-    },
-    {
-      id: 3,
-      type: 'system_alert',
-      message: '데이터베이스 백업 완료',
-      timestamp: '1시간 전',
-      status: 'success'
-    },
-    {
-      id: 4,
-      type: 'error',
-      message: 'API 응답시간 지연 감지',
-      timestamp: '2시간 전',
-      status: 'warning'
-    }
-  ];
+  // 시스템 개요 탭
+  const OverviewTab = () => (
+    <div className="space-y-6">
+      <StatCards />
 
-  const pendingApprovals = [
-    {
-      id: 1,
-      type: 'company_verification',
-      title: 'B솔루션 기업 인증 요청',
-      description: '신규 기업 계정 인증 승인 필요',
-      requestDate: '2024-09-10'
-    },
-    {
-      id: 2,
-      type: 'content_moderation',
-      title: '부적절한 게시글 신고',
-      description: '커뮤니티 게시글 검토 필요',
-      requestDate: '2024-09-11'
-    },
-    {
-      id: 3,
-      type: 'feature_request',
-      title: '새 기능 요청',
-      description: '교사용 보고서 기능 추가 요청',
-      requestDate: '2024-09-09'
-    }
-  ];
+      {/* 시스템 알림 */}
+      {(overview as any)?.systemAlerts?.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <AlertTriangle className="h-5 w-5" />
+              시스템 알림
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-3">
+              {(overview as any).systemAlerts.map((alert: any) => (
+                <Alert key={alert.id} className={alert.type === 'warning' ? 'border-yellow-500' : ''}>
+                  <AlertTriangle className="h-4 w-4" />
+                  <AlertTitle>{alert.type === 'warning' ? '경고' : '정보'}</AlertTitle>
+                  <AlertDescription>{alert.message}</AlertDescription>
+                </Alert>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
-  const getActivityIcon = (type: string) => {
-    switch (type) {
-      case 'user_registered': return <User className="w-4 h-4" />;
-      case 'job_posted': return <Briefcase className="w-4 h-4" />;
-      case 'system_alert': return <CheckCircle className="w-4 h-4" />;
-      case 'error': return <AlertTriangle className="w-4 h-4" />;
-      default: return <Activity className="w-4 h-4" />;
-    }
-  };
+      {/* 최근 활동 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Activity className="h-5 w-5" />
+            최근 활동
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2">
+            {(overview as any)?.recentActivity?.slice(0, 10).map((activity: any) => (
+              <div key={activity.id} className="flex justify-between items-center p-2 border-b">
+                <div>
+                  <p className="font-medium">{activity.title}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {activity.type === 'post' ? '게시글' : '채용공고'}
+                  </p>
+                </div>
+                <Badge variant="outline">
+                  {new Date(activity.createdAt).toLocaleDateString()}
+                </Badge>
+              </div>
+            ))}
+          </div>
+        </CardContent>
+      </Card>
 
-  const getActivityColor = (status: string) => {
-    switch (status) {
-      case 'success': return 'text-green-600 bg-green-50';
-      case 'warning': return 'text-yellow-600 bg-yellow-50';
-      case 'error': return 'text-red-600 bg-red-50';
-      default: return 'text-blue-600 bg-blue-50';
-    }
-  };
+      {/* AI 알림 발송 패널 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Bell className="h-5 w-5" />
+            AI 맞춤 알림 발송 시스템
+          </CardTitle>
+          <CardDescription>
+            사용자 타입별로 AI 맞춤 알림을 발송합니다
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <Button 
+                onClick={() => sendAINotificationsMutation.mutate({
+                  notificationType: 'morning_recommendation',
+                  targetUserTypes: ['student', 'graduate'],
+                  title: '🌅 오늘의 취업 정보',
+                  content: '새로운 채용 기회와 맞춤 교육 프로그램을 확인해보세요!'
+                })}
+                disabled={sendAINotificationsMutation.isPending}
+                data-testid="button-send-morning-notifications"
+              >
+                오전 추천 알림 발송
+              </Button>
+
+              <Button 
+                onClick={() => sendAINotificationsMutation.mutate({
+                  notificationType: 'evening_summary',
+                  targetUserTypes: ['student', 'graduate'],
+                  title: '🌆 오늘의 요약',
+                  content: '오늘 업데이트된 채용 정보와 학습 자료를 정리해드립니다.'
+                })}
+                disabled={sendAINotificationsMutation.isPending}
+                data-testid="button-send-evening-notifications"
+              >
+                오후 요약 알림 발송
+              </Button>
+
+              <Button 
+                onClick={() => sendAINotificationsMutation.mutate({
+                  notificationType: 'urgent_job_alert',
+                  targetUserTypes: ['graduate'],
+                  title: '🚨 긴급 채용 정보',
+                  content: '마감 임박! 놓치면 안 될 채용 기회를 확인하세요.'
+                })}
+                disabled={sendAINotificationsMutation.isPending}
+                data-testid="button-send-urgent-alerts"
+              >
+                긴급 채용 알림 발송
+              </Button>
+
+              <Button 
+                onClick={() => sendAINotificationsMutation.mutate({
+                  notificationType: 'education_update',
+                  targetUserTypes: ['student'],
+                  title: '📚 교육 프로그램 안내',
+                  content: '새로운 무료 교육과정과 자격증 취득 기회를 놓치지 마세요!'
+                })}
+                disabled={sendAINotificationsMutation.isPending}
+                data-testid="button-send-education-updates"
+              >
+                교육 프로그램 알림 발송
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  // 사용자 관리 탭
+  const UsersTab = () => (
+    <div className="space-y-6">
+      {/* 필터 및 검색 */}
+      <div className="flex gap-4 items-center">
+        <Select value={selectedUserType} onValueChange={setSelectedUserType}>
+          <SelectTrigger className="w-48" data-testid="select-user-type-filter">
+            <SelectValue placeholder="사용자 타입 선택" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">전체</SelectItem>
+            <SelectItem value="student">재학생</SelectItem>
+            <SelectItem value="graduate">졸업생</SelectItem>
+            <SelectItem value="teacher">교사</SelectItem>
+            <SelectItem value="company">기업</SelectItem>
+            <SelectItem value="admin">관리자</SelectItem>
+          </SelectContent>
+        </Select>
+        
+        <Input 
+          placeholder="이름, 이메일로 검색..." 
+          value={searchQuery}
+          onChange={(e) => setSearchQuery(e.target.value)}
+          className="max-w-sm"
+          data-testid="input-search-users"
+        />
+      </div>
+
+      {/* 사용자 테이블 */}
+      <Card>
+        <CardHeader>
+          <CardTitle>사용자 관리</CardTitle>
+          <CardDescription>
+            전체 사용자 정보를 조회하고 관리할 수 있습니다
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          {usersLoading ? (
+            <div>사용자 정보 로딩 중...</div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>이름</TableHead>
+                  <TableHead>이메일</TableHead>
+                  <TableHead>사용자 타입</TableHead>
+                  <TableHead>가입일</TableHead>
+                  <TableHead>상태</TableHead>
+                  <TableHead>관리</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {(usersData as any)?.users?.filter((user: any) => {
+                  if (!searchQuery) return true;
+                  return user.name?.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                         user.email?.toLowerCase().includes(searchQuery.toLowerCase());
+                }).map((user: any) => (
+                  <TableRow key={user.id} data-testid={`row-user-${user.id}`}>
+                    <TableCell className="font-medium" data-testid={`text-username-${user.id}`}>
+                      {user.name || '이름 없음'}
+                    </TableCell>
+                    <TableCell data-testid={`text-email-${user.id}`}>
+                      {user.email || '이메일 없음'}
+                    </TableCell>
+                    <TableCell>
+                      <Badge 
+                        variant={
+                          user.userType === 'admin' ? 'destructive' :
+                          user.userType === 'teacher' ? 'default' :
+                          user.userType === 'company' ? 'secondary' : 'outline'
+                        }
+                        data-testid={`badge-user-type-${user.id}`}
+                      >
+                        {user.userType === 'student' ? '재학생' :
+                         user.userType === 'graduate' ? '졸업생' :
+                         user.userType === 'teacher' ? '교사' :
+                         user.userType === 'company' ? '기업' : '관리자'}
+                      </Badge>
+                    </TableCell>
+                    <TableCell data-testid={`text-join-date-${user.id}`}>
+                      {user.createdAt ? new Date(user.createdAt).toLocaleDateString() : '-'}
+                    </TableCell>
+                    <TableCell>
+                      <Badge variant="outline" data-testid={`badge-status-${user.id}`}>활성</Badge>
+                    </TableCell>
+                    <TableCell>
+                      <div className="flex gap-2">
+                        <Button size="sm" variant="outline" data-testid={`button-view-${user.id}`}>
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                        <Button size="sm" variant="outline" data-testid={`button-edit-${user.id}`}>
+                          <Edit className="h-4 w-4" />
+                        </Button>
+                        <Button 
+                          size="sm" 
+                          variant="destructive"
+                          onClick={() => {
+                            if (confirm('정말로 이 사용자를 삭제하시겠습니까?')) {
+                              deleteUserMutation.mutate(user.id);
+                            }
+                          }}
+                          data-testid={`button-delete-${user.id}`}
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      </div>
+                    </TableCell>
+                  </TableRow>
+                )) || []}
+              </TableBody>
+            </Table>
+          )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  // 기업 관리 탭
+  const CompaniesTab = () => (
+    <Card>
+      <CardHeader>
+        <CardTitle>기업 관리</CardTitle>
+        <CardDescription>등록된 기업 정보를 관리합니다</CardDescription>
+      </CardHeader>
+      <CardContent>
+        <Table>
+          <TableHeader>
+            <TableRow>
+              <TableHead>기업명</TableHead>
+              <TableHead>업종</TableHead>
+              <TableHead>규모</TableHead>
+              <TableHead>등록일</TableHead>
+              <TableHead>관리</TableHead>
+            </TableRow>
+          </TableHeader>
+          <TableBody>
+            {(companiesData as any)?.companies?.map((company: any) => (
+              <TableRow key={company.id} data-testid={`row-company-${company.id}`}>
+                <TableCell className="font-medium" data-testid={`text-company-name-${company.id}`}>
+                  {company.name}
+                </TableCell>
+                <TableCell data-testid={`text-industry-${company.id}`}>
+                  {company.industry || '-'}
+                </TableCell>
+                <TableCell data-testid={`text-size-${company.id}`}>
+                  {company.size || '-'}
+                </TableCell>
+                <TableCell data-testid={`text-reg-date-${company.id}`}>
+                  {new Date(company.createdAt).toLocaleDateString()}
+                </TableCell>
+                <TableCell>
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="outline" data-testid={`button-view-company-${company.id}`}>
+                      <Eye className="h-4 w-4" />
+                    </Button>
+                    <Button 
+                      size="sm" 
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm('정말로 이 기업을 삭제하시겠습니까?')) {
+                          deleteCompanyMutation.mutate(company.id);
+                        }
+                      }}
+                      data-testid={`button-delete-company-${company.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </div>
+                </TableCell>
+              </TableRow>
+            )) || []}
+          </TableBody>
+        </Table>
+      </CardContent>
+    </Card>
+  );
+
+  // 콘텐츠 관리 탭
+  const ContentTab = () => (
+    <div className="space-y-6">
+      {/* 채용공고 관리 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Briefcase className="h-5 w-5" />
+            채용공고 관리
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>제목</TableHead>
+                <TableHead>기업</TableHead>
+                <TableHead>상태</TableHead>
+                <TableHead>등록일</TableHead>
+                <TableHead>관리</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(jobPostingsData as any)?.jobPostings?.slice(0, 5).map((job: any) => (
+                <TableRow key={job.id} data-testid={`row-job-${job.id}`}>
+                  <TableCell className="font-medium" data-testid={`text-job-title-${job.id}`}>
+                    {job.title}
+                  </TableCell>
+                  <TableCell data-testid={`text-job-company-${job.id}`}>
+                    {job.companyName || '-'}
+                  </TableCell>
+                  <TableCell>
+                    <Badge 
+                      variant={job.status === 'active' ? 'default' : 'secondary'}
+                      data-testid={`badge-job-status-${job.id}`}
+                    >
+                      {job.status === 'active' ? '활성' : '비활성'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell data-testid={`text-job-date-${job.id}`}>
+                    {new Date(job.createdAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    <Button 
+                      size="sm" 
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm('정말로 이 채용공고를 삭제하시겠습니까?')) {
+                          deleteJobPostingMutation.mutate(job.id);
+                        }
+                      }}
+                      data-testid={`button-delete-job-${job.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )) || []}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* 게시글 관리 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <FileText className="h-5 w-5" />
+            게시글 관리
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>제목</TableHead>
+                <TableHead>작성자</TableHead>
+                <TableHead>카테고리</TableHead>
+                <TableHead>작성일</TableHead>
+                <TableHead>관리</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(postsData as any)?.posts?.slice(0, 5).map((post: any) => (
+                <TableRow key={post.id} data-testid={`row-post-${post.id}`}>
+                  <TableCell className="font-medium" data-testid={`text-post-title-${post.id}`}>
+                    {post.title}
+                  </TableCell>
+                  <TableCell data-testid={`text-post-author-${post.id}`}>
+                    {post.authorName || '-'}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" data-testid={`badge-post-category-${post.id}`}>
+                      {post.category || '일반'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell data-testid={`text-post-date-${post.id}`}>
+                    {new Date(post.createdAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    <Button 
+                      size="sm" 
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm('정말로 이 게시글을 삭제하시겠습니까?')) {
+                          deletePostMutation.mutate(post.id);
+                        }
+                      }}
+                      data-testid={`button-delete-post-${post.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )) || []}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* 성공사례 관리 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Award className="h-5 w-5" />
+            성공사례 관리
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>제목</TableHead>
+                <TableHead>작성자</TableHead>
+                <TableHead>작성일</TableHead>
+                <TableHead>관리</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(successStoriesData as any)?.successStories?.slice(0, 5).map((story: any) => (
+                <TableRow key={story.id} data-testid={`row-story-${story.id}`}>
+                  <TableCell className="font-medium" data-testid={`text-story-title-${story.id}`}>
+                    {story.title}
+                  </TableCell>
+                  <TableCell data-testid={`text-story-author-${story.id}`}>
+                    {story.authorName || '-'}
+                  </TableCell>
+                  <TableCell data-testid={`text-story-date-${story.id}`}>
+                    {new Date(story.createdAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    <Button 
+                      size="sm" 
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm('정말로 이 성공사례를 삭제하시겠습니까?')) {
+                          deleteSuccessStoryMutation.mutate(story.id);
+                        }
+                      }}
+                      data-testid={`button-delete-story-${story.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )) || []}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  // 메시지 및 알림 관리 탭
+  const MessagingTab = () => (
+    <div className="space-y-6">
+      {/* 알림 관리 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <Bell className="h-5 w-5" />
+            알림 관리
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>제목</TableHead>
+                <TableHead>사용자</TableHead>
+                <TableHead>타입</TableHead>
+                <TableHead>읽음 상태</TableHead>
+                <TableHead>발송일</TableHead>
+                <TableHead>관리</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(notificationsData as any)?.notifications?.slice(0, 10).map((notification: any) => (
+                <TableRow key={notification.id} data-testid={`row-notification-${notification.id}`}>
+                  <TableCell className="font-medium" data-testid={`text-notification-title-${notification.id}`}>
+                    {notification.title}
+                  </TableCell>
+                  <TableCell data-testid={`text-notification-user-${notification.id}`}>
+                    {notification.userId}
+                  </TableCell>
+                  <TableCell>
+                    <Badge variant="outline" data-testid={`badge-notification-type-${notification.id}`}>
+                      {notification.type}
+                    </Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Badge 
+                      variant={notification.isRead ? 'default' : 'destructive'}
+                      data-testid={`badge-notification-read-${notification.id}`}
+                    >
+                      {notification.isRead ? '읽음' : '읽지 않음'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell data-testid={`text-notification-date-${notification.id}`}>
+                    {new Date(notification.createdAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    <Button 
+                      size="sm" 
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm('정말로 이 알림을 삭제하시겠습니까?')) {
+                          deleteNotificationMutation.mutate(notification.id);
+                        }
+                      }}
+                      data-testid={`button-delete-notification-${notification.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )) || []}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+
+      {/* 메시지 관리 */}
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <MessageSquare className="h-5 w-5" />
+            메시지 관리
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>보낸이</TableHead>
+                <TableHead>받는이</TableHead>
+                <TableHead>제목</TableHead>
+                <TableHead>읽음 상태</TableHead>
+                <TableHead>발송일</TableHead>
+                <TableHead>관리</TableHead>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {(messagesData as any)?.messages?.slice(0, 10).map((message: any) => (
+                <TableRow key={message.id} data-testid={`row-message-${message.id}`}>
+                  <TableCell data-testid={`text-message-sender-${message.id}`}>
+                    {message.senderId}
+                  </TableCell>
+                  <TableCell data-testid={`text-message-receiver-${message.id}`}>
+                    {message.receiverId}
+                  </TableCell>
+                  <TableCell className="font-medium" data-testid={`text-message-subject-${message.id}`}>
+                    {message.subject || '제목 없음'}
+                  </TableCell>
+                  <TableCell>
+                    <Badge 
+                      variant={message.isRead ? 'default' : 'destructive'}
+                      data-testid={`badge-message-read-${message.id}`}
+                    >
+                      {message.isRead ? '읽음' : '읽지 않음'}
+                    </Badge>
+                  </TableCell>
+                  <TableCell data-testid={`text-message-date-${message.id}`}>
+                    {new Date(message.createdAt).toLocaleDateString()}
+                  </TableCell>
+                  <TableCell>
+                    <Button 
+                      size="sm" 
+                      variant="destructive"
+                      onClick={() => {
+                        if (confirm('정말로 이 메시지를 삭제하시겠습니까?')) {
+                          deleteMessageMutation.mutate(message.id);
+                        }
+                      }}
+                      data-testid={`button-delete-message-${message.id}`}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </TableCell>
+                </TableRow>
+              )) || []}
+            </TableBody>
+          </Table>
+        </CardContent>
+      </Card>
+    </div>
+  );
+
+  // 시스템 모니터링 탭
+  const MonitoringTab = () => (
+    <div className="space-y-6">
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <BarChart3 className="h-5 w-5" />
+            시스템 모니터링
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="p-4 border rounded-lg">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">CPU 사용률</span>
+                <Badge variant="outline">25%</Badge>
+              </div>
+              <div className="mt-2 bg-gray-200 rounded-full h-2">
+                <div className="bg-green-500 h-2 rounded-full" style={{ width: '25%' }}></div>
+              </div>
+            </div>
+
+            <div className="p-4 border rounded-lg">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">메모리 사용률</span>
+                <Badge variant="outline">42%</Badge>
+              </div>
+              <div className="mt-2 bg-gray-200 rounded-full h-2">
+                <div className="bg-yellow-500 h-2 rounded-full" style={{ width: '42%' }}></div>
+              </div>
+            </div>
+
+            <div className="p-4 border rounded-lg">
+              <div className="flex items-center justify-between">
+                <span className="text-sm font-medium">서버 업타임</span>
+                <Badge variant="default">15d 8h 32m</Badge>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>데이터베이스 상태</CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="space-y-2">
+            <div className="flex justify-between">
+              <span>연결 상태</span>
+              <Badge variant="default">정상</Badge>
+            </div>
+            <div className="flex justify-between">
+              <span>활성 연결</span>
+              <span>12개</span>
+            </div>
+            <div className="flex justify-between">
+              <span>쿼리 응답 시간</span>
+              <span>&lt; 100ms</span>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
 
   return (
     <div className="min-h-screen bg-gray-50" data-testid="admin-dashboard">
@@ -125,25 +922,18 @@ export function AdminDashboard() {
                 <Shield className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-semibold text-gray-900" data-testid="text-welcome-message">
-                  관리자 대시보드
+                <h1 className="text-xl font-semibold text-gray-900" data-testid="text-dashboard-title">
+                  드림브릿지 관리자 시스템
                 </h1>
                 <p className="text-sm text-gray-600">
-                  시스템 관리자 · {user?.name}
+                  전주공업고등학교 졸업생 네트워크 전체 관리 대시보드
                 </p>
               </div>
             </div>
             <div className="flex items-center space-x-3">
-              <NotificationCenter />
               <Button variant="outline" size="sm">
-                <Bell className="w-4 h-4 mr-2" />
-                알림 {pendingApprovals.length}
-              </Button>
-              <Button asChild>
-                <Link href="/settings">
-                  <Settings className="w-4 h-4 mr-2" />
-                  설정
-                </Link>
+                <Settings className="w-4 h-4 mr-2" />
+                설정
               </Button>
             </div>
           </div>
@@ -152,307 +942,58 @@ export function AdminDashboard() {
 
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-        {/* System Stats */}
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <Card data-testid="card-total-users">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">전체 사용자</CardTitle>
-              <Users className="h-4 w-4 text-blue-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{systemStats.totalUsers.toLocaleString()}</div>
-              <p className="text-xs text-muted-foreground">
-                학생 {systemStats.totalStudents} · 졸업생 {systemStats.totalGraduates} · 교사 {systemStats.totalTeachers}
-              </p>
-            </CardContent>
-          </Card>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-6" data-testid="tabs-admin-navigation">
+            <TabsTrigger value="overview" className="flex items-center gap-2" data-testid="tab-overview">
+              <TrendingUp className="h-4 w-4" />
+              시스템 개요
+            </TabsTrigger>
+            <TabsTrigger value="users" className="flex items-center gap-2" data-testid="tab-users">
+              <Users className="h-4 w-4" />
+              사용자 관리
+            </TabsTrigger>
+            <TabsTrigger value="companies" className="flex items-center gap-2" data-testid="tab-companies">
+              <Building className="h-4 w-4" />
+              기업 관리
+            </TabsTrigger>
+            <TabsTrigger value="content" className="flex items-center gap-2" data-testid="tab-content">
+              <Database className="h-4 w-4" />
+              콘텐츠 관리
+            </TabsTrigger>
+            <TabsTrigger value="messaging" className="flex items-center gap-2" data-testid="tab-messaging">
+              <MessageSquare className="h-4 w-4" />
+              메시지/알림
+            </TabsTrigger>
+            <TabsTrigger value="monitoring" className="flex items-center gap-2" data-testid="tab-monitoring">
+              <Activity className="h-4 w-4" />
+              시스템 모니터링
+            </TabsTrigger>
+          </TabsList>
 
-          <Card data-testid="card-companies">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">등록 기업</CardTitle>
-              <Building className="h-4 w-4 text-purple-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{systemStats.totalCompanies}</div>
-              <p className="text-xs text-muted-foreground">활성 기업 계정</p>
-            </CardContent>
-          </Card>
+          <TabsContent value="overview" className="space-y-6">
+            <OverviewTab />
+          </TabsContent>
 
-          <Card data-testid="card-jobs">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">활성 채용공고</CardTitle>
-              <Briefcase className="h-4 w-4 text-green-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{systemStats.activeJobs}</div>
-              <p className="text-xs text-muted-foreground">
-                총 지원 {systemStats.totalApplications}건
-              </p>
-            </CardContent>
-          </Card>
+          <TabsContent value="users" className="space-y-6">
+            <UsersTab />
+          </TabsContent>
 
-          <Card data-testid="card-uptime">
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">시스템 가동률</CardTitle>
-              <Activity className="h-4 w-4 text-orange-600" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{systemStats.systemUptime}</div>
-              <p className="text-xs text-muted-foreground">지난 30일 평균</p>
-            </CardContent>
-          </Card>
-        </div>
+          <TabsContent value="companies" className="space-y-6">
+            <CompaniesTab />
+          </TabsContent>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-          {/* Left Column - System Activities */}
-          <div className="lg:col-span-2 space-y-6">
-            {/* Recent Activities */}
-            <Card data-testid="section-recent-activities">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle>최근 시스템 활동</CardTitle>
-                  <CardDescription>
-                    실시간 시스템 로그와 사용자 활동
-                  </CardDescription>
-                </div>
-                <Button asChild variant="outline" size="sm">
-                  <Link href="/logs">
-                    전체 로그
-                  </Link>
-                </Button>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {recentActivities.map((activity) => (
-                  <div 
-                    key={activity.id} 
-                    className="flex items-start space-x-3 p-3 rounded-lg hover:bg-gray-50 transition-colors"
-                    data-testid={`activity-${activity.id}`}
-                  >
-                    <div className={`p-2 rounded-lg ${getActivityColor(activity.status)}`}>
-                      {getActivityIcon(activity.type)}
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">{activity.message}</p>
-                      <p className="text-xs text-gray-500 mt-1">{activity.timestamp}</p>
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
+          <TabsContent value="content" className="space-y-6">
+            <ContentTab />
+          </TabsContent>
 
-            {/* Pending Approvals */}
-            <Card data-testid="section-pending-approvals">
-              <CardHeader className="flex flex-row items-center justify-between">
-                <div>
-                  <CardTitle>승인 대기</CardTitle>
-                  <CardDescription>
-                    관리자 승인이 필요한 항목들
-                  </CardDescription>
-                </div>
-                <Badge variant="destructive">{pendingApprovals.length}</Badge>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                {pendingApprovals.map((approval) => (
-                  <div 
-                    key={approval.id} 
-                    className="flex items-start justify-between p-4 border rounded-lg hover:bg-gray-50 transition-colors"
-                    data-testid={`approval-${approval.id}`}
-                  >
-                    <div className="flex-1">
-                      <h4 className="font-semibold text-gray-900 mb-1">{approval.title}</h4>
-                      <p className="text-sm text-gray-600 mb-2">{approval.description}</p>
-                      <div className="flex items-center space-x-2">
-                        <Clock className="w-3 h-3 text-gray-400" />
-                        <span className="text-xs text-gray-500">요청일: {approval.requestDate}</span>
-                      </div>
-                    </div>
-                    <div className="ml-4 space-x-2">
-                      <Button size="sm" variant="outline" data-testid={`button-reject-${approval.id}`}>
-                        거부
-                      </Button>
-                      <Button size="sm" data-testid={`button-approve-${approval.id}`}>
-                        승인
-                      </Button>
-                    </div>
-                  </div>
-                ))}
-              </CardContent>
-            </Card>
-          </div>
+          <TabsContent value="messaging" className="space-y-6">
+            <MessagingTab />
+          </TabsContent>
 
-          {/* Right Column - Management Tools */}
-          <div className="space-y-6">
-            {/* Quick Management */}
-            <Card data-testid="section-quick-management">
-              <CardHeader>
-                <CardTitle className="text-lg">관리 도구</CardTitle>
-              </CardHeader>
-              <CardContent className="grid grid-cols-2 gap-3">
-                <Button asChild variant="outline" className="h-auto flex-col py-4">
-                  <Link href="/admin/users">
-                    <Users className="w-6 h-6 mb-2" />
-                    <span className="text-xs">사용자 관리</span>
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" className="h-auto flex-col py-4">
-                  <Link href="/admin/companies">
-                    <Building className="w-6 h-6 mb-2" />
-                    <span className="text-xs">기업 관리</span>
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" className="h-auto flex-col py-4">
-                  <Link href="/admin/content">
-                    <Shield className="w-6 h-6 mb-2" />
-                    <span className="text-xs">콘텐츠 관리</span>
-                  </Link>
-                </Button>
-                <Button asChild variant="outline" className="h-auto flex-col py-4">
-                  <Link href="/admin/analytics">
-                    <BarChart3 className="w-6 h-6 mb-2" />
-                    <span className="text-xs">분석</span>
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-
-            {/* System Health */}
-            <Card data-testid="section-system-health">
-              <CardHeader>
-                <CardTitle className="text-lg">시스템 상태</CardTitle>
-                <CardDescription>
-                  주요 서비스 모니터링
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm">웹 서버</span>
-                  </div>
-                  <Badge variant="outline" className="text-green-700">정상</Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm">데이터베이스</span>
-                  </div>
-                  <Badge variant="outline" className="text-green-700">정상</Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-2 h-2 bg-yellow-500 rounded-full"></div>
-                    <span className="text-sm">API 응답시간</span>
-                  </div>
-                  <Badge variant="outline" className="text-yellow-700">지연</Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <div className="flex items-center space-x-2">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span className="text-sm">백업 시스템</span>
-                  </div>
-                  <Badge variant="outline" className="text-green-700">정상</Badge>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Quick Stats */}
-            <Card data-testid="section-quick-stats">
-              <CardHeader>
-                <CardTitle className="text-lg">오늘의 통계</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">새 사용자</span>
-                  <Badge variant="secondary">+12</Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">새 채용공고</span>
-                  <Badge variant="secondary">+5</Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">지원서 접수</span>
-                  <Badge variant="secondary">+28</Badge>
-                </div>
-                <div className="flex justify-between items-center">
-                  <span className="text-sm">시스템 오류</span>
-                  <Badge variant="outline">0</Badge>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* 꿈틀 서비스 관리 */}
-            <Card data-testid="section-kkumteul-services">
-              <CardHeader>
-                <CardTitle className="text-lg">꿈틀 서비스 관리</CardTitle>
-                <CardDescription>
-                  13개 통합 서비스 관리 및 모니터링
-                </CardDescription>
-              </CardHeader>
-              <CardContent>
-                <div className="grid grid-cols-1 gap-2">
-                  <Button asChild variant="ghost" className="justify-start h-10">
-                    <Link href="/jobs">
-                      <Briefcase className="w-4 h-4 mr-3" />
-                      채용정보 시스템
-                    </Link>
-                  </Button>
-                  <Button asChild variant="ghost" className="justify-start h-10">
-                    <Link href="/networking">
-                      <Users className="w-4 h-4 mr-3" />
-                      동문 네트워킹
-                    </Link>
-                  </Button>
-                  <Button asChild variant="ghost" className="justify-start h-10">
-                    <Link href="/counseling">
-                      <Activity className="w-4 h-4 mr-3" />
-                      진로상담 시스템
-                    </Link>
-                  </Button>
-                  <Button asChild variant="ghost" className="justify-start h-10">
-                    <Link href="/monitoring">
-                      <BarChart3 className="w-4 h-4 mr-3" />
-                      통합 모니터링
-                    </Link>
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>
-
-            {/* Database Status */}
-            <Card className="border-green-200 bg-green-50" data-testid="section-database-status">
-              <CardHeader>
-                <CardTitle className="text-lg text-green-800">
-                  <Database className="w-5 h-5 inline mr-2" />
-                  데이터베이스 상태
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="text-green-700">
-                <div className="space-y-2 text-sm">
-                  <div>• 연결 상태: 정상</div>
-                  <div>• 디스크 사용률: 67%</div>
-                  <div>• 최근 백업: 1시간 전</div>
-                  <div>• 활성 연결: 12개</div>
-                </div>
-                <Button 
-                  asChild 
-                  variant="outline" 
-                  size="sm" 
-                  className="w-full mt-4" 
-                  data-testid="button-database-management"
-                >
-                  <Link href="/admin/database">
-                    데이터베이스 관리
-                  </Link>
-                </Button>
-              </CardContent>
-            </Card>
-          </div>
-        </div>
-
-        {/* AI Notification Panel */}
-        <div className="mt-8">
-          <AiNotificationPanel />
-        </div>
+          <TabsContent value="monitoring" className="space-y-6">
+            <MonitoringTab />
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );

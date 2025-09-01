@@ -8,6 +8,9 @@ import {
   educationPrograms,
   successStories,
   successStoryComments,
+  bookmarks,
+  notifications,
+  messages,
   type User, 
   type InsertUser,
   type UserProfile,
@@ -23,10 +26,16 @@ import {
   type SuccessStory,
   type InsertSuccessStory,
   type SuccessStoryComment,
-  type InsertSuccessStoryComment
+  type InsertSuccessStoryComment,
+  type Bookmark,
+  type InsertBookmark,
+  type Notification,
+  type InsertNotification,
+  type Message,
+  type InsertMessage
 } from "@shared/schema";
 import { db } from "./db";
-import { eq, desc, count, sql, and } from "drizzle-orm";
+import { eq, desc, count, sql, and, or } from "drizzle-orm";
 
 export interface IStorage {
   // User operations
@@ -564,6 +573,179 @@ export class DatabaseStorage implements IStorage {
         )
       );
     return result[0]?.count || 0;
+  }
+
+  // Admin-only comprehensive management methods
+  
+  // Get all users with filters and pagination
+  async getAllUsers(filter?: { userType?: string }, limit: number = 50, offset: number = 0): Promise<User[]> {
+    let query = db.select().from(users)
+      .orderBy(desc(users.createdAt))
+      .limit(limit)
+      .offset(offset);
+    
+    if (filter?.userType) {
+      // Apply userType filter if provided
+      const filteredUsers = await db.select().from(users);
+      return filteredUsers
+        .filter(user => user.userType === filter.userType)
+        .slice(offset, offset + limit);
+    }
+    
+    return await query;
+  }
+
+  // Delete user (admin only)
+  async deleteUser(id: string): Promise<void> {
+    await db.delete(users).where(eq(users.id, id));
+  }
+
+  // Get user by type for admin
+  async getUsersByTypes(userTypes: string[]): Promise<User[]> {
+    const usersData = await db.select().from(users);
+    return usersData.filter(user => userTypes.includes(user.userType));
+  }
+
+  // Get all companies with management data
+  async getAllCompanies(limit: number = 50, offset: number = 0): Promise<Company[]> {
+    return await db.select().from(companies)
+      .orderBy(desc(companies.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  // Delete company (admin only)
+  async deleteCompany(id: string): Promise<void> {
+    await db.delete(companies).where(eq(companies.id, id));
+  }
+
+  // Get all job postings with filters
+  async getAllJobPostings(filter?: { status?: string }, limit: number = 50, offset: number = 0): Promise<JobPosting[]> {
+    let allJobs = await db.select().from(jobPostings)
+      .orderBy(desc(jobPostings.createdAt));
+    
+    if (filter?.status) {
+      allJobs = allJobs.filter(job => job.status === filter.status);
+    }
+    
+    return allJobs.slice(offset, offset + limit);
+  }
+
+  // Delete job posting (admin only)
+  async deleteJobPosting(id: string): Promise<void> {
+    await db.delete(jobPostings).where(eq(jobPostings.id, id));
+  }
+
+  // Get all posts with management data
+  async getAllPosts(limit: number = 50, offset: number = 0): Promise<Post[]> {
+    return await db.select().from(posts)
+      .orderBy(desc(posts.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  // Delete post (admin only)
+  async deletePost(id: string): Promise<void> {
+    await db.delete(posts).where(eq(posts.id, id));
+  }
+
+  // Get all success stories for admin
+  async getAllSuccessStories(limit: number = 50, offset: number = 0): Promise<SuccessStory[]> {
+    return await db.select().from(successStories)
+      .orderBy(desc(successStories.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  // Delete success story (admin only)
+  async deleteSuccessStory(id: string): Promise<void> {
+    await db.delete(successStories).where(eq(successStories.id, id));
+  }
+
+  // Get all notifications for admin management
+  async getAllNotifications(limit: number = 100, offset: number = 0): Promise<Notification[]> {
+    return await db.select().from(notifications)
+      .orderBy(desc(notifications.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  // Delete notification (admin only)
+  async deleteNotification(id: string): Promise<void> {
+    await db.delete(notifications).where(eq(notifications.id, id));
+  }
+
+  // Get all messages for admin management
+  async getAllMessages(limit: number = 100, offset: number = 0): Promise<Message[]> {
+    return await db.select().from(messages)
+      .orderBy(desc(messages.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  // Delete message (admin only)
+  async deleteMessage(id: string): Promise<void> {
+    await db.delete(messages).where(eq(messages.id, id));
+  }
+
+  // Get comprehensive system overview
+  async getSystemOverview(): Promise<{
+    stats: any;
+    recentActivity: any[];
+    systemAlerts: any[];
+    topUsers: any[];
+  }> {
+    const stats = await this.getSystemStats();
+    
+    // Recent activity
+    const recentPosts = await db.select({
+      id: posts.id,
+      title: posts.title,
+      createdAt: posts.createdAt,
+      type: sql<string>`'post'`
+    }).from(posts).orderBy(desc(posts.createdAt)).limit(5);
+
+    const recentJobs = await db.select({
+      id: jobPostings.id,
+      title: jobPostings.title,
+      createdAt: jobPostings.createdAt,
+      type: sql<string>`'job'`
+    }).from(jobPostings).orderBy(desc(jobPostings.createdAt)).limit(5);
+
+    const recentActivity = [...recentPosts, ...recentJobs]
+      .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+      .slice(0, 10);
+
+    // System alerts (sample data)
+    const systemAlerts = [
+      {
+        id: 'alert-1',
+        type: 'warning',
+        message: '데이터베이스 연결 지연 감지',
+        timestamp: new Date(Date.now() - 2 * 60 * 60 * 1000)
+      },
+      {
+        id: 'alert-2',
+        type: 'info',
+        message: '일일 백업 완료',
+        timestamp: new Date(Date.now() - 6 * 60 * 60 * 1000)
+      }
+    ];
+
+    // Top active users
+    const topUsers = await db.select({
+      id: users.id,
+      name: users.name,
+      userType: users.userType,
+      email: users.email
+    }).from(users).limit(10);
+
+    return {
+      stats,
+      recentActivity,
+      systemAlerts,
+      topUsers
+    };
   }
 }
 

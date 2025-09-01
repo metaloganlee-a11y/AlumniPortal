@@ -1105,5 +1105,241 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Admin Management APIs - 전체 데이터 관리 시스템
+
+  // Get system overview
+  app.get('/api/admin/overview', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const overview = await storage.getSystemOverview();
+      res.json(overview);
+    } catch (error) {
+      console.error('Get admin overview error:', error);
+      res.status(500).json({ error: 'Failed to get overview' });
+    }
+  });
+
+  // User management APIs
+  app.get('/api/admin/users', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { userType, limit = 50, offset = 0 } = req.query;
+      const filter = userType ? { userType: userType as string } : undefined;
+      const users = await storage.getAllUsers(filter, parseInt(limit as string), parseInt(offset as string));
+      
+      res.json({ users });
+    } catch (error) {
+      console.error('Get users error:', error);
+      res.status(500).json({ error: 'Failed to get users' });
+    }
+  });
+
+  app.delete('/api/admin/users/:id', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      await storage.deleteUser(req.params.id);
+      res.json({ message: 'User deleted successfully' });
+    } catch (error) {
+      console.error('Delete user error:', error);
+      res.status(500).json({ error: 'Failed to delete user' });
+    }
+  });
+
+  // Company management APIs
+  app.get('/api/admin/companies', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { limit = 50, offset = 0 } = req.query;
+      const companies = await storage.getAllCompanies(parseInt(limit as string), parseInt(offset as string));
+      
+      res.json({ companies });
+    } catch (error) {
+      console.error('Get companies error:', error);
+      res.status(500).json({ error: 'Failed to get companies' });
+    }
+  });
+
+  app.delete('/api/admin/companies/:id', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      await storage.deleteCompany(req.params.id);
+      res.json({ message: 'Company deleted successfully' });
+    } catch (error) {
+      console.error('Delete company error:', error);
+      res.status(500).json({ error: 'Failed to delete company' });
+    }
+  });
+
+  // Job postings management APIs
+  app.get('/api/admin/job-postings', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { status, limit = 50, offset = 0 } = req.query;
+      const filter = status ? { status: status as string } : undefined;
+      const jobPostings = await storage.getAllJobPostings(filter, parseInt(limit as string), parseInt(offset as string));
+      
+      res.json({ jobPostings });
+    } catch (error) {
+      console.error('Get job postings error:', error);
+      res.status(500).json({ error: 'Failed to get job postings' });
+    }
+  });
+
+  app.delete('/api/admin/job-postings/:id', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      await storage.deleteJobPosting(req.params.id);
+      res.json({ message: 'Job posting deleted successfully' });
+    } catch (error) {
+      console.error('Delete job posting error:', error);
+      res.status(500).json({ error: 'Failed to delete job posting' });
+    }
+  });
+
+  // Posts management APIs
+  app.get('/api/admin/posts', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { limit = 50, offset = 0 } = req.query;
+      const posts = await storage.getAllPosts(parseInt(limit as string), parseInt(offset as string));
+      
+      res.json({ posts });
+    } catch (error) {
+      console.error('Get posts error:', error);
+      res.status(500).json({ error: 'Failed to get posts' });
+    }
+  });
+
+  app.delete('/api/admin/posts/:id', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      await storage.deletePost(req.params.id);
+      res.json({ message: 'Post deleted successfully' });
+    } catch (error) {
+      console.error('Delete post error:', error);
+      res.status(500).json({ error: 'Failed to delete post' });
+    }
+  });
+
+  // Success stories management APIs
+  app.get('/api/admin/success-stories', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { limit = 50, offset = 0 } = req.query;
+      const successStories = await storage.getAllSuccessStories(parseInt(limit as string), parseInt(offset as string));
+      
+      res.json({ successStories });
+    } catch (error) {
+      console.error('Get success stories error:', error);
+      res.status(500).json({ error: 'Failed to get success stories' });
+    }
+  });
+
+  app.delete('/api/admin/success-stories/:id', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      await storage.deleteSuccessStory(req.params.id);
+      res.json({ message: 'Success story deleted successfully' });
+    } catch (error) {
+      console.error('Delete success story error:', error);
+      res.status(500).json({ error: 'Failed to delete success story' });
+    }
+  });
+
+  // Notifications management APIs
+  app.get('/api/admin/all-notifications', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { limit = 100, offset = 0 } = req.query;
+      const notifications = await storage.getAllNotifications(parseInt(limit as string), parseInt(offset as string));
+      
+      res.json({ notifications });
+    } catch (error) {
+      console.error('Get all notifications error:', error);
+      res.status(500).json({ error: 'Failed to get notifications' });
+    }
+  });
+
+  app.delete('/api/admin/notifications/:id', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      await storage.deleteNotification(req.params.id);
+      res.json({ message: 'Notification deleted successfully' });
+    } catch (error) {
+      console.error('Delete notification error:', error);
+      res.status(500).json({ error: 'Failed to delete notification' });
+    }
+  });
+
+  // Messages management APIs
+  app.get('/api/admin/all-messages', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { limit = 100, offset = 0 } = req.query;
+      const messages = await storage.getAllMessages(parseInt(limit as string), parseInt(offset as string));
+      
+      res.json({ messages });
+    } catch (error) {
+      console.error('Get all messages error:', error);
+      res.status(500).json({ error: 'Failed to get messages' });
+    }
+  });
+
+  app.delete('/api/admin/messages/:id', requireAuth, async (req, res) => {
+    try {
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      await storage.deleteMessage(req.params.id);
+      res.json({ message: 'Message deleted successfully' });
+    } catch (error) {
+      console.error('Delete message error:', error);
+      res.status(500).json({ error: 'Failed to delete message' });
+    }
+  });
+
   return httpServer;
 }
