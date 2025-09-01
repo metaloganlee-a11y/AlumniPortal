@@ -318,6 +318,219 @@ export default function AIRecommendationsPage() {
         deadline: '2024-10-01',
         createdAt: '2024-09-16',
         status: 'new'
+      },
+      {
+        id: '6',
+        type: 'certification',
+        title: '정보처리기사 자격증 취득 추천',
+        description: '기술 기초가 탄탄하고 IT 분야 진출을 원하는 배경을 고려할 때 정보처리기사 자격증이 매우 적합합니다.',
+        reasoning: '전주공고 출신으로 기술 기초가 탄탄하고, 정보처리기사 취득 시 IT 분야 취업률이 95%로 매우 높습니다.',
+        confidence: 88,
+        priority: 'high',
+        category: '기술 자격증',
+        actionItems: [
+          '정보처리기사 필기 과목 학습',
+          '실기 과목 프로그래밍 연습',
+          '기출문제 3년치 풀이',
+          '2024년 4회 시험 지원'
+        ],
+        estimatedTimeToComplete: '4개월',
+        potentialImpact: 'IT 기업 취업 확률 40% 상승',
+        resources: [
+          {
+            type: '학습 자료',
+            title: '정보처리기사 수험서',
+            description: '최신 기출문제와 예상문제 수록'
+          },
+          {
+            type: '온라인 강의',
+            title: '정보처리기사 종합반',
+            url: 'https://ybmit.com',
+            description: '전문 강사진의 체계적인 강의'
+          }
+        ],
+        matchScore: 88,
+        tags: ['정보처리기사', '기술자격증', 'IT취업', '프로그래밍', '고시전'],
+        deadline: '2024-11-15',
+        createdAt: '2024-09-18',
+        status: 'new'
+      },
+      {
+        id: '7',
+        type: 'education',
+        title: 'AWS 클라우드 과정 수강 추천',
+        description: '클라우드 기술이 빠르게 성장하고 있으며, AWS 인증은 IT 분야에서 높이 평가받고 있습니다.',
+        reasoning: '기존 개발 경험과 인프라에 대한 관심을 다뤘는데, 클라우드 디발옵스 분야는 연봉 상승률이 35%로 매우 높습니다.',
+        confidence: 82,
+        priority: 'medium',
+        category: '기술 교육',
+        actionItems: [
+          'AWS Certified Solutions Architect 준비',
+          'EC2, S3, RDS 실습',
+          'Terraform 인프라 코드 학습',
+          '클라우드 프로젝트 구축'
+        ],
+        estimatedTimeToComplete: '3개월',
+        potentialImpact: 'DevOps 분야 진출 + 연봉 35% 상승',
+        resources: [
+          {
+            type: '온라인 강의',
+            title: 'AWS 공식 교육과정',
+            url: 'https://aws.amazon.com/training',
+            description: 'AWS에서 직접 제공하는 공식 교육'
+          },
+          {
+            type: '실습 환경',
+            title: 'AWS Free Tier',
+            description: '무료로 AWS 서비스를 실습해볼 수 있는 환경'
+          }
+        ],
+        matchScore: 82,
+        tags: ['AWS', '클라우드', 'DevOps', '인프라', '인증'],
+        createdAt: '2024-09-17',
+        status: 'new'
+      },
+      {
+        id: '8',
+        type: 'networking',
+        title: '전주 개발자 모임 참여 추천',
+        description: '로컬 개발자 네트워크를 통해 취업 정보와 멘토링 기회를 얻을 수 있습니다.',
+        reasoning: '전주 지역 개발자 커뮤니티는 매우 활발하며, 80%의 참여자가 네트워크를 통해 취업에 성공했습니다.',
+        confidence: 75,
+        priority: 'medium',
+        category: '네트워크',
+        actionItems: [
+          '전주 개발자 모임 Slack 참여',
+          '월례 오프라인 모임 참석',
+          '기술 발표나 라이트닝 토크 준비',
+          '멘토 찾기 위한 적극적 소통'
+        ],
+        estimatedTimeToComplete: '계속적',
+        potentialImpact: '업계 인사이트 + 취업 정보 + 멘토링',
+        resources: [
+          {
+            type: '커뮤니티',
+            title: '전주 개발자 모임',
+            description: '전주 지역 개발자들의 오프라인 모임'
+          },
+          {
+            type: '온라인 커뮤니티',
+            title: 'OKKY 또는 개발자 카카오톡',
+            description: '온라인 개발자 소통 채널'
+          }
+        ],
+        matchScore: 75,
+        tags: ['네트워크', '전주개발자', '커뮤니티', '멘토링', '업계인사이트'],
+        createdAt: '2024-09-16',
+        status: 'new'
+      },
+      {
+        id: '9',
+        type: 'career_path',
+        title: '풀스택 개발자 로드맵 제시',
+        description: '프론트엔드와 백엔드 모두 다룰 수 있는 풀스택 개발자로 성장할 수 있는 체계적인 경로를 제시합니다.',
+        reasoning: '기존에 JavaScript 기초가 있고 학습 의지가 강하므로, 풀스택 개발자로 성장하면 시장 가치가 연봉 기준 50% 상승합니다.',
+        confidence: 90,
+        priority: 'high',
+        category: '진로 로드맵',
+        actionItems: [
+          'HTML/CSS 마스터 (2주)',
+          'JavaScript ES6+ 심화 (4주)',
+          'React.js 프로젝트 3개 (6주)',
+          'Node.js + Express 백엔드 (4주)',
+          '데이터베이스(MongoDB/PostgreSQL) (2주)',
+          '풀스택 포트폴리오 완성 (2주)'
+        ],
+        estimatedTimeToComplete: '5개월',
+        potentialImpact: '풀스택 개발자 취업 + 연봉 50% 상승',
+        resources: [
+          {
+            type: '학습 로드맵',
+            title: 'The Odin Project',
+            url: 'https://theodinproject.com',
+            description: '무료 풀스택 개발 학습 과정'
+          },
+          {
+            type: '프로젝트 아이디어',
+            title: 'GitHub Project Ideas',
+            description: '수준별 프로젝트 아이디어 모음'
+          }
+        ],
+        matchScore: 90,
+        tags: ['풀스택', '로드맵', 'React', 'Node.js', '포트폴리오'],
+        createdAt: '2024-09-15',
+        status: 'in_progress'
+      },
+      {
+        id: '10',
+        type: 'job',
+        title: '스타트업 인턴 기회 추천',
+        description: '전주 지역 스타트업에서 인턴을 모집하고 있으며, 신입 개발자에게 매우 좋은 성장 기회를 제공합니다.',
+        reasoning: '스타트업 환경에서는 다양한 기술을 빠르게 습득할 수 있고, 95%의 인턴이 정직원으로 전환되는 높은 성공률을 보입니다.',
+        confidence: 78,
+        priority: 'medium',
+        category: '인턴십',
+        actionItems: [
+          '전주 스타트업 리스트 조사',
+          '개인 프로젝트 기반 이력서 작성',
+          '기술 스택과 개발 역량 어필',
+          '직접 방문 또는 네트워크를 통한 지원'
+        ],
+        estimatedTimeToComplete: '1개월',
+        potentialImpact: '스타트업 경험 + 다양한 기술 습득',
+        resources: [
+          {
+            type: '정보 사이트',
+            title: '전북창업진흥원',
+            url: 'https://jbtp.or.kr',
+            description: '전주 지역 스타트업 정보'
+          },
+          {
+            type: '커뮤니티',
+            title: '전주 스타트업 모임',
+            description: '스타트업 창업자들과의 네트워크'
+          }
+        ],
+        matchScore: 78,
+        tags: ['스타트업', '인턴', '전주', '성장기회', '다양한경험'],
+        deadline: '2024-10-15',
+        createdAt: '2024-09-14',
+        status: 'new'
+      },
+      {
+        id: '11',
+        type: 'skill',
+        title: 'UI/UX 디자인 스킬 보완 추천',
+        description: '기술적 배경에 디자인 스킬을 결합하면 시장 경쟁력이 크게 향상됩니다.',
+        reasoning: '개발자와 디자이너 역할을 모두 담당할 수 있는 T자형 인재에 대한 수요가 30% 증가하고 있습니다.',
+        confidence: 72,
+        priority: 'low',
+        category: '디자인 스킬',
+        actionItems: [
+          'Figma 또는 Sketch 도구 학습',
+          'UI/UX 디자인 원칙 공부',
+          '사용자 경험(UX) 설계 방법론 학습',
+          '개인 프로젝트에 디자인 시스템 적용'
+        ],
+        estimatedTimeToComplete: '2개월',
+        potentialImpact: 'T자형 인재로 성장 + 연봉 15% 상승',
+        resources: [
+          {
+            type: '온라인 강의',
+            title: 'Google UX Design Certificate',
+            url: 'https://coursera.org/google-ux-design',
+            description: '구글에서 제공하는 UX 디자인 인증과정'
+          },
+          {
+            type: '도구',
+            title: 'Figma Community',
+            description: '무료 디자인 리소스와 템플릿'
+          }
+        ],
+        matchScore: 72,
+        tags: ['UI/UX', '디자인', 'Figma', 'T자형인재', '사용자경험'],
+        createdAt: '2024-09-13',
+        status: 'new'
       }
     ];
   };
