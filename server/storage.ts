@@ -1,38 +1,272 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { 
+  users, 
+  userProfiles,
+  companies,
+  jobPostings,
+  posts,
+  counselingRequests,
+  educationPrograms,
+  type User, 
+  type InsertUser,
+  type UserProfile,
+  type InsertUserProfile,
+  type Company,
+  type InsertCompany,
+  type JobPosting,
+  type InsertJobPosting,
+  type Post,
+  type InsertPost,
+  type CounselingRequest,
+  type InsertCounselingRequest
+} from "@shared/schema";
+import { db } from "./db";
+import { eq, desc, count, sql, and } from "drizzle-orm";
 
 export interface IStorage {
+  // User operations
   getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
+  getUserByKakaoId(kakaoId: string): Promise<User | undefined>;
+  getUserByEmail(email: string): Promise<User | undefined>;
   createUser(user: InsertUser): Promise<User>;
+  updateUser(id: string, user: Partial<InsertUser>): Promise<User | undefined>;
+  
+  // User profile operations
+  getUserProfile(userId: string): Promise<UserProfile | undefined>;
+  createUserProfile(profile: InsertUserProfile): Promise<UserProfile>;
+  updateUserProfile(userId: string, profile: Partial<InsertUserProfile>): Promise<UserProfile | undefined>;
+  
+  // Company operations
+  getCompany(id: string): Promise<Company | undefined>;
+  createCompany(company: InsertCompany): Promise<Company>;
+  getCompaniesByUserId(userId: string): Promise<Company[]>;
+  
+  // Job postings
+  getJobPostings(limit?: number, offset?: number): Promise<JobPosting[]>;
+  getJobPosting(id: string): Promise<JobPosting | undefined>;
+  createJobPosting(jobPosting: InsertJobPosting): Promise<JobPosting>;
+  getJobPostingsByCompany(companyId: string): Promise<JobPosting[]>;
+  
+  // Posts/Community
+  getPosts(category?: string, limit?: number, offset?: number): Promise<Post[]>;
+  getPost(id: string): Promise<Post | undefined>;
+  createPost(post: InsertPost): Promise<Post>;
+  updatePost(id: string, post: Partial<InsertPost>): Promise<Post | undefined>;
+  
+  // Counseling
+  getCounselingRequests(userId?: string, teacherId?: string): Promise<CounselingRequest[]>;
+  createCounselingRequest(request: InsertCounselingRequest): Promise<CounselingRequest>;
+  updateCounselingRequest(id: string, request: Partial<InsertCounselingRequest>): Promise<CounselingRequest | undefined>;
+  
+  // Education Programs
+  getEducationPrograms(limit?: number, offset?: number): Promise<any[]>;
+  
+  // Statistics
+  getSystemStats(): Promise<{
+    totalUsers: number;
+    totalStudents: number;
+    totalGraduates: number;
+    totalCompanies: number;
+    totalJobs: number;
+    activeJobs: number;
+  }>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
-  }
-
+export class DatabaseStorage implements IStorage {
+  // User operations
   async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
-  }
-
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
-  }
-
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
+    const [user] = await db.select().from(users).where(eq(users.id, id));
     return user;
   }
+
+  async getUserByKakaoId(kakaoId: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.kakaoId, kakaoId));
+    return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async createUser(user: InsertUser): Promise<User> {
+    const [newUser] = await db.insert(users).values(user).returning();
+    return newUser;
+  }
+
+  async updateUser(id: string, user: Partial<InsertUser>): Promise<User | undefined> {
+    const [updatedUser] = await db
+      .update(users)
+      .set({ ...user, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return updatedUser;
+  }
+
+  // User profile operations
+  async getUserProfile(userId: string): Promise<UserProfile | undefined> {
+    const [profile] = await db.select().from(userProfiles).where(eq(userProfiles.userId, userId));
+    return profile;
+  }
+
+  async createUserProfile(profile: InsertUserProfile): Promise<UserProfile> {
+    const [newProfile] = await db.insert(userProfiles).values(profile).returning();
+    return newProfile;
+  }
+
+  async updateUserProfile(userId: string, profile: Partial<InsertUserProfile>): Promise<UserProfile | undefined> {
+    const [updatedProfile] = await db
+      .update(userProfiles)
+      .set({ ...profile, updatedAt: new Date() })
+      .where(eq(userProfiles.userId, userId))
+      .returning();
+    return updatedProfile;
+  }
+
+  // Company operations
+  async getCompany(id: string): Promise<Company | undefined> {
+    const [company] = await db.select().from(companies).where(eq(companies.id, id));
+    return company;
+  }
+
+  async createCompany(company: InsertCompany): Promise<Company> {
+    const [newCompany] = await db.insert(companies).values(company).returning();
+    return newCompany;
+  }
+
+  async getCompaniesByUserId(userId: string): Promise<Company[]> {
+    return await db.select().from(companies).where(eq(companies.userId, userId));
+  }
+
+  // Job postings
+  async getJobPostings(limit: number = 20, offset: number = 0): Promise<JobPosting[]> {
+    return await db
+      .select()
+      .from(jobPostings)
+      .orderBy(desc(jobPostings.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async getJobPosting(id: string): Promise<JobPosting | undefined> {
+    const [jobPosting] = await db.select().from(jobPostings).where(eq(jobPostings.id, id));
+    return jobPosting;
+  }
+
+  async createJobPosting(jobPosting: InsertJobPosting): Promise<JobPosting> {
+    const [newJobPosting] = await db.insert(jobPostings).values(jobPosting).returning();
+    return newJobPosting;
+  }
+
+  async getJobPostingsByCompany(companyId: string): Promise<JobPosting[]> {
+    return await db.select().from(jobPostings).where(eq(jobPostings.companyId, companyId));
+  }
+
+  // Posts/Community
+  async getPosts(category?: string, limit: number = 20, offset: number = 0): Promise<Post[]> {
+    const query = db
+      .select()
+      .from(posts)
+      .orderBy(desc(posts.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    if (category) {
+      return await query.where(eq(posts.category, category));
+    }
+    return await query;
+  }
+
+  async getPost(id: string): Promise<Post | undefined> {
+    const [post] = await db.select().from(posts).where(eq(posts.id, id));
+    return post;
+  }
+
+  async createPost(post: InsertPost): Promise<Post> {
+    const [newPost] = await db.insert(posts).values(post).returning();
+    return newPost;
+  }
+
+  async updatePost(id: string, post: Partial<InsertPost>): Promise<Post | undefined> {
+    const [updatedPost] = await db
+      .update(posts)
+      .set({ ...post, updatedAt: new Date() })
+      .where(eq(posts.id, id))
+      .returning();
+    return updatedPost;
+  }
+
+  // Counseling
+  async getCounselingRequests(userId?: string, teacherId?: string): Promise<CounselingRequest[]> {
+    let query = db.select().from(counselingRequests).orderBy(desc(counselingRequests.createdAt));
+    
+    if (userId) {
+      query = query.where(eq(counselingRequests.studentId, userId)) as any;
+    } else if (teacherId) {
+      query = query.where(eq(counselingRequests.teacherId, teacherId)) as any;
+    }
+    
+    return await query;
+  }
+
+  async createCounselingRequest(request: InsertCounselingRequest): Promise<CounselingRequest> {
+    const [newRequest] = await db.insert(counselingRequests).values(request).returning();
+    return newRequest;
+  }
+
+  async updateCounselingRequest(id: string, request: Partial<InsertCounselingRequest>): Promise<CounselingRequest | undefined> {
+    const [updatedRequest] = await db
+      .update(counselingRequests)
+      .set({ ...request, updatedAt: new Date() })
+      .where(eq(counselingRequests.id, id))
+      .returning();
+    return updatedRequest;
+  }
+
+  // Education Programs
+  async getEducationPrograms(limit: number = 20, offset: number = 0): Promise<any[]> {
+    return await db
+      .select()
+      .from(educationPrograms)
+      .where(eq(educationPrograms.isActive, true))
+      .orderBy(desc(educationPrograms.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  // Statistics
+  async getSystemStats(): Promise<{
+    totalUsers: number;
+    totalStudents: number;
+    totalGraduates: number;
+    totalCompanies: number;
+    totalJobs: number;
+    activeJobs: number;
+  }> {
+    const [userStats] = await db
+      .select({ 
+        total: count(),
+        students: count(sql`CASE WHEN user_type = 'student' THEN 1 END`),
+        graduates: count(sql`CASE WHEN user_type = 'graduate' THEN 1 END`)
+      })
+      .from(users);
+
+    const [companyStats] = await db.select({ total: count() }).from(companies);
+    const [jobStats] = await db
+      .select({ 
+        total: count(),
+        active: count(sql`CASE WHEN status = 'active' THEN 1 END`)
+      })
+      .from(jobPostings);
+
+    return {
+      totalUsers: userStats.total,
+      totalStudents: userStats.students,
+      totalGraduates: userStats.graduates,
+      totalCompanies: companyStats.total,
+      totalJobs: jobStats.total,
+      activeJobs: jobStats.active
+    };
+  }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();

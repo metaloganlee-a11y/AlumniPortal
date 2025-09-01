@@ -1,18 +1,378 @@
 import { sql } from "drizzle-orm";
-import { pgTable, text, varchar } from "drizzle-orm/pg-core";
+import { relations } from "drizzle-orm";
+import { 
+  pgTable, 
+  text, 
+  varchar, 
+  timestamp, 
+  integer, 
+  boolean, 
+  jsonb,
+  decimal,
+  date,
+  pgEnum
+} from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 
+// Enums
+export const userTypeEnum = pgEnum("user_type", ["student", "graduate", "teacher", "company", "admin"]);
+export const userStatusEnum = pgEnum("user_status", ["active", "inactive", "pending", "suspended"]);
+export const postStatusEnum = pgEnum("post_status", ["draft", "published", "archived", "deleted"]);
+export const counselingStatusEnum = pgEnum("counseling_status", ["requested", "scheduled", "completed", "cancelled"]);
+export const jobStatusEnum = pgEnum("job_status", ["active", "inactive", "filled", "expired"]);
+
+// 사용자 및 인증
 export const users = pgTable("users", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
-  username: text("username").notNull().unique(),
-  password: text("password").notNull(),
+  kakaoId: varchar("kakao_id").unique(),
+  email: varchar("email").unique(),
+  name: varchar("name"),
+  profileImage: varchar("profile_image"),
+  phone: varchar("phone"),
+  userType: userTypeEnum("user_type").notNull().default("student"),
+  status: userStatusEnum("status").notNull().default("active"),
+  isDetailProfileCompleted: boolean("is_detail_profile_completed").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const insertUserSchema = createInsertSchema(users).pick({
-  username: true,
-  password: true,
+export const userProfiles = pgTable("user_profiles", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  // 학생/졸업생 정보
+  studentId: varchar("student_id"),
+  graduationYear: integer("graduation_year"),
+  major: varchar("major"),
+  currentStatus: varchar("current_status"), // "재학중", "졸업", "취업", "진학" 등
+  // 개인 정보
+  address: text("address"),
+  birthDate: date("birth_date"),
+  gender: varchar("gender", { length: 10 }),
+  // 경력 정보
+  currentCompany: varchar("current_company"),
+  currentPosition: varchar("current_position"),
+  workExperience: jsonb("work_experience"), // 경력 사항들
+  skills: jsonb("skills"), // 보유 기술
+  certifications: jsonb("certifications"), // 자격증
+  // 추가 정보
+  bio: text("bio"),
+  interests: jsonb("interests"),
+  goals: text("goals"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export type InsertUser = z.infer<typeof insertUserSchema>;
+// 학교 및 교사 정보
+export const schools = pgTable("schools", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  address: text("address"),
+  phone: varchar("phone"),
+  principalName: varchar("principal_name"),
+  establishedYear: integer("established_year"),
+  website: varchar("website"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+export const teachers = pgTable("teachers", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  schoolId: varchar("school_id").references(() => schools.id),
+  employeeId: varchar("employee_id"),
+  department: varchar("department"),
+  position: varchar("position"),
+  specialization: varchar("specialization"),
+  officeLocation: varchar("office_location"),
+  officeHours: varchar("office_hours"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// 기업 정보
+export const companies = pgTable("companies", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").references(() => users.id),
+  name: varchar("name").notNull(),
+  businessNumber: varchar("business_number"),
+  industry: varchar("industry"),
+  employeeCount: integer("employee_count"),
+  establishedYear: integer("established_year"),
+  address: text("address"),
+  website: varchar("website"),
+  description: text("description"),
+  logoUrl: varchar("logo_url"),
+  isVerified: boolean("is_verified").default(false),
+  isGlobal: boolean("is_global").default(false), // 해외기업 여부
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 채용 정보
+export const jobPostings = pgTable("job_postings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  companyId: varchar("company_id").references(() => companies.id),
+  externalId: varchar("external_id"), // 잡코리아, 원티드 등의 외부 ID
+  source: varchar("source"), // "internal", "jobkorea", "wanted" 등
+  title: varchar("title").notNull(),
+  description: text("description"),
+  requirements: text("requirements"),
+  benefits: text("benefits"),
+  salaryMin: integer("salary_min"),
+  salaryMax: integer("salary_max"),
+  location: varchar("location"),
+  employmentType: varchar("employment_type"), // "정규직", "계약직", "인턴" 등
+  experienceLevel: varchar("experience_level"), // "신입", "경력무관", "1년이상" 등
+  deadline: date("deadline"),
+  skills: jsonb("skills"), // 요구 기술
+  status: jobStatusEnum("status").default("active"),
+  viewCount: integer("view_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 지원 현황
+export const jobApplications = pgTable("job_applications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  jobPostingId: varchar("job_posting_id").notNull().references(() => jobPostings.id),
+  resumeId: varchar("resume_id"),
+  coverLetter: text("cover_letter"),
+  status: varchar("status").default("applied"), // "applied", "reviewing", "interview", "rejected", "accepted"
+  appliedAt: timestamp("applied_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 이력서 관리
+export const resumes = pgTable("resumes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: varchar("title").notNull(),
+  content: jsonb("content"), // 이력서 전체 내용 JSON
+  aiAnalysis: jsonb("ai_analysis"), // AI 분석 결과
+  aiRecommendations: jsonb("ai_recommendations"), // AI 추천사항
+  version: integer("version").default(1),
+  isDefault: boolean("is_default").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 게시판/커뮤니티
+export const posts = pgTable("posts", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  authorId: varchar("author_id").notNull().references(() => users.id),
+  category: varchar("category").notNull(), // "networking", "success_story", "announcement" 등
+  title: varchar("title").notNull(),
+  content: text("content"),
+  images: jsonb("images"), // 이미지 URLs 배열
+  tags: jsonb("tags"), // 태그 배열
+  status: postStatusEnum("status").default("published"),
+  likeCount: integer("like_count").default(0),
+  commentCount: integer("comment_count").default(0),
+  viewCount: integer("view_count").default(0),
+  isPinned: boolean("is_pinned").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const postComments = pgTable("post_comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  postId: varchar("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
+  authorId: varchar("author_id").notNull().references(() => users.id),
+  parentId: varchar("parent_id").references(() => postComments.id), // 대댓글용
+  content: text("content").notNull(),
+  likeCount: integer("like_count").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const postLikes = pgTable("post_likes", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  postId: varchar("post_id").references(() => posts.id, { onDelete: "cascade" }),
+  commentId: varchar("comment_id").references(() => postComments.id, { onDelete: "cascade" }),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// 진로상담 시스템
+export const counselingRequests = pgTable("counseling_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  studentId: varchar("student_id").notNull().references(() => users.id),
+  teacherId: varchar("teacher_id").references(() => users.id),
+  subject: varchar("subject").notNull(),
+  description: text("description").notNull(),
+  category: varchar("category"), // "career", "academic", "personal" 등
+  priority: varchar("priority").default("normal"), // "low", "normal", "high", "urgent"
+  status: counselingStatusEnum("status").default("requested"),
+  preferredDate: date("preferred_date"),
+  scheduledAt: timestamp("scheduled_at"),
+  completedAt: timestamp("completed_at"),
+  notes: text("notes"), // 상담 후 기록
+  rating: integer("rating"), // 상담 만족도 (1-5)
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 교육 프로그램
+export const educationPrograms = pgTable("education_programs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  providerId: varchar("provider_id"), // 제공 기관 ID
+  providerName: varchar("provider_name").notNull(), // 전북대, 전주대 등
+  providerType: varchar("provider_type"), // "university", "government", "company"
+  title: varchar("title").notNull(),
+  description: text("description"),
+  category: varchar("category"), // "technical", "business", "language" 등
+  level: varchar("level"), // "beginner", "intermediate", "advanced"
+  duration: varchar("duration"), // "4주", "2개월" 등
+  format: varchar("format"), // "online", "offline", "hybrid"
+  cost: integer("cost"),
+  maxParticipants: integer("max_participants"),
+  currentParticipants: integer("current_participants").default(0),
+  startDate: date("start_date"),
+  endDate: date("end_date"),
+  applicationDeadline: date("application_deadline"),
+  requirements: text("requirements"),
+  benefits: text("benefits"),
+  contactInfo: jsonb("contact_info"),
+  isActive: boolean("is_active").default(true),
+  externalUrl: varchar("external_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 프로그램 신청
+export const programEnrollments = pgTable("program_enrollments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  programId: varchar("program_id").notNull().references(() => educationPrograms.id),
+  status: varchar("status").default("applied"), // "applied", "approved", "rejected", "completed"
+  applicationDate: timestamp("application_date").defaultNow(),
+  completionDate: timestamp("completion_date"),
+  certificateUrl: varchar("certificate_url"),
+  rating: integer("rating"), // 프로그램 만족도
+  feedback: text("feedback"),
+});
+
+// 취업박람회 정보
+export const jobFairs = pgTable("job_fairs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  organizerId: varchar("organizer_id"), // 주최기관 ID
+  organizerName: varchar("organizer_name").notNull(),
+  organizerType: varchar("organizer_type"), // "university", "government", "private"
+  title: varchar("title").notNull(),
+  description: text("description"),
+  location: varchar("location"),
+  venue: varchar("venue"),
+  startDate: date("start_date"),
+  endDate: date("end_date"),
+  startTime: varchar("start_time"),
+  endTime: varchar("end_time"),
+  participatingCompanies: jsonb("participating_companies"), // 참가기업 목록
+  targetAudience: varchar("target_audience"), // "고등학생", "대학생", "일반" 등
+  registrationRequired: boolean("registration_required").default(true),
+  registrationDeadline: date("registration_deadline"),
+  contactInfo: jsonb("contact_info"),
+  website: varchar("website"),
+  posterUrl: varchar("poster_url"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// AI 추천 및 분석
+export const aiRecommendations = pgTable("ai_recommendations", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  type: varchar("type").notNull(), // "job", "education", "career_path"
+  recommendations: jsonb("recommendations"), // 추천 결과 JSON
+  reasoning: text("reasoning"), // AI 추천 근거
+  confidence: decimal("confidence", { precision: 3, scale: 2 }), // 신뢰도 0.00-1.00
+  userFeedback: varchar("user_feedback"), // "helpful", "not_helpful", "irrelevant"
+  basedOnResumeId: varchar("based_on_resume_id").references(() => resumes.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 시스템 통계
+export const systemStats = pgTable("system_stats", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  date: date("date").notNull(),
+  totalUsers: integer("total_users").default(0),
+  activeUsers: integer("active_users").default(0),
+  totalStudents: integer("total_students").default(0),
+  totalGraduates: integer("total_graduates").default(0),
+  totalCompanies: integer("total_companies").default(0),
+  totalJobs: integer("total_jobs").default(0),
+  totalApplications: integer("total_applications").default(0),
+  employmentRate: decimal("employment_rate", { precision: 5, scale: 2 }), // 취업률
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Relations
+export const usersRelations = relations(users, ({ one, many }) => ({
+  profile: one(userProfiles, {
+    fields: [users.id],
+    references: [userProfiles.userId],
+  }),
+  posts: many(posts),
+  applications: many(jobApplications),
+  resumes: many(resumes),
+  aiRecommendations: many(aiRecommendations),
+}));
+
+export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
+  user: one(users, {
+    fields: [userProfiles.userId],
+    references: [users.id],
+  }),
+}));
+
+export const companiesRelations = relations(companies, ({ many }) => ({
+  jobPostings: many(jobPostings),
+}));
+
+export const jobPostingsRelations = relations(jobPostings, ({ one, many }) => ({
+  company: one(companies, {
+    fields: [jobPostings.companyId],
+    references: [companies.id],
+  }),
+  applications: many(jobApplications),
+}));
+
+export const postsRelations = relations(posts, ({ one, many }) => ({
+  author: one(users, {
+    fields: [posts.authorId],
+    references: [users.id],
+  }),
+  comments: many(postComments),
+}));
+
+export const postCommentsRelations = relations(postComments, ({ one }) => ({
+  post: one(posts, {
+    fields: [postComments.postId],
+    references: [posts.id],
+  }),
+  author: one(users, {
+    fields: [postComments.authorId],
+    references: [users.id],
+  }),
+}));
+
+// Schema types
+export const insertUserSchema = createInsertSchema(users).omit({ id: true });
+export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true });
+export const insertCompanySchema = createInsertSchema(companies).omit({ id: true });
+export const insertJobPostingSchema = createInsertSchema(jobPostings).omit({ id: true });
+export const insertPostSchema = createInsertSchema(posts).omit({ id: true });
+export const insertCounselingRequestSchema = createInsertSchema(counselingRequests).omit({ id: true });
+
 export type User = typeof users.$inferSelect;
+export type InsertUser = z.infer<typeof insertUserSchema>;
+export type UserProfile = typeof userProfiles.$inferSelect;
+export type InsertUserProfile = z.infer<typeof insertUserProfileSchema>;
+export type Company = typeof companies.$inferSelect;
+export type InsertCompany = z.infer<typeof insertCompanySchema>;
+export type JobPosting = typeof jobPostings.$inferSelect;
+export type InsertJobPosting = z.infer<typeof insertJobPostingSchema>;
+export type Post = typeof posts.$inferSelect;
+export type InsertPost = z.infer<typeof insertPostSchema>;
+export type CounselingRequest = typeof counselingRequests.$inferSelect;
+export type InsertCounselingRequest = z.infer<typeof insertCounselingRequestSchema>;
