@@ -310,18 +310,35 @@ export async function registerRoutes(app: Express): Promise<Server> {
       let user = await storage.getUserByKakaoId(userInfo.id.toString());
       
       if (!user) {
-        // Create new user
-        const userData = {
-          kakaoId: userInfo.id.toString(),
-          email: userInfo.kakao_account?.email || null,
-          name: userInfo.properties?.nickname || `사용자${userInfo.id}`,
-          profileImage: userInfo.properties?.profile_image || null,
-          userType: "student" as const,
-          status: "active" as const,
-          isDetailProfileCompleted: false,
-        };
+        // Try to find existing user by email first to avoid duplicate key error
+        const email = userInfo.kakao_account?.email || null;
+        if (email) {
+          try {
+            const existingUser = await storage.getUserByEmail(email);
+            if (existingUser) {
+              user = existingUser;
+              // Update kakaoId if needed
+              await storage.updateUser(user.id, { kakaoId: userInfo.id.toString() });
+            }
+          } catch (error) {
+            // User doesn't exist by email, continue to create new one
+          }
+        }
         
-        user = await storage.createUser(userData);
+        if (!user) {
+          // Create new user
+          const userData = {
+            kakaoId: userInfo.id.toString(),
+            email: email,
+            name: userInfo.properties?.nickname || `사용자${userInfo.id}`,
+            profileImage: userInfo.properties?.profile_image || null,
+            userType: "student" as const,
+            status: "active" as const,
+            isDetailProfileCompleted: false,
+          };
+          
+          user = await storage.createUser(userData);
+        }
       }
 
       // Store user in session
