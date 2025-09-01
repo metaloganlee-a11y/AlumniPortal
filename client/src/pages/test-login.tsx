@@ -22,9 +22,10 @@ export default function TestLogin() {
   const handleSimpleLogin = async () => {
     setIsLoading(true);
     try {
-      const res = await apiRequest('POST', '/api/auth/simple-login', {
+      const res = await apiRequest('POST', '/api/auth/test-login', {
         username,
-        password
+        password,
+        userType: username // admin으로 로그인하면 관리자 타입으로 설정
       });
       
       if (res.ok) {
@@ -119,9 +120,9 @@ export default function TestLogin() {
         {/* Header */}
         <div className="text-center">
           <div className="mx-auto w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mb-4">
-            <span className="text-white font-bold text-xl">꿈</span>
+            <span className="text-white font-bold text-xl">🌉</span>
           </div>
-          <h1 className="text-3xl font-bold text-gray-900 mb-2">꿈틀 개발 테스트</h1>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">드림브릿지 개발 테스트</h1>
           <p className="text-gray-600">전주공업고등학교 졸업생 네트워크 플랫폼 개발 환경</p>
         </div>
 
@@ -177,7 +178,8 @@ export default function TestLogin() {
                       </Button>
                     </div>
                     <p className="text-xs text-blue-700">
-                      테스트 계정: 사용자명 <code>test</code>, 비밀번호 <code>test</code>
+                      관리자 테스트: <code>admin</code> / <code>admin</code><br/>
+                      기타 테스트: <code>student</code> / <code>student</code> (재학생), <code>teacher</code> / <code>teacher</code> (교사), <code>company</code> / <code>company</code> (기업)
                     </p>
                   </div>
 
