@@ -396,10 +396,17 @@ export class DatabaseStorage implements IStorage {
       .offset(offset);
       
     if (isFeatured !== undefined) {
-      query = query.where(eq(successStories.isFeatured, isFeatured));
+      return await db.select().from(successStories)
+        .where(eq(successStories.isFeatured, isFeatured))
+        .orderBy(desc(successStories.createdAt))
+        .limit(limit)
+        .offset(offset);
     }
     
-    return await query;
+    return await db.select().from(successStories)
+      .orderBy(desc(successStories.createdAt))
+      .limit(limit)
+      .offset(offset);
   }
 
   async getSuccessStory(id: string): Promise<SuccessStory | undefined> {
@@ -419,10 +426,6 @@ export class DatabaseStorage implements IStorage {
       .where(eq(successStories.id, id))
       .returning();
     return updatedStory;
-  }
-
-  async deleteSuccessStory(id: string): Promise<void> {
-    await db.delete(successStories).where(eq(successStories.id, id));
   }
 
   async incrementSuccessStoryView(id: string): Promise<void> {
@@ -463,14 +466,14 @@ export class DatabaseStorage implements IStorage {
       .offset(offset);
   }
 
-  async isBookmarked(userId: string, resourceType: string, resourceId: string): Promise<boolean> {
+  async isBookmarked(userId: string, contentType: string, contentId: string): Promise<boolean> {
     const [bookmark] = await db.select({ id: bookmarks.id })
       .from(bookmarks)
       .where(
         and(
           eq(bookmarks.userId, userId),
-          eq(bookmarks.resourceType, resourceType),
-          eq(bookmarks.resourceId, resourceId)
+          eq(bookmarks.contentType, contentType),
+          eq(bookmarks.contentId, contentId)
         )
       );
     return !!bookmark;
@@ -493,13 +496,13 @@ export class DatabaseStorage implements IStorage {
 
   async markNotificationAsRead(id: string): Promise<void> {
     await db.update(notifications)
-      .set({ isRead: true, readAt: new Date() })
+      .set({ isRead: true })
       .where(eq(notifications.id, id));
   }
 
   async markAllNotificationsAsRead(userId: string): Promise<void> {
     await db.update(notifications)
-      .set({ isRead: true, readAt: new Date() })
+      .set({ isRead: true })
       .where(eq(notifications.userId, userId));
   }
 
@@ -522,25 +525,35 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getMessages(senderId?: string, receiverId?: string, limit: number = 20, offset: number = 0): Promise<Message[]> {
-    let query = db.select().from(messages)
+    if (senderId && receiverId) {
+      return await db.select().from(messages)
+        .where(
+          or(
+            and(eq(messages.senderId, senderId), eq(messages.receiverId, receiverId)),
+            and(eq(messages.senderId, receiverId), eq(messages.receiverId, senderId))
+          )
+        )
+        .orderBy(desc(messages.createdAt))
+        .limit(limit)
+        .offset(offset);
+    } else if (senderId) {
+      return await db.select().from(messages)
+        .where(eq(messages.senderId, senderId))
+        .orderBy(desc(messages.createdAt))
+        .limit(limit)
+        .offset(offset);
+    } else if (receiverId) {
+      return await db.select().from(messages)
+        .where(eq(messages.receiverId, receiverId))
+        .orderBy(desc(messages.createdAt))
+        .limit(limit)
+        .offset(offset);
+    }
+
+    return await db.select().from(messages)
       .orderBy(desc(messages.createdAt))
       .limit(limit)
       .offset(offset);
-
-    if (senderId && receiverId) {
-      query = query.where(
-        or(
-          and(eq(messages.senderId, senderId), eq(messages.receiverId, receiverId)),
-          and(eq(messages.senderId, receiverId), eq(messages.receiverId, senderId))
-        )
-      );
-    } else if (senderId) {
-      query = query.where(eq(messages.senderId, senderId));
-    } else if (receiverId) {
-      query = query.where(eq(messages.receiverId, receiverId));
-    }
-
-    return await query;
   }
 
   async getConversation(user1Id: string, user2Id: string, limit: number = 50, offset: number = 0): Promise<Message[]> {
@@ -559,7 +572,7 @@ export class DatabaseStorage implements IStorage {
 
   async markMessageAsRead(id: string): Promise<void> {
     await db.update(messages)
-      .set({ isRead: true, readAt: new Date() })
+      .set({ isRead: true })
       .where(eq(messages.id, id));
   }
 
@@ -701,14 +714,14 @@ export class DatabaseStorage implements IStorage {
     const recentPosts = await db.select({
       id: posts.id,
       title: posts.title,
-      createdAt: posts.createdAt,
+      createdAt: sql<Date>`COALESCE(${posts.createdAt}, NOW())`,
       type: sql<string>`'post'`
     }).from(posts).orderBy(desc(posts.createdAt)).limit(5);
 
     const recentJobs = await db.select({
       id: jobPostings.id,
       title: jobPostings.title,
-      createdAt: jobPostings.createdAt,
+      createdAt: sql<Date>`COALESCE(${jobPostings.createdAt}, NOW())`,
       type: sql<string>`'job'`
     }).from(jobPostings).orderBy(desc(jobPostings.createdAt)).limit(5);
 

@@ -981,24 +981,24 @@ export function AdminDashboard() {
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-4">
-              <div className="w-12 h-12 bg-red-600 rounded-full flex items-center justify-center">
-                <Shield className="w-6 h-6 text-white" />
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center space-x-3 sm:space-x-4">
+              <div className="w-10 h-10 sm:w-12 sm:h-12 bg-red-600 rounded-full flex items-center justify-center flex-shrink-0">
+                <Shield className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
               </div>
-              <div>
-                <h1 className="text-xl font-semibold text-gray-900" data-testid="text-dashboard-title">
+              <div className="min-w-0 flex-1">
+                <h1 className="text-lg sm:text-xl font-semibold text-gray-900 truncate" data-testid="text-dashboard-title">
                   드림브릿지 관리자 시스템
                 </h1>
-                <p className="text-sm text-gray-600">
-                  전주공업고등학교 졸업생 네트워크 전체 관리 대시보드
+                <p className="text-xs sm:text-sm text-gray-600 truncate">
+                  전주공업고등학교 졸업생 네트워크 관리
                 </p>
               </div>
             </div>
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-3 flex-shrink-0">
               <Button variant="outline" size="sm">
                 <Settings className="w-4 h-4 mr-2" />
-                설정
+                <span className="hidden sm:inline">설정</span>
               </Button>
             </div>
           </div>
@@ -1008,32 +1008,41 @@ export function AdminDashboard() {
       {/* Main Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-          <TabsList className="grid w-full grid-cols-6" data-testid="tabs-admin-navigation">
-            <TabsTrigger value="overview" className="flex items-center gap-2" data-testid="tab-overview">
-              <TrendingUp className="h-4 w-4" />
-              시스템 개요
-            </TabsTrigger>
-            <TabsTrigger value="users" className="flex items-center gap-2" data-testid="tab-users">
-              <Users className="h-4 w-4" />
-              사용자 관리
-            </TabsTrigger>
-            <TabsTrigger value="companies" className="flex items-center gap-2" data-testid="tab-companies">
-              <Building className="h-4 w-4" />
-              기업 관리
-            </TabsTrigger>
-            <TabsTrigger value="content" className="flex items-center gap-2" data-testid="tab-content">
-              <Database className="h-4 w-4" />
-              콘텐츠 관리
-            </TabsTrigger>
-            <TabsTrigger value="messaging" className="flex items-center gap-2" data-testid="tab-messaging">
-              <MessageSquare className="h-4 w-4" />
-              메시지/알림
-            </TabsTrigger>
-            <TabsTrigger value="monitoring" className="flex items-center gap-2" data-testid="tab-monitoring">
-              <Activity className="h-4 w-4" />
-              시스템 모니터링
-            </TabsTrigger>
-          </TabsList>
+          {/* 반응형 탭 네비게이션 */}
+          <div className="w-full overflow-x-auto">
+            <TabsList className="inline-flex h-12 items-center justify-start w-full min-w-max lg:grid lg:grid-cols-6 lg:w-full bg-gray-100 p-1 rounded-lg" data-testid="tabs-admin-navigation">
+              <TabsTrigger value="overview" className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap" data-testid="tab-overview">
+                <TrendingUp className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">시스템 개요</span>
+                <span className="sm:hidden">개요</span>
+              </TabsTrigger>
+              <TabsTrigger value="users" className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap" data-testid="tab-users">
+                <Users className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">사용자 관리</span>
+                <span className="sm:hidden">사용자</span>
+              </TabsTrigger>
+              <TabsTrigger value="companies" className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap" data-testid="tab-companies">
+                <Building className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">기업 관리</span>
+                <span className="sm:hidden">기업</span>
+              </TabsTrigger>
+              <TabsTrigger value="content" className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap" data-testid="tab-content">
+                <Database className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">콘텐츠 관리</span>
+                <span className="sm:hidden">콘텐츠</span>
+              </TabsTrigger>
+              <TabsTrigger value="messaging" className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap" data-testid="tab-messaging">
+                <MessageSquare className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">메시지/알림</span>
+                <span className="sm:hidden">메시지</span>
+              </TabsTrigger>
+              <TabsTrigger value="monitoring" className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap" data-testid="tab-monitoring">
+                <Activity className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">시스템 모니터링</span>
+                <span className="sm:hidden">모니터링</span>
+              </TabsTrigger>
+            </TabsList>
+          </div>
 
           <TabsContent value="overview" className="space-y-6">
             <OverviewTab />

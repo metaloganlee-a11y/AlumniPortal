@@ -1086,20 +1086,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const { notificationType, targetUserTypes, title, content } = req.body;
 
-      // 대상 사용자 조회 (예: graduate, student)
-      const targetUsers = await storage.getSystemStats(); // 실제로는 사용자 목록을 가져와야 함
+      // 실제 사용자 목록 가져오기
+      const allUsers = await storage.getAllUsers();
+      const filteredUsers = allUsers.filter((user: any) => 
+        targetUserTypes.includes(user.userType)
+      );
       
       // 모든 대상 사용자에게 알림 전송
       const notifications = [];
-      
-      // 임시로 시뮬레이션
-      const sampleUsers = [
-        { id: 'test-graduate-user', userType: 'graduate' },
-        { id: 'test-student-user', userType: 'student' }
-      ];
 
-      for (const user of sampleUsers) {
-        if (targetUserTypes.includes(user.userType)) {
+      for (const user of filteredUsers) {
+        try {
+          // 사용자가 실제 존재하는지 확인
+          const existingUser = await storage.getUser(user.id);
+          if (!existingUser) {
+            console.warn(`User ${user.id} not found, skipping notification`);
+            continue;
+          }
+
           const notification = await storage.createNotification({
             userId: user.id,
             type: 'ai_recommendation',
@@ -1109,12 +1113,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
             contentId: 'ai-recommendation',
           });
           notifications.push(notification);
+        } catch (error) {
+          console.error(`Failed to create notification for user ${user.id}:`, error);
+          // 개별 사용자 실패는 전체 프로세스를 중단하지 않음
+          continue;
         }
       }
 
       res.json({ 
         message: `${notifications.length}개의 알림을 전송했습니다.`,
-        count: notifications.length 
+        sentCount: notifications.length,
+        targetCount: filteredUsers.length
       });
     } catch (error) {
       console.error('Send AI notifications error:', error);
