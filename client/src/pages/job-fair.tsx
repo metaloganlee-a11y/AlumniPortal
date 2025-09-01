@@ -390,7 +390,7 @@ export default function JobFairPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">취업박람회</h1>
+              <h1 className="text-3xl font-bold text-gray-900">취업 박람회</h1>
               <p className="text-gray-600 mt-2">
                 다양한 기업과의 만남의 기회를 찾아보세요
               </p>

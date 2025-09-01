@@ -291,30 +291,30 @@ export default function AIRecommendationsPage() {
       {
         id: '5',
         type: 'education',
-        title: '전북대 AI·빅데이터 교육과정 수강 추천',
-        description: '정부 지원으로 무료로 제공되는 고품질 AI 교육과정으로 미래 기술 역량을 키울 수 있습니다.',
+        title: '전북대 AI·빅데이터 교육 과정 수강 추천',
+        description: '정부 지원으로 무료로 제공되는 고품질 AI 교육 과정으로 미래 기술 역량을 키울 수 있습니다.',
         reasoning: '현재 성장하는 AI 시장에서 경쟁력을 갖추기 위해 체계적인 교육이 필요하며, 무료로 제공되는 좋은 기회입니다.',
         confidence: 80,
         priority: 'high',
         category: '교육',
         actionItems: [
-          '교육과정 지원서 작성',
+          '교육 과정 지원서 작성',
           'Python 기초 복습',
           '수학 기초 (통계, 선형대수) 학습',
-          '교육과정 참여'
+          '교육 과정 참여'
         ],
         estimatedTimeToComplete: '6개월',
         potentialImpact: 'AI 분야 진출 + 연봉 40% 상승 가능',
         resources: [
           {
-            type: '교육과정',
+            type: '교육 과정',
             title: '전북대 AI·빅데이터 과정',
             url: 'https://jbnu.ac.kr/lifelong',
-            description: '6개월 무료 AI 교육과정'
+            description: '6개월 무료 AI 교육 과정'
           }
         ],
         matchScore: 80,
-        tags: ['AI', '빅데이터', '무료교육', '전북대', '정부지원'],
+        tags: ['AI', '빅데이터', '무료 교육', '전북대', '정부 지원'],
         deadline: '2024-10-01',
         createdAt: '2024-09-16',
         status: 'new'
@@ -357,7 +357,7 @@ export default function AIRecommendationsPage() {
       },
       {
         type: 'opportunity',
-        title: '정부 지원 교육과정 기회',
+        title: '정부 지원 교육 과정 기회',
         description: '현재 정부에서 청년 대상 IT 교육 지원을 확대하고 있어, 무료로 양질의 교육을 받을 수 있는 기회가 많습니다.',
         impact: 'high',
         actionable: true,
@@ -529,7 +529,7 @@ export default function AIRecommendationsPage() {
                 variant={selectedCategory === 'education' ? 'default' : 'outline'}
                 onClick={() => setSelectedCategory('education')}
               >
-                교육과정
+                교육 과정
               </Button>
               <Button
                 size="sm"

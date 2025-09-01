@@ -16,24 +16,24 @@ export default function Navigation() {
 
   const navItems = [
     { label: "홈", href: "/" },
-    { label: "채용정보", href: "/jobs" },
+    { label: "채용 정보", href: "/jobs" },
     { label: "동문 네트워킹", href: "/networking" },
-    { label: "진로상담", href: "/counseling" },
+    { label: "진로 상담", href: "/counseling" },
   ];
 
   const serviceItems = [
-    { label: "채용정보", href: "/jobs" },
+    { label: "채용 정보", href: "/jobs" },
     { label: "동문 네트워킹", href: "/networking" },
-    { label: "진로상담", href: "/counseling" },
-    { label: "평생교육", href: "/education" },
+    { label: "진로 상담", href: "/counseling" },
+    { label: "평생 교육", href: "/education" },
     { label: "증명서 발급", href: "/certifications" },
     { label: "경력 관리", href: "/career" },
-    { label: "취업박람회", href: "/job-fair" },
-    { label: "창업지원", href: "/startup" },
-    { label: "해외기업 취업", href: "/global" },
+    { label: "취업 박람회", href: "/job-fair" },
+    { label: "창업 지원", href: "/startup" },
+    { label: "해외 기업 취업", href: "/global" },
     { label: "AI 추천", href: "/ai-recommendations" },
     { label: "산업체 견학", href: "/industry-visit" },
-    { label: "성공사례", href: "/success-stories" },
+    { label: "성공 사례", href: "/success-stories" },
     { label: "현황 모니터링", href: "/monitoring" },
   ];
 
@@ -104,7 +104,7 @@ export default function Navigation() {
                 <Link href="/graduate-registration">졸업생 등록</Link>
               </Button>
               <Button variant="outline" size="sm" asChild>
-                <Link href="/company-registration">회사정보 등록</Link>
+                <Link href="/company-registration">회사 정보 등록</Link>
               </Button>
               
               {isAuthenticated ? (
@@ -196,7 +196,7 @@ export default function Navigation() {
                       <Link href="/graduate-registration" onClick={() => setIsOpen(false)}>졸업생 등록</Link>
                     </Button>
                     <Button variant="outline" size="sm" asChild>
-                      <Link href="/company-registration" onClick={() => setIsOpen(false)}>회사정보 등록</Link>
+                      <Link href="/company-registration" onClick={() => setIsOpen(false)}>회사 정보 등록</Link>
                     </Button>
                   </div>
                   

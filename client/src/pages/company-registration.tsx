@@ -154,7 +154,7 @@ export default function CompanyRegistrationPage() {
               </p>
               <div className="flex justify-center space-x-4">
                 <Button asChild>
-                  <Link href="/jobs">채용정보 보기</Link>
+                  <Link href="/jobs">채용 정보 보기</Link>
                 </Button>
                 <Button variant="outline" asChild>
                   <Link href="/">메인 페이지로</Link>
@@ -360,7 +360,7 @@ export default function CompanyRegistrationPage() {
                     data-testid="checkbox-is-global"
                   />
                   <label htmlFor="isGlobal" className="text-sm font-medium">
-                    해외기업 또는 글로벌 기업입니다
+                    해외 기업 또는 글로벌 기업입니다
                   </label>
                 </div>
               </CardContent>
@@ -396,8 +396,8 @@ export default function CompanyRegistrationPage() {
                     <ul className="text-sm text-green-700 space-y-1">
                       <li>• 전주공고 졸업생들에게 직접 채용공고 노출</li>
                       <li>• 우수한 기술 인재와의 연결</li>
-                      <li>• 무료 채용정보 게시</li>
-                      <li>• 학교 취업박람회 참가 우선권</li>
+                      <li>• 무료 채용 정보 게시</li>
+                      <li>• 학교 취업 박람회 참가 우선권</li>
                     </ul>
                   </div>
                 </div>

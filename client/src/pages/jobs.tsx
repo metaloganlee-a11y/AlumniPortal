@@ -61,7 +61,7 @@ export default function JobsPage() {
   const [currentPage, setCurrentPage] = useState(1);
   const [totalJobs, setTotalJobs] = useState(0);
 
-  // 채용정보 가져오기
+  // 채용 정보 가져오기
   useEffect(() => {
     fetchJobs();
   }, [searchQuery, selectedLocation, selectedExperience, selectedEmploymentType, sortBy, currentPage]);
@@ -212,12 +212,12 @@ export default function JobsPage() {
             <div className="flex items-center space-x-4">
               <Badge variant="secondary" className="text-sm">
                 <TrendingUp className="w-4 h-4 mr-1" />
-                {totalJobs.toLocaleString()}개 채용정보
+                {totalJobs.toLocaleString()}개 채용 정보
               </Badge>
               <Button asChild>
                 <Link href="/jobs/bookmarks">
                   <Bookmark className="w-4 h-4 mr-2" />
-                  관심 채용정보
+                  관심 채용 정보
                 </Link>
               </Button>
             </div>
@@ -477,36 +477,36 @@ export default function JobsPage() {
           {/* 다른 탭들도 동일한 구조로 구현 */}
           <TabsContent value="development">
             <div className="text-center py-12">
-              <h3 className="text-lg font-semibold mb-2">개발 직군 채용정보</h3>
-              <p className="text-gray-600">개발자 전용 채용정보만 모아서 보실 수 있습니다.</p>
+              <h3 className="text-lg font-semibold mb-2">개발 직군 채용 정보</h3>
+              <p className="text-gray-600">개발자 전용 채용 정보만 모아서 보실 수 있습니다.</p>
             </div>
           </TabsContent>
 
           <TabsContent value="design">
             <div className="text-center py-12">
-              <h3 className="text-lg font-semibold mb-2">디자인 직군 채용정보</h3>
-              <p className="text-gray-600">디자이너 전용 채용정보만 모아서 보실 수 있습니다.</p>
+              <h3 className="text-lg font-semibold mb-2">디자인 직군 채용 정보</h3>
+              <p className="text-gray-600">디자이너 전용 채용 정보만 모아서 보실 수 있습니다.</p>
             </div>
           </TabsContent>
 
           <TabsContent value="marketing">
             <div className="text-center py-12">
-              <h3 className="text-lg font-semibold mb-2">마케팅 직군 채용정보</h3>
-              <p className="text-gray-600">마케팅 전용 채용정보만 모아서 보실 수 있습니다.</p>
+              <h3 className="text-lg font-semibold mb-2">마케팅 직군 채용 정보</h3>
+              <p className="text-gray-600">마케팅 전용 채용 정보만 모아서 보실 수 있습니다.</p>
             </div>
           </TabsContent>
 
           <TabsContent value="sales">
             <div className="text-center py-12">
-              <h3 className="text-lg font-semibold mb-2">영업 직군 채용정보</h3>
-              <p className="text-gray-600">영업직 전용 채용정보만 모아서 보실 수 있습니다.</p>
+              <h3 className="text-lg font-semibold mb-2">영업 직군 채용 정보</h3>
+              <p className="text-gray-600">영업직 전용 채용 정보만 모아서 보실 수 있습니다.</p>
             </div>
           </TabsContent>
 
           <TabsContent value="others">
             <div className="text-center py-12">
-              <h3 className="text-lg font-semibold mb-2">기타 직군 채용정보</h3>
-              <p className="text-gray-600">기타 다양한 직군의 채용정보를 보실 수 있습니다.</p>
+              <h3 className="text-lg font-semibold mb-2">기타 직군 채용 정보</h3>
+              <p className="text-gray-600">기타 다양한 직군의 채용 정보를 보실 수 있습니다.</p>
             </div>
           </TabsContent>
         </Tabs>

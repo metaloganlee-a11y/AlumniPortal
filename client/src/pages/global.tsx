@@ -836,7 +836,7 @@ export default function GlobalPage() {
                     </div>
 
                     <Button className="w-full mt-4" data-testid={`button-jobs-${country.id}`}>
-                      {country.name} 채용정보 보기 ({country.totalJobs}개)
+                      {country.name} 채용 정보 보기 ({country.totalJobs}개)
                     </Button>
                   </CardContent>
                 </Card>

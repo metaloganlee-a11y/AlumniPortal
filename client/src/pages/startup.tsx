@@ -276,7 +276,7 @@ export default function StartupPage() {
           phone: '063-219-8500',
           website: 'https://jbtp.or.kr/startup'
         },
-        tags: ['정부지원', '사업화자금', '멘토링', '전북지역'],
+        tags: ['정부 지원', '사업화 자금', '멘토링', '전북 지역'],
         rating: 4.6,
         reviews: 89,
         image: '🚀'
@@ -290,7 +290,7 @@ export default function StartupPage() {
         eligibility: [
           '설립 7년 이내 기술기업',
           '글로벌 진출 의지',
-          '기술혁신형 비즈니스 모델',
+          '기술 혁신형 비즈니스 모델',
           '성장 잠재력 보유'
         ],
         benefits: [
@@ -335,7 +335,7 @@ export default function StartupPage() {
           email: 'kglobal@mss.go.kr',
           website: 'https://k-global.go.kr'
         },
-        tags: ['글로벌진출', '대규모투자', '정부지원', '기술혁신'],
+        tags: ['글로벌 진출', '대규모 투자', '정부 지원', '기술 혁신'],
         rating: 4.8,
         reviews: 156,
         image: '🌍'

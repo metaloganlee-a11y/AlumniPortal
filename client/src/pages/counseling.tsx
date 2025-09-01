@@ -222,7 +222,7 @@ export default function CounselingPage() {
         id: 'teacher-2',
         name: '박취업',
         department: '취업지원센터',
-        specialization: ['취업상담', '면접지도', '이력서작성'],
+        specialization: ['취업 상담', '면접 지도', '이력서 작성'],
         rating: 4.9,
         totalSessions: 203,
         profileImage: '👨‍🏫',
@@ -300,9 +300,9 @@ export default function CounselingPage() {
   const getTypeLabel = (type: string) => {
     const labels = {
       career: '진로상담',
-      academic: '학업상담',
-      personal: '개인상담',
-      employment: '취업상담'
+      academic: '학업 상담',
+      personal: '개인 상담',
+      employment: '취업 상담'
     };
     return labels[type as keyof typeof labels] || type;
   };
@@ -316,7 +316,7 @@ export default function CounselingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">진로상담 서비스</h1>
+              <h1 className="text-3xl font-bold text-gray-900">진로 상담 서비스</h1>
               <p className="text-gray-600 mt-2">
                 전문 상담교사와 1:1 상담을 통해 진로를 설계하세요
               </p>
@@ -362,10 +362,10 @@ export default function CounselingPage() {
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
-                        <SelectItem value="career">진로상담</SelectItem>
-                        <SelectItem value="employment">취업상담</SelectItem>
-                        <SelectItem value="academic">학업상담</SelectItem>
-                        <SelectItem value="personal">개인상담</SelectItem>
+                        <SelectItem value="career">진로 상담</SelectItem>
+                        <SelectItem value="employment">취업 상담</SelectItem>
+                        <SelectItem value="academic">학업 상담</SelectItem>
+                        <SelectItem value="personal">개인 상담</SelectItem>
                       </SelectContent>
                     </Select>
                   </div>

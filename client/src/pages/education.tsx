@@ -108,11 +108,11 @@ export default function EducationPage() {
     return [
       {
         id: '1',
-        title: '전북대학교 AI·빅데이터 전문인력 양성과정',
-        provider: '전북대학교 평생교육원',
+        title: '전북대학교 AI·빅데이터 전문 인력 양성 과정',
+        provider: '전북대학교 평생 교육원',
         providerType: 'university',
         category: 'programming',
-        description: 'AI와 빅데이터 분야의 전문 인력 양성을 위한 6개월 집중 교육과정입니다. Python, 머신러닝, 딥러닝, 데이터 분석 등의 실무 기술을 습득할 수 있습니다.',
+        description: 'AI와 빅데이터 분야의 전문 인력 양성을 위한 6개월 집중 교육 과정입니다. Python, 머신러닝, 딥러닝, 데이터 분석 등의 실무 기술을 습득할 수 있습니다.',
         duration: '6개월 (480시간)',
         schedule: '평일 오후 7-10시',
         cost: '무료 (전북도 지원)',
@@ -235,7 +235,7 @@ export default function EducationPage() {
 
     const labels = {
       university: '대학',
-      government: '정부지원',
+      government: '정부 지원',
       private: '사설기관',
       online: '온라인'
     };
@@ -276,7 +276,7 @@ export default function EducationPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <div className="flex items-center justify-between mb-6">
             <div>
-              <h1 className="text-3xl font-bold text-gray-900">평생교육 프로그램</h1>
+              <h1 className="text-3xl font-bold text-gray-900">평생 교육 프로그램</h1>
               <p className="text-gray-600 mt-2">
                 전북지역 대학과 기관의 다양한 교육 프로그램을 찾아보세요
               </p>
@@ -326,7 +326,7 @@ export default function EducationPage() {
                 <SelectContent>
                   <SelectItem value="all">전체</SelectItem>
                   <SelectItem value="university">대학</SelectItem>
-                  <SelectItem value="government">정부지원</SelectItem>
+                  <SelectItem value="government">정부 지원</SelectItem>
                   <SelectItem value="private">사설기관</SelectItem>
                   <SelectItem value="online">온라인</SelectItem>
                 </SelectContent>
