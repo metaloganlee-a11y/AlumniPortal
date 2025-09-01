@@ -50,8 +50,25 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16">
           <div className="flex items-center space-x-4">
-            <div className="text-2xl font-bold text-primary" data-testid="logo">DREAM BRIDGE</div>
-            <div className="hidden md:block text-sm text-muted-foreground">
+            <div className="flex items-center space-x-3" data-testid="logo">
+              <div className="relative">
+                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+                  <i className="fas fa-bridge text-white text-lg" aria-hidden="true"></i>
+                </div>
+                <div className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
+                  <i className="fas fa-star text-white text-xs" aria-hidden="true"></i>
+                </div>
+              </div>
+              <div>
+                <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  DREAM BRIDGE
+                </div>
+                <div className="hidden md:block text-xs text-muted-foreground -mt-1">
+                  꿈을 연결하는 다리
+                </div>
+              </div>
+            </div>
+            <div className="hidden lg:block text-sm text-muted-foreground">
               전주공업고등학교 졸업생 네트워크
             </div>
           </div>
@@ -129,7 +146,27 @@ export default function Navigation() {
                   <h2>모바일 메뉴</h2>
                   <p id="mobile-menu-description">모바일 네비게이션 메뉴</p>
                 </div>
-                <div className="flex flex-col space-y-4 mt-8 pb-8">
+                
+                <div className="flex items-center justify-center space-x-3 py-6 border-b border-border mb-6">
+                  <div className="relative">
+                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+                      <i className="fas fa-bridge text-white text-xl" aria-hidden="true"></i>
+                    </div>
+                    <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
+                      <i className="fas fa-star text-white text-xs" aria-hidden="true"></i>
+                    </div>
+                  </div>
+                  <div className="text-center">
+                    <div className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                      DREAM BRIDGE
+                    </div>
+                    <div className="text-xs text-muted-foreground">
+                      꿈을 연결하는 다리
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col space-y-4 pb-8">
                   {navItems.map((item) => (
                     <Link
                       key={item.href}
