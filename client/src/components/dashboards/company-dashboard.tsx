@@ -383,6 +383,44 @@ export function CompanyDashboard() {
               </CardContent>
             </Card>
 
+            {/* 꿈틀 서비스 */}
+            <Card data-testid="section-kkumteul-services">
+              <CardHeader>
+                <CardTitle className="text-lg">꿈틀 서비스</CardTitle>
+                <CardDescription>
+                  기업 채용을 위한 통합 서비스
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 gap-2">
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/jobs">
+                      <Briefcase className="w-4 h-4 mr-3" />
+                      채용정보 포털
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/networking">
+                      <Users className="w-4 h-4 mr-3" />
+                      동문 네트워킹
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/job-fair">
+                      <Calendar className="w-4 h-4 mr-3" />
+                      취업 박람회
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/global">
+                      <Target className="w-4 h-4 mr-3" />
+                      글로벌 인재
+                    </Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Company Info */}
             <Card className="border-blue-200 bg-blue-50" data-testid="section-company-info">
               <CardHeader>

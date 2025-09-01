@@ -12,7 +12,8 @@ import {
   TrendingUp,
   User,
   Plus,
-  Bell
+  Bell,
+  Award
 } from 'lucide-react';
 import { Link } from 'wouter';
 
@@ -214,6 +215,62 @@ export function StudentDashboard() {
                     <span className="text-xs">평생교육</span>
                   </Link>
                 </Button>
+              </CardContent>
+            </Card>
+
+            {/* All Services Grid */}
+            <Card data-testid="section-all-services">
+              <CardHeader>
+                <CardTitle className="text-lg">꿈틀 서비스</CardTitle>
+                <CardDescription>
+                  13개의 전문 서비스로 여러분의 꿈을 응원합니다
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 gap-2">
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/career">
+                      <FileText className="w-4 h-4 mr-3" />
+                      경력 관리
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/job-fair">
+                      <Calendar className="w-4 h-4 mr-3" />
+                      취업 박람회
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/certifications">
+                      <Award className="w-4 h-4 mr-3" />
+                      기술 자격증
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/startup">
+                      <TrendingUp className="w-4 h-4 mr-3" />
+                      창업 지원
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/global">
+                      <GraduationCap className="w-4 h-4 mr-3" />
+                      글로벌 취업
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/industry-visit">
+                      <Briefcase className="w-4 h-4 mr-3" />
+                      산업체 견학
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/success-stories">
+                      <Users className="w-4 h-4 mr-3" />
+                      성공 스토리
+                    </Link>
+                  </Button>
+                </div>
               </CardContent>
             </Card>
 

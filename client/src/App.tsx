@@ -83,11 +83,8 @@ function Router() {
           
           {/* 각 서비스별 페이지 라우트들 */}
           <Route path="/jobs" component={JobsPage} />
-          
           <Route path="/networking" component={NetworkingPage} />
-          
           <Route path="/counseling" component={CounselingPage} />
-          
           <Route path="/education" component={EducationPage} />
           <Route path="/career" component={CareerPage} />
           <Route path="/job-fair" component={JobFairPage} />
@@ -98,62 +95,6 @@ function Router() {
           <Route path="/ai-recommendations" component={AIRecommendationsPage} />
           <Route path="/success-stories" component={SuccessStoriesPage} />
           <Route path="/monitoring" component={MonitoringPage} />
-          
-          <Route path="/career">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">경력 관리</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
-          
-          <Route path="/job-fair">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">취업 박람회</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
-          
-          <Route path="/certifications">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">기술 자격증</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
-          
-          <Route path="/startup">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">창업 지원</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
-          
-          <Route path="/global">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">해외 기업</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
-          
-          <Route path="/industry-visit">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">산업체 견학</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
-          
-          <Route path="/ai-recommendations">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">AI 맞춤 추천</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
-          
-          <Route path="/success-stories">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">성공 스토리</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
           
           <Route path="/profile">
             <div className="p-8 text-center">

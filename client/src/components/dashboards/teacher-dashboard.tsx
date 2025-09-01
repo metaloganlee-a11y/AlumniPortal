@@ -12,7 +12,8 @@ import {
   Plus,
   Bell,
   BookOpen,
-  CheckCircle
+  CheckCircle,
+  Briefcase
 } from 'lucide-react';
 import { Link } from 'wouter';
 
@@ -281,6 +282,44 @@ export function TeacherDashboard() {
                     <p className="text-sm font-medium">16:00 - 교사회의</p>
                     <p className="text-xs text-gray-600">진로지도 관련</p>
                   </div>
+                </div>
+              </CardContent>
+            </Card>
+
+            {/* 꿈틀 서비스 */}
+            <Card data-testid="section-kkumteul-services">
+              <CardHeader>
+                <CardTitle className="text-lg">꿈틀 서비스</CardTitle>
+                <CardDescription>
+                  학생 지도를 위한 통합 서비스
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 gap-2">
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/jobs">
+                      <Briefcase className="w-4 h-4 mr-3" />
+                      채용정보 관리
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/networking">
+                      <Users className="w-4 h-4 mr-3" />
+                      동문 네트워킹
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/education">
+                      <BookOpen className="w-4 h-4 mr-3" />
+                      평생교육 프로그램
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/monitoring">
+                      <TrendingUp className="w-4 h-4 mr-3" />
+                      모니터링 대시보드
+                    </Link>
+                  </Button>
                 </div>
               </CardContent>
             </Card>

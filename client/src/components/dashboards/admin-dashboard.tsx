@@ -373,6 +373,44 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
 
+            {/* 꿈틀 서비스 관리 */}
+            <Card data-testid="section-kkumteul-services">
+              <CardHeader>
+                <CardTitle className="text-lg">꿈틀 서비스 관리</CardTitle>
+                <CardDescription>
+                  13개 통합 서비스 관리 및 모니터링
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-1 gap-2">
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/jobs">
+                      <Briefcase className="w-4 h-4 mr-3" />
+                      채용정보 시스템
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/networking">
+                      <Users className="w-4 h-4 mr-3" />
+                      동문 네트워킹
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/counseling">
+                      <Activity className="w-4 h-4 mr-3" />
+                      진로상담 시스템
+                    </Link>
+                  </Button>
+                  <Button asChild variant="ghost" className="justify-start h-10">
+                    <Link href="/monitoring">
+                      <BarChart3 className="w-4 h-4 mr-3" />
+                      통합 모니터링
+                    </Link>
+                  </Button>
+                </div>
+              </CardContent>
+            </Card>
+
             {/* Database Status */}
             <Card className="border-green-200 bg-green-50" data-testid="section-database-status">
               <CardHeader>
