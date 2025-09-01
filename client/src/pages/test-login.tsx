@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
@@ -12,8 +14,39 @@ import { Link } from 'wouter';
 export default function TestLogin() {
   const [isLoading, setIsLoading] = useState(false);
   const [selectedUserType, setSelectedUserType] = useState('student');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const { user, refreshUser, logout } = useAuth();
   const { toast } = useToast();
+
+  const handleSimpleLogin = async () => {
+    setIsLoading(true);
+    try {
+      const res = await apiRequest('POST', '/api/auth/simple-login', {
+        username,
+        password
+      });
+      
+      if (res.ok) {
+        await refreshUser();
+        toast({
+          title: '로그인 성공',
+          description: '관리자 계정으로 로그인되었습니다.',
+        });
+      } else {
+        const errorData = await res.json();
+        throw new Error(errorData.error || '로그인 실패');
+      }
+    } catch (error: any) {
+      toast({
+        title: '로그인 실패',
+        description: error.message || '로그인 중 오류가 발생했습니다.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   const handleDevLogin = async () => {
     setIsLoading(true);
@@ -107,7 +140,61 @@ export default function TestLogin() {
             <CardContent className="space-y-4">
               {!user ? (
                 <>
+                  {/* Simple Login Form */}
+                  <div className="space-y-3 p-4 border rounded-lg bg-blue-50">
+                    <h3 className="font-medium text-blue-900">간편 로그인</h3>
+                    <div className="space-y-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="username">사용자명</Label>
+                        <Input
+                          id="username"
+                          type="text"
+                          placeholder="test"
+                          value={username}
+                          onChange={(e) => setUsername(e.target.value)}
+                          data-testid="input-username"
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="password">비밀번호</Label>
+                        <Input
+                          id="password"
+                          type="password"
+                          placeholder="test"
+                          value={password}
+                          onChange={(e) => setPassword(e.target.value)}
+                          data-testid="input-password"
+                        />
+                      </div>
+                      <Button
+                        onClick={handleSimpleLogin}
+                        disabled={isLoading || !username || !password}
+                        className="w-full"
+                        data-testid="button-simple-login"
+                      >
+                        <LogIn className="w-4 h-4 mr-2" />
+                        {isLoading ? '로그인 중...' : '로그인'}
+                      </Button>
+                    </div>
+                    <p className="text-xs text-blue-700">
+                      테스트 계정: 사용자명 <code>test</code>, 비밀번호 <code>test</code>
+                    </p>
+                  </div>
+
+                  <div className="relative">
+                    <div className="absolute inset-0 flex items-center">
+                      <span className="w-full border-t" />
+                    </div>
+                    <div className="relative flex justify-center text-xs uppercase">
+                      <span className="bg-white px-2 text-muted-foreground">
+                        또는
+                      </span>
+                    </div>
+                  </div>
+
+                  {/* Role-based Test Login */}
                   <div className="space-y-3">
+                    <h3 className="font-medium text-gray-900">역할별 테스트 로그인</h3>
                     <Select value={selectedUserType} onValueChange={setSelectedUserType}>
                       <SelectTrigger data-testid="select-user-type">
                         <SelectValue placeholder="사용자 유형 선택" />
@@ -149,6 +236,7 @@ export default function TestLogin() {
                     <Button
                       onClick={handleDevLogin}
                       disabled={isLoading}
+                      variant="outline"
                       className="w-full"
                       data-testid="button-dev-login"
                     >

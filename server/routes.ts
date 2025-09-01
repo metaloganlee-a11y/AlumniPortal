@@ -115,6 +115,67 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   }
 
+  // Simple login endpoint for development
+  app.post("/api/auth/simple-login", async (req, res) => {
+    try {
+      const { username, password } = req.body;
+      
+      // Simple test credentials
+      if (username === 'test' && password === 'test') {
+        // Create or get test user
+        let user = await storage.getUserByKakaoId('simple-test-user');
+        
+        if (!user) {
+          const userData = {
+            kakaoId: 'simple-test-user',
+            email: 'test@jeonju-tech.kr',
+            name: '테스트 관리자',
+            profileImage: null,
+            userType: 'admin' as const,
+            status: "active" as const,
+            isDetailProfileCompleted: true,
+          };
+          
+          user = await storage.createUser(userData);
+          
+          // Create test profile
+          const profileData = {
+            userId: user.id,
+            studentId: 'ADMIN001',
+            major: '관리자',
+            currentStatus: 'employed',
+            address: '전북 전주시',
+            bio: '시스템 관리자 계정입니다.',
+            skills: ['시스템관리', '데이터분석'],
+            interests: ['교육', '기술'],
+            goals: '학생들의 성공적인 취업을 돕겠습니다.',
+          };
+          
+          await storage.createUserProfile(profileData);
+        }
+
+        // Store user in session
+        req.session.user = user;
+        
+        res.json({ 
+          user: {
+            id: user.id,
+            name: user.name,
+            email: user.email,
+            profileImage: user.profileImage,
+            userType: user.userType,
+            isDetailProfileCompleted: user.isDetailProfileCompleted,
+          }
+        });
+      } else {
+        return res.status(401).json({ error: "잘못된 사용자명 또는 비밀번호입니다." });
+      }
+    } catch (error) {
+      console.error("Simple login error:", error);
+      res.status(500).json({ error: "로그인 실패" });
+    }
+  });
+
   // Auth routes
   app.post("/api/auth/kakao-login", async (req, res) => {
     try {
