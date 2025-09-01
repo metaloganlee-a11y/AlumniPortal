@@ -174,11 +174,11 @@ export const posts = pgTable("posts", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
-export const postComments = pgTable("post_comments", {
+export const postComments: any = pgTable("post_comments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   postId: varchar("post_id").notNull().references(() => posts.id, { onDelete: "cascade" }),
   authorId: varchar("author_id").notNull().references(() => users.id),
-  parentId: varchar("parent_id").references(() => postComments.id), // 대댓글용
+  parentId: varchar("parent_id").references((): any => postComments.id), // 대댓글용
   content: text("content").notNull(),
   likeCount: integer("like_count").default(0),
   createdAt: timestamp("created_at").defaultNow(),
@@ -239,6 +239,31 @@ export const educationPrograms = pgTable("education_programs", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// 자격증 정보
+export const certifications = pgTable("certifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(), // 자격증 명칭
+  organization: varchar("organization").notNull(), // 발급기관
+  category: varchar("category"), // "technical", "business", "language", "safety" 등
+  level: varchar("level"), // "기사", "산업기사", "기능사", "초급", "중급", "고급"
+  description: text("description"),
+  requirements: text("requirements"), // 응시 자격
+  examSchedule: varchar("exam_schedule"), // 시험 일정
+  examFee: integer("exam_fee"), // 응시료
+  passingScore: integer("passing_score"), // 합격 점수
+  validityPeriod: varchar("validity_period"), // 유효기간
+  benefits: text("benefits"), // 취득 시 혜택
+  relatedJobs: jsonb("related_jobs"), // 관련 직업군
+  studyMaterials: jsonb("study_materials"), // 학습자료 링크
+  difficulty: integer("difficulty"), // 난이도 1-5
+  popularity: integer("popularity").default(0), // 인기도
+  passRate: decimal("pass_rate", { precision: 5, scale: 2 }), // 합격률 %
+  officialUrl: varchar("official_url"),
+  isActive: boolean("is_active").default(true),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 // 프로그램 신청
 export const programEnrollments = pgTable("program_enrollments", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -275,6 +300,35 @@ export const jobFairs = pgTable("job_fairs", {
   posterUrl: varchar("poster_url"),
   isActive: boolean("is_active").default(true),
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// 창업지원 프로그램
+export const startupPrograms = pgTable("startup_programs", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  organizerId: varchar("organizer_id"), // 주관기관 ID
+  organizerName: varchar("organizer_name").notNull(), // 중소벤처기업부, 창조경제혁신센터 등
+  organizerType: varchar("organizer_type"), // "government", "private", "university"
+  title: varchar("title").notNull(),
+  description: text("description"),
+  category: varchar("category"), // "funding", "incubating", "mentoring", "education", "competition"
+  targetAudience: varchar("target_audience"), // "예비창업자", "초기창업자", "성장기업"
+  supportAmount: integer("support_amount"), // 지원금액 (원)
+  supportType: varchar("support_type"), // "grant", "investment", "loan", "space"
+  duration: varchar("duration"), // 지원기간
+  applicationPeriod: varchar("application_period"), // 신청기간
+  requirements: text("requirements"), // 신청자격
+  benefits: text("benefits"), // 지원혜택
+  selectionProcess: text("selection_process"), // 선정과정
+  contactInfo: jsonb("contact_info"),
+  documentsRequired: jsonb("documents_required"), // 필요서류
+  successRate: decimal("success_rate", { precision: 5, scale: 2 }), // 선정률
+  graduateCount: integer("graduate_count").default(0), // 배출기업 수
+  averageInvestment: integer("average_investment"), // 평균 투자유치액
+  officialUrl: varchar("official_url"),
+  isActive: boolean("is_active").default(true),
+  applicationDeadline: date("application_deadline"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // AI 추천 및 분석
