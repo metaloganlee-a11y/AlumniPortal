@@ -85,27 +85,36 @@ export default function Navigation() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            {isAuthenticated ? (
-              <div className="flex items-center space-x-4">
-                <span className="text-sm text-muted-foreground">
-                  {user?.username || '사용자'}님
-                </span>
-                <Button 
-                  variant="outline"
-                  onClick={() => window.location.href = '/api/logout'}
-                  data-testid="button-logout"
-                >
-                  로그아웃
-                </Button>
-              </div>
-            ) : (
-              <Button asChild
-                className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                data-testid="button-login"
-              >
-                <Link href="/login">로그인</Link>
+            <div className="flex items-center space-x-3">
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/graduate-registration">졸업생 등록</Link>
               </Button>
-            )}
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/company-registration">회사정보 등록</Link>
+              </Button>
+              
+              {isAuthenticated ? (
+                <div className="flex items-center space-x-4">
+                  <span className="text-sm text-muted-foreground">
+                    {user?.email || '사용자'}님
+                  </span>
+                  <Button 
+                    variant="outline"
+                    onClick={() => window.location.href = '/api/logout'}
+                    data-testid="button-logout"
+                  >
+                    로그아웃
+                  </Button>
+                </div>
+              ) : (
+                <Button asChild
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                  data-testid="button-login"
+                >
+                  <Link href="/login">로그인</Link>
+                </Button>
+              )}
+            </div>
           </div>
 
           <div className="md:hidden">
@@ -144,10 +153,19 @@ export default function Navigation() {
                     ))}
                   </div>
                   
+                  <div className="pt-4 border-t space-y-3">
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href="/graduate-registration" onClick={() => setIsOpen(false)}>졸업생 등록</Link>
+                    </Button>
+                    <Button variant="outline" size="sm" asChild>
+                      <Link href="/company-registration" onClick={() => setIsOpen(false)}>회사정보 등록</Link>
+                    </Button>
+                  </div>
+                  
                   {isAuthenticated ? (
                     <div className="pt-4 border-t">
                       <p className="text-sm text-muted-foreground mb-2">
-                        {user?.username || '사용자'}님
+                        {user?.email || '사용자'}님
                       </p>
                       <Button 
                         variant="outline"

@@ -24,6 +24,8 @@ import IndustryVisitPage from "@/pages/industry-visit";
 import AIRecommendationsPage from "@/pages/ai-recommendations";
 import SuccessStoriesPage from "@/pages/success-stories";
 import MonitoringPage from "@/pages/monitoring";
+import GraduateRegistrationPage from "@/pages/graduate-registration";
+import CompanyRegistrationPage from "@/pages/company-registration";
 import TestLogin from "@/pages/test-login";
 
 function LoadingScreen() {
@@ -91,6 +93,10 @@ function Router() {
       <Route path="/ai-recommendations" component={AIRecommendationsPage} />
       <Route path="/success-stories" component={SuccessStoriesPage} />
       <Route path="/monitoring" component={MonitoringPage} />
+      
+      {/* 등록 페이지 - 로그인 없이 접근 가능 */}
+      <Route path="/graduate-registration" component={GraduateRegistrationPage} />
+      <Route path="/company-registration" component={CompanyRegistrationPage} />
       
       {/* 프로필 관련 페이지 */}
       <Route path="/profile">
