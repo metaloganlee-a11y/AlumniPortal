@@ -80,13 +80,7 @@ export default function GraduateRegistrationPage() {
     setLoading(true);
 
     try {
-      if (user) {
-        await apiRequest('POST', '/api/graduates', formData);
-      } else {
-        // 비로그인 사용자는 임시 저장 또는 이메일로 링크 발송
-        console.log('Graduate registration data:', formData);
-      }
-      
+      await apiRequest('POST', '/api/graduates', formData);
       setSuccess(true);
       
       // 3초 후 폼 초기화

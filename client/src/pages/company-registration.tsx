@@ -89,13 +89,7 @@ export default function CompanyRegistrationPage() {
     setLoading(true);
 
     try {
-      if (user) {
-        await apiRequest('POST', '/api/companies', formData);
-      } else {
-        // 비로그인 사용자는 임시 저장 또는 이메일로 링크 발송
-        console.log('Company registration data:', formData);
-      }
-      
+      await apiRequest('POST', '/api/company-registrations', formData);
       setSuccess(true);
       
       // 3초 후 폼 초기화

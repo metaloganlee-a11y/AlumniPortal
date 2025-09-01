@@ -573,6 +573,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Graduate Registration routes
+  app.post("/api/graduates", async (req, res) => {
+    try {
+      const graduateData = req.body;
+      const registration = await storage.createGraduateRegistration(graduateData);
+      res.json({ success: true, registration });
+    } catch (error) {
+      console.error("Create graduate registration error:", error);
+      res.status(500).json({ error: "졸업생 등록에 실패했습니다." });
+    }
+  });
+
+  app.get("/api/graduates", requireAuth, requireRole(["admin", "teacher"]), async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 50;
+      const offset = parseInt(req.query.offset as string) || 0;
+      
+      const registrations = await storage.getGraduateRegistrations(limit, offset);
+      res.json({ registrations });
+    } catch (error) {
+      console.error("Get graduate registrations error:", error);
+      res.status(500).json({ error: "졸업생 등록 목록을 가져올 수 없습니다." });
+    }
+  });
+
+  // Company Registration routes
+  app.post("/api/company-registrations", async (req, res) => {
+    try {
+      const companyData = req.body;
+      const registration = await storage.createCompanyRegistration(companyData);
+      res.json({ success: true, registration });
+    } catch (error) {
+      console.error("Create company registration error:", error);
+      res.status(500).json({ error: "회사 등록에 실패했습니다." });
+    }
+  });
+
+  app.get("/api/company-registrations", requireAuth, requireRole(["admin", "teacher"]), async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 50;
+      const offset = parseInt(req.query.offset as string) || 0;
+      
+      const registrations = await storage.getCompanyRegistrations(limit, offset);
+      res.json({ registrations });
+    } catch (error) {
+      console.error("Get company registrations error:", error);
+      res.status(500).json({ error: "회사 등록 목록을 가져올 수 없습니다." });
+    }
+  });
+
   const httpServer = createServer(app);
   return httpServer;
 }

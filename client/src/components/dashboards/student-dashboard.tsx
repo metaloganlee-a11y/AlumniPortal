@@ -74,6 +74,12 @@ export function StudentDashboard() {
               </div>
             </div>
             <div className="flex items-center space-x-3">
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/graduate-registration">
+                  <Plus className="w-4 h-4 mr-2" />
+                  졸업생 등록
+                </Link>
+              </Button>
               <Button variant="outline" size="sm">
                 <Bell className="w-4 h-4 mr-2" />
                 알림 {quickStats.unreadMessages}

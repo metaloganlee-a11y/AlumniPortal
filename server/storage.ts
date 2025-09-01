@@ -60,6 +60,14 @@ export interface IStorage {
   // Education Programs
   getEducationPrograms(limit?: number, offset?: number): Promise<any[]>;
   
+  // Graduate Registration  
+  createGraduateRegistration(data: any): Promise<any>;
+  getGraduateRegistrations(limit?: number, offset?: number): Promise<any[]>;
+  
+  // Company Registration
+  createCompanyRegistration(data: any): Promise<any>;
+  getCompanyRegistrations(limit?: number, offset?: number): Promise<any[]>;
+  
   // Statistics
   getSystemStats(): Promise<{
     totalUsers: number;
@@ -266,6 +274,72 @@ export class DatabaseStorage implements IStorage {
       totalJobs: jobStats.total,
       activeJobs: jobStats.active
     };
+  }
+
+  // Graduate Registration
+  async createGraduateRegistration(data: any): Promise<any> {
+    // Create temporary storage for graduate registration data
+    // In a real app, this would use a proper database table
+    const registrationData = {
+      id: `grad-${Date.now()}`,
+      ...data,
+      status: 'pending',
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    
+    console.log('Graduate registration created:', registrationData);
+    return registrationData;
+  }
+
+  async getGraduateRegistrations(limit: number = 50, offset: number = 0): Promise<any[]> {
+    // Return mock data for now
+    return [
+      {
+        id: 'grad-1',
+        name: '김철수',
+        email: 'kim@example.com',
+        phone: '010-1234-5678',
+        graduationYear: '2020',
+        department: '전자과',
+        currentCompany: '삼성전자',
+        currentPosition: '개발자',
+        status: 'approved',
+        createdAt: new Date('2024-09-01')
+      }
+    ];
+  }
+
+  // Company Registration
+  async createCompanyRegistration(data: any): Promise<any> {
+    // Create temporary storage for company registration data
+    const registrationData = {
+      id: `comp-${Date.now()}`,
+      ...data,
+      status: 'pending',
+      createdAt: new Date(),
+      updatedAt: new Date()
+    };
+    
+    console.log('Company registration created:', registrationData);
+    return registrationData;
+  }
+
+  async getCompanyRegistrations(limit: number = 50, offset: number = 0): Promise<any[]> {
+    // Return mock data for now
+    return [
+      {
+        id: 'comp-1',
+        name: '테크스타트업',
+        industry: 'IT/소프트웨어',
+        contactEmail: 'hr@techstartup.com',
+        contactPhone: '02-1234-5678',
+        contactPerson: '이영희',
+        address: '서울시 강남구',
+        status: 'approved',
+        createdAt: new Date('2024-09-05')
+      }
+    ];
   }
 }
 
