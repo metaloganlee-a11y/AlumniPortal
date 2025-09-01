@@ -61,7 +61,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const refreshUser = async () => {
     try {
       setIsLoading(true);
-      const res = await apiRequest('GET', '/api/auth/me');
+      const res = await apiRequest('/api/auth/me', 'GET');
       
       if (res.ok) {
         const data = await res.json();
@@ -88,7 +88,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const login = async (kakaoUserInfo: any) => {
     try {
       setIsLoading(true);
-      const res = await apiRequest('POST', '/api/auth/kakao-login', {
+      const res = await apiRequest('/api/auth/kakao-login', 'POST', {
         accessToken: 'simulated-token', // 실제 구현 시 실제 토큰 사용
         userInfo: kakaoUserInfo,
       });
@@ -105,7 +105,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = async () => {
     try {
-      await apiRequest('POST', '/api/auth/logout');
+      await apiRequest('/api/auth/logout', 'POST');
     } catch (error) {
       console.error('Logout error:', error);
     } finally {

@@ -262,7 +262,7 @@ export default function SuccessStoryDetail() {
                     if (navigator.share) {
                       navigator.share({
                         title: story.title,
-                        text: story.summary,
+                        text: story.summary || undefined,
                         url: window.location.href,
                       });
                     } else {
