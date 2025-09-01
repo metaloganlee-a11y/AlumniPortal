@@ -100,6 +100,43 @@ function Router() {
       <Route path="/test-login" component={TestLogin} />
       <Route path="/dashboard" component={DashboardRouter} />
       
+      {/* 사용자 타입별 대시보드 직접 접근 */}
+      <Route path="/dashboard/student">
+        {() => {
+          const { user } = useAuth();
+          if (!user) return <KakaoLogin />;
+          return <StudentDashboard />;
+        }}
+      </Route>
+      <Route path="/dashboard/graduate">
+        {() => {
+          const { user } = useAuth();
+          if (!user) return <KakaoLogin />;
+          return <GraduateDashboard />;
+        }}
+      </Route>
+      <Route path="/dashboard/teacher">
+        {() => {
+          const { user } = useAuth();
+          if (!user) return <KakaoLogin />;
+          return <TeacherDashboard />;
+        }}
+      </Route>
+      <Route path="/dashboard/company">
+        {() => {
+          const { user } = useAuth();
+          if (!user) return <KakaoLogin />;
+          return <CompanyDashboard />;
+        }}
+      </Route>
+      <Route path="/dashboard/admin">
+        {() => {
+          const { user } = useAuth();
+          if (!user) return <KakaoLogin />;
+          return <AdminDashboard />;
+        }}
+      </Route>
+      
       {/* 관리자 전용 페이지 */}
       <Route path="/admin">
         {() => {

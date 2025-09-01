@@ -8,6 +8,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
+import { useLocation } from 'wouter';
 import { MessageCircle, User, GraduationCap, Building, Shield, LogIn, Smartphone, Zap } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 
@@ -17,6 +18,7 @@ export function KakaoLogin() {
   const [password, setPassword] = useState('');
   const { login, refreshUser } = useAuth();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   const handleKakaoLogin = async () => {
     setIsLoading(true);
@@ -40,6 +42,11 @@ export function KakaoLogin() {
         title: '카카오톡 로그인 성공',
         description: '드림브릿지에 오신 것을 환영합니다!',
       });
+      
+      // 카카오 로그인 후 기본 대시보드로 이동
+      setTimeout(() => {
+        setLocation('/dashboard');
+      }, 1000);
     } catch (error) {
       toast({
         title: '카카오톡 로그인 실패',
@@ -51,7 +58,7 @@ export function KakaoLogin() {
     }
   };
 
-  // 특정 테스트 계정으로 로그인
+  // 특정 테스트 계정으로 로그인 및 대시보드 이동
   const handleTestAccountLogin = async (userType: string) => {
     setIsLoading(true);
     try {
@@ -67,6 +74,9 @@ export function KakaoLogin() {
           title: '테스트 로그인 성공',
           description: `${getUserTypeLabel(userType)} 계정으로 로그인되었습니다.`,
         });
+        
+        // 사용자 타입별 대시보드로 자동 이동
+        redirectToDashboard(userType);
       } else {
         throw new Error('Test login failed');
       }
@@ -81,22 +91,26 @@ export function KakaoLogin() {
     }
   };
 
-  // 수동 테스트 로그인
+  // 수동 테스트 로그인 및 대시보드 이동
   const handleManualTestLogin = async () => {
     setIsLoading(true);
     try {
+      const userType = getUserTypeFromCredentials(username, password);
       const res = await apiRequest('/api/auth/test-login', 'POST', {
         username,
         password,
-        userType: getUserTypeFromCredentials(username, password)
+        userType
       });
       
       if (res.ok) {
         await refreshUser();
         toast({
           title: '로그인 성공',
-          description: `${getUserTypeLabel(getUserTypeFromCredentials(username, password))} 계정으로 로그인되었습니다.`,
+          description: `${getUserTypeLabel(userType)} 계정으로 로그인되었습니다.`,
         });
+        
+        // 사용자 타입별 대시보드로 자동 이동
+        redirectToDashboard(userType);
       } else {
         throw new Error('Login failed');
       }
@@ -118,6 +132,31 @@ export function KakaoLogin() {
     if (username === 'company' && password === 'company') return 'company';
     if (username === 'admin' && password === 'admin') return 'admin';
     return 'student'; // 기본값
+  };
+
+  // 사용자 타입별 대시보드로 리다이렉트
+  const redirectToDashboard = (userType: string) => {
+    setTimeout(() => {
+      switch (userType) {
+        case 'student':
+          setLocation('/dashboard/student');
+          break;
+        case 'graduate':
+          setLocation('/dashboard/graduate');
+          break;
+        case 'teacher':
+          setLocation('/dashboard/teacher');
+          break;
+        case 'company':
+          setLocation('/dashboard/company');
+          break;
+        case 'admin':
+          setLocation('/dashboard/admin');
+          break;
+        default:
+          setLocation('/dashboard');
+      }
+    }, 1000); // 1초 후 이동 (토스트 메시지 표시 시간)
   };
 
   const getUserTypeIcon = (type: string) => {
@@ -206,7 +245,8 @@ export function KakaoLogin() {
 
             <TabsContent value="test" className="space-y-4">
               <div className="space-y-3">
-                <h4 className="font-semibold text-gray-900 text-sm">빠른 테스트 로그인</h4>
+                <h4 className="font-semibold text-gray-900 text-sm">🎯 관리자 페이지 바로 접속</h4>
+                <p className="text-xs text-gray-600">각 버튼을 클릭하면 해당 관리자 페이지로 바로 이동합니다</p>
                 <div className="grid grid-cols-1 gap-2">
                   {testAccounts.map((account) => (
                     <Button
@@ -214,14 +254,14 @@ export function KakaoLogin() {
                       onClick={() => handleTestAccountLogin(account.type)}
                       disabled={isLoading}
                       variant="outline"
-                      className="w-full justify-start"
+                      className="w-full justify-start hover:bg-gray-50 transition-colors"
                       data-testid={`button-test-${account.type}`}
                     >
                       <div className="flex items-center w-full">
                         <div className={`w-3 h-3 rounded-full ${account.color} mr-3`} />
-                        <span className="flex-1 text-left">{account.label}</span>
-                        <Badge variant="secondary" className="text-xs">
-                          {account.type}/{account.type}
+                        <span className="flex-1 text-left font-medium">{account.label} 관리자</span>
+                        <Badge variant="secondary" className="text-xs bg-gray-100">
+                          바로 접속
                         </Badge>
                       </div>
                     </Button>
