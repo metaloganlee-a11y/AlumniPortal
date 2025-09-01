@@ -93,6 +93,26 @@ export interface IStorage {
     totalJobs: number;
     activeJobs: number;
   }>;
+
+  // Bookmarks
+  createBookmark(bookmark: InsertBookmark): Promise<Bookmark>;
+  deleteBookmark(id: string): Promise<void>;
+  getUserBookmarks(userId: string, limit?: number, offset?: number): Promise<Bookmark[]>;
+  isBookmarked(userId: string, resourceType: string, resourceId: string): Promise<boolean>;
+
+  // Notifications
+  createNotification(notification: InsertNotification): Promise<Notification>;
+  getUserNotifications(userId: string, limit?: number, offset?: number): Promise<Notification[]>;
+  markNotificationAsRead(id: string): Promise<void>;
+  markAllNotificationsAsRead(userId: string): Promise<void>;
+  getUnreadNotificationCount(userId: string): Promise<number>;
+
+  // Messages
+  createMessage(message: InsertMessage): Promise<Message>;
+  getMessages(senderId?: string, receiverId?: string, limit?: number, offset?: number): Promise<Message[]>;
+  getConversation(user1Id: string, user2Id: string, limit?: number, offset?: number): Promise<Message[]>;
+  markMessageAsRead(id: string): Promise<void>;
+  getUnreadMessageCount(userId: string): Promise<number>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -413,6 +433,137 @@ export class DatabaseStorage implements IStorage {
   async createSuccessStoryComment(comment: InsertSuccessStoryComment): Promise<SuccessStoryComment> {
     const [newComment] = await db.insert(successStoryComments).values(comment).returning();
     return newComment;
+  }
+
+  // Bookmark operations
+  async createBookmark(bookmark: InsertBookmark): Promise<Bookmark> {
+    const [newBookmark] = await db.insert(bookmarks).values(bookmark).returning();
+    return newBookmark;
+  }
+
+  async deleteBookmark(id: string): Promise<void> {
+    await db.delete(bookmarks).where(eq(bookmarks.id, id));
+  }
+
+  async getUserBookmarks(userId: string, limit: number = 20, offset: number = 0): Promise<Bookmark[]> {
+    return await db.select()
+      .from(bookmarks)
+      .where(eq(bookmarks.userId, userId))
+      .orderBy(desc(bookmarks.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async isBookmarked(userId: string, resourceType: string, resourceId: string): Promise<boolean> {
+    const [bookmark] = await db.select({ id: bookmarks.id })
+      .from(bookmarks)
+      .where(
+        and(
+          eq(bookmarks.userId, userId),
+          eq(bookmarks.resourceType, resourceType),
+          eq(bookmarks.resourceId, resourceId)
+        )
+      );
+    return !!bookmark;
+  }
+
+  // Notification operations
+  async createNotification(notification: InsertNotification): Promise<Notification> {
+    const [newNotification] = await db.insert(notifications).values(notification).returning();
+    return newNotification;
+  }
+
+  async getUserNotifications(userId: string, limit: number = 20, offset: number = 0): Promise<Notification[]> {
+    return await db.select()
+      .from(notifications)
+      .where(eq(notifications.userId, userId))
+      .orderBy(desc(notifications.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async markNotificationAsRead(id: string): Promise<void> {
+    await db.update(notifications)
+      .set({ isRead: true, readAt: new Date() })
+      .where(eq(notifications.id, id));
+  }
+
+  async markAllNotificationsAsRead(userId: string): Promise<void> {
+    await db.update(notifications)
+      .set({ isRead: true, readAt: new Date() })
+      .where(eq(notifications.userId, userId));
+  }
+
+  async getUnreadNotificationCount(userId: string): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` })
+      .from(notifications)
+      .where(
+        and(
+          eq(notifications.userId, userId),
+          eq(notifications.isRead, false)
+        )
+      );
+    return result[0]?.count || 0;
+  }
+
+  // Message operations
+  async createMessage(message: InsertMessage): Promise<Message> {
+    const [newMessage] = await db.insert(messages).values(message).returning();
+    return newMessage;
+  }
+
+  async getMessages(senderId?: string, receiverId?: string, limit: number = 20, offset: number = 0): Promise<Message[]> {
+    let query = db.select().from(messages)
+      .orderBy(desc(messages.createdAt))
+      .limit(limit)
+      .offset(offset);
+
+    if (senderId && receiverId) {
+      query = query.where(
+        or(
+          and(eq(messages.senderId, senderId), eq(messages.receiverId, receiverId)),
+          and(eq(messages.senderId, receiverId), eq(messages.receiverId, senderId))
+        )
+      );
+    } else if (senderId) {
+      query = query.where(eq(messages.senderId, senderId));
+    } else if (receiverId) {
+      query = query.where(eq(messages.receiverId, receiverId));
+    }
+
+    return await query;
+  }
+
+  async getConversation(user1Id: string, user2Id: string, limit: number = 50, offset: number = 0): Promise<Message[]> {
+    return await db.select()
+      .from(messages)
+      .where(
+        or(
+          and(eq(messages.senderId, user1Id), eq(messages.receiverId, user2Id)),
+          and(eq(messages.senderId, user2Id), eq(messages.receiverId, user1Id))
+        )
+      )
+      .orderBy(messages.createdAt)
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async markMessageAsRead(id: string): Promise<void> {
+    await db.update(messages)
+      .set({ isRead: true, readAt: new Date() })
+      .where(eq(messages.id, id));
+  }
+
+  async getUnreadMessageCount(userId: string): Promise<number> {
+    const result = await db.select({ count: sql<number>`count(*)` })
+      .from(messages)
+      .where(
+        and(
+          eq(messages.receiverId, userId),
+          eq(messages.isRead, false)
+        )
+      );
+    return result[0]?.count || 0;
   }
 }
 

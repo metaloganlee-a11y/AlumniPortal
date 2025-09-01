@@ -420,6 +420,10 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   aiRecommendations: many(aiRecommendations),
   successStories: many(successStories),
   successStoryComments: many(successStoryComments),
+  bookmarks: many(bookmarks),
+  notifications: many(notifications),
+  sentMessages: many(messages, { relationName: "sender" }),
+  receivedMessages: many(messages, { relationName: "receiver" }),
 }));
 
 export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
@@ -479,6 +483,70 @@ export const successStoryCommentsRelations = relations(successStoryComments, ({ 
   }),
 }));
 
+// 북마크 시스템
+export const bookmarks = pgTable("bookmarks", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  contentType: varchar("content_type").notNull(), // "job", "education", "post", "success_story", "startup", "certification"
+  contentId: varchar("content_id").notNull(),
+  contentTitle: varchar("content_title").notNull(),
+  contentUrl: varchar("content_url"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// 알림 시스템
+export const notifications = pgTable("notifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: varchar("title").notNull(),
+  message: text("message").notNull(),
+  type: varchar("type").notNull(), // "bookmark_update", "new_content", "system", "message"
+  contentType: varchar("content_type"), // 연관 콘텐츠 타입
+  contentId: varchar("content_id"), // 연관 콘텐츠 ID
+  isRead: boolean("is_read").default(false),
+  isKakaoSent: boolean("is_kakao_sent").default(false), // 카카오톡으로 전송되었는지
+  scheduledAt: timestamp("scheduled_at"), // 예약 알림 시간
+  sentAt: timestamp("sent_at"), // 실제 전송 시간
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// 알림 설정
+export const notificationSettings = pgTable("notification_settings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  enableBookmarkNotifications: boolean("enable_bookmark_notifications").default(true),
+  enableJobNotifications: boolean("enable_job_notifications").default(true),
+  enableEducationNotifications: boolean("enable_education_notifications").default(true),
+  enableSystemNotifications: boolean("enable_system_notifications").default(true),
+  morningTime: varchar("morning_time").default("10:00"), // 오전 알림 시간
+  eveningTime: varchar("evening_time").default("17:00"), // 오후 알림 시간
+  kakaoToken: varchar("kakao_token"), // 카카오톡 알림용 토큰
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 메시지 시스템
+export const messages = pgTable("messages", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  senderId: varchar("sender_id").notNull().references(() => users.id),
+  receiverId: varchar("receiver_id").notNull().references(() => users.id),
+  subject: varchar("subject"),
+  content: text("content").notNull(),
+  messageType: varchar("message_type").default("private"), // "private", "announcement", "system"
+  isRead: boolean("is_read").default(false),
+  readAt: timestamp("read_at"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// 메시지 첨부파일
+export const messageAttachments = pgTable("message_attachments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  messageId: varchar("message_id").notNull().references(() => messages.id),
+  fileName: varchar("file_name").notNull(),
+  fileUrl: varchar("file_url").notNull(),
+  fileSize: integer("file_size"),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // Schema types
 export const insertUserSchema = createInsertSchema(users).omit({ id: true });
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true });
@@ -488,6 +556,44 @@ export const insertPostSchema = createInsertSchema(posts).omit({ id: true });
 export const insertCounselingRequestSchema = createInsertSchema(counselingRequests).omit({ id: true });
 export const insertSuccessStorySchema = createInsertSchema(successStories).omit({ id: true });
 export const insertSuccessStoryCommentSchema = createInsertSchema(successStoryComments).omit({ id: true });
+export const insertBookmarkSchema = createInsertSchema(bookmarks).omit({ id: true });
+export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true });
+export const insertMessageSchema = createInsertSchema(messages).omit({ id: true });
+
+// 새로운 Relations 추가
+export const bookmarksRelations = relations(bookmarks, ({ one }) => ({
+  user: one(users, {
+    fields: [bookmarks.userId],
+    references: [users.id],
+  }),
+}));
+
+export const notificationsRelations = relations(notifications, ({ one }) => ({
+  user: one(users, {
+    fields: [notifications.userId],
+    references: [users.id],
+  }),
+}));
+
+export const messagesRelations = relations(messages, ({ one, many }) => ({
+  sender: one(users, {
+    fields: [messages.senderId],
+    references: [users.id],
+  }),
+  receiver: one(users, {
+    fields: [messages.receiverId],
+    references: [users.id],
+  }),
+  attachments: many(messageAttachments),
+}));
+
+export const messageAttachmentsRelations = relations(messageAttachments, ({ one }) => ({
+  message: one(messages, {
+    fields: [messageAttachments.messageId],
+    references: [messages.id],
+  }),
+}));
+
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -505,3 +611,11 @@ export type SuccessStory = typeof successStories.$inferSelect;
 export type InsertSuccessStory = z.infer<typeof insertSuccessStorySchema>;
 export type SuccessStoryComment = typeof successStoryComments.$inferSelect;
 export type InsertSuccessStoryComment = z.infer<typeof insertSuccessStoryCommentSchema>;
+export type Bookmark = typeof bookmarks.$inferSelect;
+export type InsertBookmark = z.infer<typeof insertBookmarkSchema>;
+export type Notification = typeof notifications.$inferSelect;
+export type InsertNotification = z.infer<typeof insertNotificationSchema>;
+export type Message = typeof messages.$inferSelect;
+export type InsertMessage = z.infer<typeof insertMessageSchema>;
+export type NotificationSettings = typeof notificationSettings.$inferSelect;
+export type MessageAttachment = typeof messageAttachments.$inferSelect;

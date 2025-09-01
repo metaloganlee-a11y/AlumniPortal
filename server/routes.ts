@@ -138,6 +138,101 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   }
 
+  // Test login endpoint - 특정 테스트 계정 지원
+  app.post("/api/auth/test-login", async (req, res) => {
+    try {
+      const { username, password, userType } = req.body;
+      
+      // 특정 테스트 계정 검증
+      const testAccounts = {
+        'student': { username: 'student', password: 'student', type: 'student', name: '김재학', email: 'student@jeonju-tech.kr' },
+        'graduate': { username: 'graduate', password: 'graduate', type: 'graduate', name: '이졸업', email: 'graduate@jeonju-tech.kr' },
+        'teacher': { username: 'teacher', password: 'teacher', type: 'teacher', name: '박교사', email: 'teacher@jeonju-tech.kr' },
+        'company': { username: 'company', password: 'company', type: 'company', name: '㈜테크기업', email: 'company@jeonju-tech.kr' },
+        'admin': { username: 'admin', password: 'admin', type: 'admin', name: '관리자', email: 'admin@jeonju-tech.kr' }
+      };
+
+      const account = testAccounts[userType as keyof typeof testAccounts] || testAccounts[username as keyof typeof testAccounts];
+      
+      if (!account || account.username !== username || account.password !== password) {
+        return res.status(401).json({ error: 'Invalid test credentials' });
+      }
+      
+      const userData = {
+        kakaoId: `test-${account.type}-user`,
+        email: account.email,
+        name: account.name,
+        profileImage: null,
+        userType: account.type as any,
+        status: "active" as const,
+        isDetailProfileCompleted: true,
+      };
+      
+      let user = await storage.getUserByKakaoId(userData.kakaoId);
+      
+      if (!user) {
+        // Try to find existing user by email first
+        try {
+          const existingUser = await storage.getUserByEmail(account.email);
+          if (existingUser) {
+            user = existingUser;
+            // Update kakaoId if needed
+            await storage.updateUser(user.id, { kakaoId: userData.kakaoId });
+          }
+        } catch (error) {
+          // User doesn't exist by email, continue to create new one
+        }
+        
+        if (!user) {
+          user = await storage.createUser(userData);
+        }
+        
+        // Check if profile exists
+        let profile;
+        try {
+          profile = await storage.getUserProfile(user.id);
+        } catch (error) {
+          profile = null;
+        }
+        
+        if (!profile) {
+          const profileData = {
+            userId: user.id,
+            studentId: account.type === 'student' ? '2024001' : (account.type === 'graduate' ? '2020001' : undefined),
+            graduationYear: account.type === 'graduate' ? 2020 : undefined,
+            major: account.type !== 'company' ? '컴퓨터공학과' : undefined,
+            currentStatus: account.type === 'graduate' ? 'employed' : (account.type === 'student' ? 'studying' : (account.type === 'teacher' ? 'teaching' : (account.type === 'company' ? 'hiring' : 'admin'))),
+            address: '전북 전주시',
+            currentCompany: account.type === 'graduate' ? '테크기업' : (account.type === 'teacher' ? '전주공업고등학교' : (account.type === 'company' ? account.name : undefined)),
+            currentPosition: account.type === 'graduate' ? '개발자' : (account.type === 'teacher' ? '교사' : (account.type === 'company' ? '인사담당자' : (account.type === 'admin' ? '관리자' : undefined))),
+            bio: `${account.name} - 드림브릿지 테스트 계정입니다.`,
+            skills: ['JavaScript', 'React', 'Node.js'],
+            interests: ['웹개발', '앱개발'],
+            goals: '전주공고 동문 네트워크를 통한 성장',
+          };
+          
+          await storage.createUserProfile(profileData);
+        }
+      }
+      
+      req.session.user = user;
+      
+      res.json({ 
+        user: {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          profileImage: user.profileImage,
+          userType: user.userType,
+          isDetailProfileCompleted: user.isDetailProfileCompleted,
+        }
+      });
+    } catch (error) {
+      console.error('Test login error:', error);
+      res.status(500).json({ error: 'Test login failed' });
+    }
+  });
+
   // Simple login endpoint for development
   app.post("/api/auth/simple-login", async (req, res) => {
     try {
@@ -753,5 +848,262 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   const httpServer = createServer(app);
+  // Bookmark routes
+  app.post('/api/bookmarks', requireAuth, async (req, res) => {
+    try {
+      const { resourceType, resourceId, resourceTitle, resourceUrl } = req.body;
+      const userId = req.session.user!.id;
+
+      // Check if already bookmarked
+      const isBookmarked = await storage.isBookmarked(userId, resourceType, resourceId);
+      if (isBookmarked) {
+        return res.status(400).json({ error: 'Already bookmarked' });
+      }
+
+      const bookmark = await storage.createBookmark({
+        userId,
+        resourceType,
+        resourceId,
+        resourceTitle: resourceTitle || null,
+        resourceUrl: resourceUrl || null,
+      });
+
+      // Create notification for bookmark
+      await storage.createNotification({
+        userId,
+        type: 'bookmark',
+        title: '북마크 추가',
+        content: `${resourceTitle || '항목'}이 북마크에 추가되었습니다.`,
+        relatedResourceType: resourceType,
+        relatedResourceId: resourceId,
+      });
+
+      res.json(bookmark);
+    } catch (error) {
+      console.error('Create bookmark error:', error);
+      res.status(500).json({ error: 'Failed to create bookmark' });
+    }
+  });
+
+  app.delete('/api/bookmarks/:id', requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteBookmark(id);
+      res.json({ message: 'Bookmark deleted' });
+    } catch (error) {
+      console.error('Delete bookmark error:', error);
+      res.status(500).json({ error: 'Failed to delete bookmark' });
+    }
+  });
+
+  app.get('/api/bookmarks', requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.user!.id;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const offset = parseInt(req.query.offset as string) || 0;
+
+      const bookmarks = await storage.getUserBookmarks(userId, limit, offset);
+      res.json(bookmarks);
+    } catch (error) {
+      console.error('Get bookmarks error:', error);
+      res.status(500).json({ error: 'Failed to get bookmarks' });
+    }
+  });
+
+  app.get('/api/bookmarks/check/:resourceType/:resourceId', requireAuth, async (req, res) => {
+    try {
+      const { resourceType, resourceId } = req.params;
+      const userId = req.session.user!.id;
+
+      const isBookmarked = await storage.isBookmarked(userId, resourceType, resourceId);
+      res.json({ isBookmarked });
+    } catch (error) {
+      console.error('Check bookmark error:', error);
+      res.status(500).json({ error: 'Failed to check bookmark status' });
+    }
+  });
+
+  // Notification routes
+  app.get('/api/notifications', requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.user!.id;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const offset = parseInt(req.query.offset as string) || 0;
+
+      const notifications = await storage.getUserNotifications(userId, limit, offset);
+      res.json(notifications);
+    } catch (error) {
+      console.error('Get notifications error:', error);
+      res.status(500).json({ error: 'Failed to get notifications' });
+    }
+  });
+
+  app.put('/api/notifications/:id/read', requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.markNotificationAsRead(id);
+      res.json({ message: 'Notification marked as read' });
+    } catch (error) {
+      console.error('Mark notification as read error:', error);
+      res.status(500).json({ error: 'Failed to mark notification as read' });
+    }
+  });
+
+  app.put('/api/notifications/read-all', requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.user!.id;
+      await storage.markAllNotificationsAsRead(userId);
+      res.json({ message: 'All notifications marked as read' });
+    } catch (error) {
+      console.error('Mark all notifications as read error:', error);
+      res.status(500).json({ error: 'Failed to mark all notifications as read' });
+    }
+  });
+
+  app.get('/api/notifications/unread-count', requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.user!.id;
+      const count = await storage.getUnreadNotificationCount(userId);
+      res.json({ count });
+    } catch (error) {
+      console.error('Get unread notification count error:', error);
+      res.status(500).json({ error: 'Failed to get unread notification count' });
+    }
+  });
+
+  // Message routes
+  app.post('/api/messages', requireAuth, async (req, res) => {
+    try {
+      const { receiverId, content, subject, messageType } = req.body;
+      const senderId = req.session.user!.id;
+
+      const message = await storage.createMessage({
+        senderId,
+        receiverId,
+        content,
+        subject: subject || null,
+        messageType: messageType || 'direct',
+      });
+
+      // Create notification for receiver
+      await storage.createNotification({
+        userId: receiverId,
+        type: 'message',
+        title: '새 메시지',
+        content: `${req.session.user!.name}님이 메시지를 보냈습니다.`,
+        relatedResourceType: 'message',
+        relatedResourceId: message.id,
+      });
+
+      res.json(message);
+    } catch (error) {
+      console.error('Create message error:', error);
+      res.status(500).json({ error: 'Failed to create message' });
+    }
+  });
+
+  app.get('/api/messages', requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.user!.id;
+      const { senderId, receiverId } = req.query;
+      const limit = parseInt(req.query.limit as string) || 20;
+      const offset = parseInt(req.query.offset as string) || 0;
+
+      const messages = await storage.getMessages(
+        senderId as string,
+        receiverId as string || userId,
+        limit,
+        offset
+      );
+      res.json(messages);
+    } catch (error) {
+      console.error('Get messages error:', error);
+      res.status(500).json({ error: 'Failed to get messages' });
+    }
+  });
+
+  app.get('/api/messages/conversation/:userId', requireAuth, async (req, res) => {
+    try {
+      const currentUserId = req.session.user!.id;
+      const { userId } = req.params;
+      const limit = parseInt(req.query.limit as string) || 50;
+      const offset = parseInt(req.query.offset as string) || 0;
+
+      const messages = await storage.getConversation(currentUserId, userId, limit, offset);
+      res.json(messages);
+    } catch (error) {
+      console.error('Get conversation error:', error);
+      res.status(500).json({ error: 'Failed to get conversation' });
+    }
+  });
+
+  app.put('/api/messages/:id/read', requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.markMessageAsRead(id);
+      res.json({ message: 'Message marked as read' });
+    } catch (error) {
+      console.error('Mark message as read error:', error);
+      res.status(500).json({ error: 'Failed to mark message as read' });
+    }
+  });
+
+  app.get('/api/messages/unread-count', requireAuth, async (req, res) => {
+    try {
+      const userId = req.session.user!.id;
+      const count = await storage.getUnreadMessageCount(userId);
+      res.json({ count });
+    } catch (error) {
+      console.error('Get unread message count error:', error);
+      res.status(500).json({ error: 'Failed to get unread message count' });
+    }
+  });
+
+  // AI Notification System - 오전 10시, 오후 5시 정기 알림
+  app.post('/api/admin/send-ai-notifications', requireAuth, async (req, res) => {
+    try {
+      // Admin 권한 체크
+      if (req.session.user!.userType !== 'admin') {
+        return res.status(403).json({ error: 'Admin access required' });
+      }
+
+      const { notificationType, targetUserTypes, title, content } = req.body;
+
+      // 대상 사용자 조회 (예: graduate, student)
+      const targetUsers = await storage.getSystemStats(); // 실제로는 사용자 목록을 가져와야 함
+      
+      // 모든 대상 사용자에게 알림 전송
+      const notifications = [];
+      
+      // 임시로 시뮬레이션
+      const sampleUsers = [
+        { id: 'test-graduate-user', userType: 'graduate' },
+        { id: 'test-student-user', userType: 'student' }
+      ];
+
+      for (const user of sampleUsers) {
+        if (targetUserTypes.includes(user.userType)) {
+          const notification = await storage.createNotification({
+            userId: user.id,
+            type: 'ai_recommendation',
+            title: title || 'AI 맞춤 추천',
+            content: content || '새로운 취업 기회와 교육 프로그램을 확인해보세요!',
+            relatedResourceType: 'system',
+            relatedResourceId: 'ai-recommendation',
+          });
+          notifications.push(notification);
+        }
+      }
+
+      res.json({ 
+        message: `${notifications.length}개의 알림을 전송했습니다.`,
+        count: notifications.length 
+      });
+    } catch (error) {
+      console.error('Send AI notifications error:', error);
+      res.status(500).json({ error: 'Failed to send AI notifications' });
+    }
+  });
+
   return httpServer;
 }

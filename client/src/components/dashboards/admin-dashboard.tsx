@@ -1,6 +1,7 @@
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useAuth } from '@/hooks/useAuth';
 import { 
   Users, 
@@ -16,9 +17,14 @@ import {
   Clock,
   BarChart3,
   Shield,
-  Database
+  Database,
+  MessageCircle,
+  Bot,
+  Bookmark
 } from 'lucide-react';
 import { Link } from 'wouter';
+import { AiNotificationPanel } from '@/components/ai-notification-panel';
+import { NotificationCenter } from '@/components/notification-center';
 
 export function AdminDashboard() {
   const { user, profile } = useAuth();
@@ -128,6 +134,7 @@ export function AdminDashboard() {
               </div>
             </div>
             <div className="flex items-center space-x-3">
+              <NotificationCenter />
               <Button variant="outline" size="sm">
                 <Bell className="w-4 h-4 mr-2" />
                 알림 {pendingApprovals.length}
@@ -440,6 +447,11 @@ export function AdminDashboard() {
               </CardContent>
             </Card>
           </div>
+        </div>
+
+        {/* AI Notification Panel */}
+        <div className="mt-8">
+          <AiNotificationPanel />
         </div>
       </div>
     </div>

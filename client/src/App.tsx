@@ -31,12 +31,14 @@ import TestLogin from "@/pages/test-login";
 
 function LoadingScreen() {
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50">
+    <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-50">
       <div className="text-center">
-        <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mb-4 mx-auto animate-pulse">
-          <span className="text-white font-bold text-xl">꿈</span>
+        <div className="w-20 h-20 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center mb-4 mx-auto animate-pulse shadow-lg">
+          <div className="text-white font-bold text-sm">🌉</div>
         </div>
+        <h2 className="text-xl font-semibold text-gray-800 mb-2">드림브릿지</h2>
         <p className="text-gray-600">로딩 중...</p>
+        <p className="text-sm text-gray-500 mt-2">꿈을 연결하는 다리</p>
       </div>
     </div>
   );
