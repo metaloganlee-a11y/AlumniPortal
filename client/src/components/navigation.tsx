@@ -124,7 +124,11 @@ export default function Navigation() {
                   <i className="fas fa-bars text-xl"></i>
                 </Button>
               </SheetTrigger>
-              <SheetContent className="overflow-y-auto">
+              <SheetContent className="overflow-y-auto" aria-describedby="mobile-menu-description">
+                <div className="sr-only">
+                  <h2>모바일 메뉴</h2>
+                  <p id="mobile-menu-description">모바일 네비게이션 메뉴</p>
+                </div>
                 <div className="flex flex-col space-y-4 mt-8 pb-8">
                   {navItems.map((item) => (
                     <Link

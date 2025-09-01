@@ -278,8 +278,7 @@ export class DatabaseStorage implements IStorage {
 
   // Graduate Registration
   async createGraduateRegistration(data: any): Promise<any> {
-    // Create temporary storage for graduate registration data
-    // In a real app, this would use a proper database table
+    // TODO: Implement with actual database table when ready
     const registrationData = {
       id: `grad-${Date.now()}`,
       ...data,
@@ -288,6 +287,7 @@ export class DatabaseStorage implements IStorage {
       updatedAt: new Date()
     };
     
+    // For now, just log and return - replace with actual DB insert
     console.log('Graduate registration created:', registrationData);
     return registrationData;
   }
@@ -310,9 +310,9 @@ export class DatabaseStorage implements IStorage {
     ];
   }
 
-  // Company Registration
+  // Company Registration  
   async createCompanyRegistration(data: any): Promise<any> {
-    // Create temporary storage for company registration data
+    // TODO: Implement with actual database table when ready
     const registrationData = {
       id: `comp-${Date.now()}`,
       ...data,
@@ -321,6 +321,7 @@ export class DatabaseStorage implements IStorage {
       updatedAt: new Date()
     };
     
+    // For now, just log and return - replace with actual DB insert
     console.log('Company registration created:', registrationData);
     return registrationData;
   }

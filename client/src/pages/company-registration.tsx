@@ -114,6 +114,7 @@ export default function CompanyRegistrationPage() {
       }, 3000);
     } catch (error) {
       console.error('Failed to register company:', error);
+      // TODO: Show user-friendly error message
     } finally {
       setLoading(false);
     }

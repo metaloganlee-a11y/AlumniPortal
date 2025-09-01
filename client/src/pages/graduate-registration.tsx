@@ -104,6 +104,7 @@ export default function GraduateRegistrationPage() {
       }, 3000);
     } catch (error) {
       console.error('Failed to register graduate:', error);
+      // TODO: Show user-friendly error message
     } finally {
       setLoading(false);
     }
