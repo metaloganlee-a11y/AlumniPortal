@@ -48,32 +48,29 @@ export default function Navigation() {
   return (
     <nav className="bg-white shadow-sm border-b border-border sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-16">
-          <div className="flex items-center space-x-4">
-            <div className="flex items-center space-x-3" data-testid="logo">
-              <div className="relative">
-                <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
-                  <i className="fas fa-bridge text-white text-lg" aria-hidden="true"></i>
+        <div className="flex justify-between items-center h-18 lg:h-20">
+          <div className="flex items-center">
+            <Link href="/" className="flex items-center space-x-3" data-testid="logo">
+              <div className="relative flex-shrink-0">
+                <div className="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg transition-all duration-200">
+                  <i className="fas fa-bridge text-white text-lg lg:text-xl" aria-hidden="true"></i>
                 </div>
-                <div className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
+                <div className="absolute -top-1 -right-1 w-4 h-4 lg:w-5 lg:h-5 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
                   <i className="fas fa-star text-white text-xs" aria-hidden="true"></i>
                 </div>
               </div>
-              <div>
-                <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+              <div className="min-w-0">
+                <div className="text-xl lg:text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent whitespace-nowrap">
                   DREAM BRIDGE
                 </div>
-                <div className="hidden md:block text-xs text-muted-foreground -mt-1">
-                  꿈을 연결하는 다리
+                <div className="hidden sm:block text-xs text-muted-foreground -mt-1 whitespace-nowrap">
+                  전주공업고등학교 졸업생 네트워크
                 </div>
               </div>
-            </div>
-            <div className="hidden lg:block text-sm text-muted-foreground">
-              전주공업고등학교 졸업생 네트워크
-            </div>
+            </Link>
           </div>
           
-          <div className="hidden md:flex items-center space-x-8">
+          <div className="hidden md:flex items-center space-x-4 lg:space-x-6 xl:space-x-8">
             {navItems.map((item) => (
               <Link
                 key={item.href}
@@ -102,7 +99,7 @@ export default function Navigation() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <div className="flex items-center space-x-3">
+            <div className="flex items-center space-x-2 lg:space-x-3">
               <Button variant="outline" size="sm" asChild>
                 <Link href="/graduate-registration">졸업생 등록</Link>
               </Button>
@@ -147,21 +144,21 @@ export default function Navigation() {
                   <p id="mobile-menu-description">모바일 네비게이션 메뉴</p>
                 </div>
                 
-                <div className="flex items-center justify-center space-x-3 py-6 border-b border-border mb-6">
+                <div className="flex items-center justify-center space-x-3 py-4 border-b border-border mb-6">
                   <div className="relative">
-                    <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
-                      <i className="fas fa-bridge text-white text-xl" aria-hidden="true"></i>
+                    <div className="w-10 h-10 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+                      <i className="fas fa-bridge text-white text-lg" aria-hidden="true"></i>
                     </div>
-                    <div className="absolute -top-1 -right-1 w-5 h-5 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
+                    <div className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
                       <i className="fas fa-star text-white text-xs" aria-hidden="true"></i>
                     </div>
                   </div>
                   <div className="text-center">
-                    <div className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                    <div className="text-lg font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                       DREAM BRIDGE
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      꿈을 연결하는 다리
+                      전주공업고등학교 졸업생 네트워크
                     </div>
                   </div>
                 </div>
