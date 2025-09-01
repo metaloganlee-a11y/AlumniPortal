@@ -12,6 +12,18 @@ import { AdminDashboard } from "./components/dashboards/admin-dashboard";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
 import JobsPage from "@/pages/jobs";
+import NetworkingPage from "@/pages/networking";
+import CounselingPage from "@/pages/counseling";
+import EducationPage from "@/pages/education";
+import CareerPage from "@/pages/career";
+import JobFairPage from "@/pages/job-fair";
+import CertificationsPage from "@/pages/certifications";
+import StartupPage from "@/pages/startup";
+import GlobalPage from "@/pages/global";
+import IndustryVisitPage from "@/pages/industry-visit";
+import AIRecommendationsPage from "@/pages/ai-recommendations";
+import SuccessStoriesPage from "@/pages/success-stories";
+import MonitoringPage from "@/pages/monitoring";
 
 function LoadingScreen() {
   return (
@@ -72,26 +84,20 @@ function Router() {
           {/* 각 서비스별 페이지 라우트들 */}
           <Route path="/jobs" component={JobsPage} />
           
-          <Route path="/networking">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">동문 네트워킹</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
+          <Route path="/networking" component={NetworkingPage} />
           
-          <Route path="/counseling">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">진로 상담</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
+          <Route path="/counseling" component={CounselingPage} />
           
-          <Route path="/education">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">평생 교육</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
+          <Route path="/education" component={EducationPage} />
+          <Route path="/career" component={CareerPage} />
+          <Route path="/job-fair" component={JobFairPage} />
+          <Route path="/certifications" component={CertificationsPage} />
+          <Route path="/startup" component={StartupPage} />
+          <Route path="/global" component={GlobalPage} />
+          <Route path="/industry-visit" component={IndustryVisitPage} />
+          <Route path="/ai-recommendations" component={AIRecommendationsPage} />
+          <Route path="/success-stories" component={SuccessStoriesPage} />
+          <Route path="/monitoring" component={MonitoringPage} />
           
           <Route path="/career">
             <div className="p-8 text-center">
