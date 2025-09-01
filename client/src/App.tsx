@@ -23,6 +23,7 @@ import GlobalPage from "@/pages/global";
 import IndustryVisitPage from "@/pages/industry-visit";
 import AIRecommendationsPage from "@/pages/ai-recommendations";
 import SuccessStoriesPage from "@/pages/success-stories";
+import SuccessStoryDetail from "@/pages/success-story-detail";
 import MonitoringPage from "@/pages/monitoring";
 import GraduateRegistrationPage from "@/pages/graduate-registration";
 import CompanyRegistrationPage from "@/pages/company-registration";
@@ -92,6 +93,7 @@ function Router() {
       <Route path="/industry-visit" component={IndustryVisitPage} />
       <Route path="/ai-recommendations" component={AIRecommendationsPage} />
       <Route path="/success-stories" component={SuccessStoriesPage} />
+      <Route path="/success-stories/:id" component={SuccessStoryDetail} />
       <Route path="/monitoring" component={MonitoringPage} />
       
       {/* 등록 페이지 - 로그인 없이 접근 가능 */}

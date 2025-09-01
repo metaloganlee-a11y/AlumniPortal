@@ -291,6 +291,54 @@ export const aiRecommendations = pgTable("ai_recommendations", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// 성공 스토리 상세 정보
+export const successStories = pgTable("success_stories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  authorId: varchar("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  title: varchar("title").notNull(),
+  summary: text("summary"), // 요약
+  profileImage: varchar("profile_image"), // 프로필 이미지 URL
+  
+  // 기본 정보
+  name: varchar("name").notNull(),
+  graduationYear: integer("graduation_year"),
+  major: varchar("major"),
+  currentCompany: varchar("current_company"),
+  currentPosition: varchar("current_position"),
+  
+  // 상세 스토리 섹션들
+  introduction: text("introduction"), // 자기소개
+  schoolLife: text("school_life"), // 학교생활
+  studyExperience: text("study_experience"), // 공부했던 것들
+  careerChallenge: text("career_challenge"), // 취업도전 및 면접성공 스토리
+  currentWork: text("current_work"), // 지금 하고 있는 일
+  futureVision: text("future_vision"), // 앞으로의 비전
+  
+  // 이미지 및 미디어
+  images: jsonb("images"), // 사진들 배열 [{"url": "...", "caption": "...", "type": "school|work|hobby"}]
+  tags: jsonb("tags"), // 태그들 ["개발자", "스타트업", "AI" 등]
+  
+  // 통계
+  viewCount: integer("view_count").default(0),
+  likeCount: integer("like_count").default(0),
+  
+  // 상태
+  status: varchar("status").default("published"), // "draft", "published", "hidden"
+  isFeatured: boolean("is_featured").default(false), // 메인에 노출 여부
+  
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 성공 스토리 댓글
+export const successStoryComments = pgTable("success_story_comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  storyId: varchar("story_id").notNull().references(() => successStories.id, { onDelete: "cascade" }),
+  authorId: varchar("author_id").notNull().references(() => users.id, { onDelete: "cascade" }),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
 // 시스템 통계
 export const systemStats = pgTable("system_stats", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -316,6 +364,8 @@ export const usersRelations = relations(users, ({ one, many }) => ({
   applications: many(jobApplications),
   resumes: many(resumes),
   aiRecommendations: many(aiRecommendations),
+  successStories: many(successStories),
+  successStoryComments: many(successStoryComments),
 }));
 
 export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
@@ -356,6 +406,25 @@ export const postCommentsRelations = relations(postComments, ({ one }) => ({
   }),
 }));
 
+export const successStoriesRelations = relations(successStories, ({ one, many }) => ({
+  author: one(users, {
+    fields: [successStories.authorId],
+    references: [users.id],
+  }),
+  comments: many(successStoryComments),
+}));
+
+export const successStoryCommentsRelations = relations(successStoryComments, ({ one }) => ({
+  story: one(successStories, {
+    fields: [successStoryComments.storyId],
+    references: [successStories.id],
+  }),
+  author: one(users, {
+    fields: [successStoryComments.authorId],
+    references: [users.id],
+  }),
+}));
+
 // Schema types
 export const insertUserSchema = createInsertSchema(users).omit({ id: true });
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true });
@@ -363,6 +432,8 @@ export const insertCompanySchema = createInsertSchema(companies).omit({ id: true
 export const insertJobPostingSchema = createInsertSchema(jobPostings).omit({ id: true });
 export const insertPostSchema = createInsertSchema(posts).omit({ id: true });
 export const insertCounselingRequestSchema = createInsertSchema(counselingRequests).omit({ id: true });
+export const insertSuccessStorySchema = createInsertSchema(successStories).omit({ id: true });
+export const insertSuccessStoryCommentSchema = createInsertSchema(successStoryComments).omit({ id: true });
 
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -376,3 +447,7 @@ export type Post = typeof posts.$inferSelect;
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type CounselingRequest = typeof counselingRequests.$inferSelect;
 export type InsertCounselingRequest = z.infer<typeof insertCounselingRequestSchema>;
+export type SuccessStory = typeof successStories.$inferSelect;
+export type InsertSuccessStory = z.infer<typeof insertSuccessStorySchema>;
+export type SuccessStoryComment = typeof successStoryComments.$inferSelect;
+export type InsertSuccessStoryComment = z.infer<typeof insertSuccessStoryCommentSchema>;

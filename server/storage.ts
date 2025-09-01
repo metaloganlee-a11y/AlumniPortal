@@ -6,6 +6,8 @@ import {
   posts,
   counselingRequests,
   educationPrograms,
+  successStories,
+  successStoryComments,
   type User, 
   type InsertUser,
   type UserProfile,
@@ -17,7 +19,11 @@ import {
   type Post,
   type InsertPost,
   type CounselingRequest,
-  type InsertCounselingRequest
+  type InsertCounselingRequest,
+  type SuccessStory,
+  type InsertSuccessStory,
+  type SuccessStoryComment,
+  type InsertSuccessStoryComment
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql, and } from "drizzle-orm";
@@ -67,6 +73,16 @@ export interface IStorage {
   // Company Registration
   createCompanyRegistration(data: any): Promise<any>;
   getCompanyRegistrations(limit?: number, offset?: number): Promise<any[]>;
+  
+  // Success Stories
+  getSuccessStories(limit?: number, offset?: number, isFeatured?: boolean): Promise<SuccessStory[]>;
+  getSuccessStory(id: string): Promise<SuccessStory | undefined>;
+  createSuccessStory(story: InsertSuccessStory): Promise<SuccessStory>;
+  updateSuccessStory(id: string, story: Partial<InsertSuccessStory>): Promise<SuccessStory | undefined>;
+  deleteSuccessStory(id: string): Promise<void>;
+  incrementSuccessStoryView(id: string): Promise<void>;
+  getSuccessStoryComments(storyId: string): Promise<SuccessStoryComment[]>;
+  createSuccessStoryComment(comment: InsertSuccessStoryComment): Promise<SuccessStoryComment>;
   
   // Statistics
   getSystemStats(): Promise<{
@@ -341,6 +357,62 @@ export class DatabaseStorage implements IStorage {
         createdAt: new Date('2024-09-05')
       }
     ];
+  }
+
+  // Success Story operations
+  async getSuccessStories(limit: number = 20, offset: number = 0, isFeatured?: boolean): Promise<SuccessStory[]> {
+    let query = db.select().from(successStories)
+      .orderBy(desc(successStories.createdAt))
+      .limit(limit)
+      .offset(offset);
+      
+    if (isFeatured !== undefined) {
+      query = query.where(eq(successStories.isFeatured, isFeatured));
+    }
+    
+    return await query;
+  }
+
+  async getSuccessStory(id: string): Promise<SuccessStory | undefined> {
+    const [story] = await db.select().from(successStories).where(eq(successStories.id, id));
+    return story;
+  }
+
+  async createSuccessStory(story: InsertSuccessStory): Promise<SuccessStory> {
+    const [newStory] = await db.insert(successStories).values(story).returning();
+    return newStory;
+  }
+
+  async updateSuccessStory(id: string, story: Partial<InsertSuccessStory>): Promise<SuccessStory | undefined> {
+    const [updatedStory] = await db
+      .update(successStories)
+      .set({ ...story, updatedAt: new Date() })
+      .where(eq(successStories.id, id))
+      .returning();
+    return updatedStory;
+  }
+
+  async deleteSuccessStory(id: string): Promise<void> {
+    await db.delete(successStories).where(eq(successStories.id, id));
+  }
+
+  async incrementSuccessStoryView(id: string): Promise<void> {
+    await db
+      .update(successStories)
+      .set({ viewCount: sql`${successStories.viewCount} + 1` })
+      .where(eq(successStories.id, id));
+  }
+
+  async getSuccessStoryComments(storyId: string): Promise<SuccessStoryComment[]> {
+    return await db.select()
+      .from(successStoryComments)
+      .where(eq(successStoryComments.storyId, storyId))
+      .orderBy(successStoryComments.createdAt);
+  }
+
+  async createSuccessStoryComment(comment: InsertSuccessStoryComment): Promise<SuccessStoryComment> {
+    const [newComment] = await db.insert(successStoryComments).values(comment).returning();
+    return newComment;
   }
 }
 

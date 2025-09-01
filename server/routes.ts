@@ -64,35 +64,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
         let user = await storage.getUserByKakaoId('dev-test-user');
         
         if (!user) {
-          const userData = {
-            kakaoId: 'dev-test-user',
-            email: 'test@jeonju-tech.kr',
-            name: '테스트 사용자',
-            profileImage: null,
-            userType: userType as any,
-            status: "active" as const,
-            isDetailProfileCompleted: true,
-          };
+          // Try to find existing user by email first to avoid duplicate key error
+          try {
+            const existingUser = await storage.getUserByEmail('test@jeonju-tech.kr');
+            if (existingUser) {
+              user = existingUser;
+              // Update kakaoId if needed
+              await storage.updateUser(user.id, { kakaoId: 'dev-test-user' });
+            }
+          } catch (error) {
+            // User doesn't exist by email, continue to create new one
+          }
           
-          user = await storage.createUser(userData);
+          if (!user) {
+            const userData = {
+              kakaoId: 'dev-test-user',
+              email: 'test@jeonju-tech.kr',
+              name: '테스트 사용자',
+              profileImage: null,
+              userType: userType as any,
+              status: "active" as const,
+              isDetailProfileCompleted: true,
+            };
+            
+            user = await storage.createUser(userData);
+          }
           
-          // Create test profile
-          const profileData = {
-            userId: user.id,
-            studentId: '2024001',
-            graduationYear: userType === 'graduate' ? 2020 : undefined,
-            major: '컴퓨터공학과',
-            currentStatus: userType === 'graduate' ? 'employed' : 'studying',
-            address: '전북 전주시',
-            currentCompany: userType === 'graduate' ? '테크기업' : undefined,
-            currentPosition: userType === 'graduate' ? '개발자' : undefined,
-            bio: '전주공고 출신 개발자입니다.',
-            skills: ['JavaScript', 'React', 'Node.js'],
-            interests: ['웹개발', '앱개발'],
-            goals: '풀스택 개발자가 되고 싶습니다.',
-          };
+          // Check if profile exists
+          let profile;
+          try {
+            profile = await storage.getUserProfile(user.id);
+          } catch (error) {
+            profile = null;
+          }
           
-          await storage.createUserProfile(profileData);
+          if (!profile) {
+            const profileData = {
+              userId: user.id,
+              studentId: '2024001',
+              graduationYear: userType === 'graduate' ? 2020 : undefined,
+              major: '컴퓨터공학과',
+              currentStatus: userType === 'graduate' ? 'employed' : 'studying',
+              address: '전북 전주시',
+              currentCompany: userType === 'graduate' ? '테크기업' : undefined,
+              currentPosition: userType === 'graduate' ? '개발자' : undefined,
+              bio: '전주공고 출신 개발자입니다.',
+              skills: ['JavaScript', 'React', 'Node.js'],
+              interests: ['웹개발', '앱개발'],
+              goals: '풀스택 개발자가 되고 싶습니다.',
+            };
+            
+            await storage.createUserProfile(profileData);
+          }
         }
 
         // Store user in session
@@ -627,6 +650,105 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Get company registrations error:", error);
       res.status(500).json({ error: "회사 등록 목록을 가져올 수 없습니다." });
+    }
+  });
+
+  // Success Stories API
+  app.get("/api/success-stories", async (req, res) => {
+    try {
+      const limit = parseInt(req.query.limit as string) || 20;
+      const offset = parseInt(req.query.offset as string) || 0;
+      const isFeatured = req.query.featured === "true" ? true : 
+                       req.query.featured === "false" ? false : undefined;
+      
+      const stories = await storage.getSuccessStories(limit, offset, isFeatured);
+      res.json(stories);
+    } catch (error) {
+      console.error("Error fetching success stories:", error);
+      res.status(500).json({ error: "Failed to fetch success stories" });
+    }
+  });
+
+  app.get("/api/success-stories/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const story = await storage.getSuccessStory(id);
+      
+      if (!story) {
+        return res.status(404).json({ error: "Success story not found" });
+      }
+
+      // 조회수 증가
+      await storage.incrementSuccessStoryView(id);
+      
+      res.json(story);
+    } catch (error) {
+      console.error("Error fetching success story:", error);
+      res.status(500).json({ error: "Failed to fetch success story" });
+    }
+  });
+
+  app.post("/api/success-stories", async (req, res) => {
+    try {
+      const story = await storage.createSuccessStory(req.body);
+      res.status(201).json(story);
+    } catch (error) {
+      console.error("Error creating success story:", error);
+      res.status(500).json({ error: "Failed to create success story" });
+    }
+  });
+
+  app.put("/api/success-stories/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const story = await storage.updateSuccessStory(id, req.body);
+      
+      if (!story) {
+        return res.status(404).json({ error: "Success story not found" });
+      }
+      
+      res.json(story);
+    } catch (error) {
+      console.error("Error updating success story:", error);
+      res.status(500).json({ error: "Failed to update success story" });
+    }
+  });
+
+  app.delete("/api/success-stories/:id", async (req, res) => {
+    try {
+      const { id } = req.params;
+      await storage.deleteSuccessStory(id);
+      res.status(204).send();
+    } catch (error) {
+      console.error("Error deleting success story:", error);
+      res.status(500).json({ error: "Failed to delete success story" });
+    }
+  });
+
+  // Success Story Comments API
+  app.get("/api/success-stories/:id/comments", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const comments = await storage.getSuccessStoryComments(id);
+      res.json(comments);
+    } catch (error) {
+      console.error("Error fetching comments:", error);
+      res.status(500).json({ error: "Failed to fetch comments" });
+    }
+  });
+
+  app.post("/api/success-stories/:id/comments", async (req, res) => {
+    try {
+      const { id } = req.params;
+      const commentData = {
+        ...req.body,
+        storyId: id,
+      };
+      const comment = await storage.createSuccessStoryComment(commentData);
+      res.status(201).json(comment);
+    } catch (error) {
+      console.error("Error creating comment:", error);
+      res.status(500).json({ error: "Failed to create comment" });
     }
   });
 
