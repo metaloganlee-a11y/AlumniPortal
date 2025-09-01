@@ -19,6 +19,7 @@ import {
   FileText
 } from 'lucide-react';
 import { Link } from 'wouter';
+import Navigation from '@/components/navigation';
 
 interface CompanyData {
   name: string;
@@ -121,7 +122,9 @@ export default function CompanyRegistrationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50" data-testid="company-registration-page">
+    <div className="min-h-screen bg-background text-foreground font-korean">
+      <Navigation />
+      <div className="bg-gray-50" data-testid="company-registration-page">
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -416,6 +419,7 @@ export default function CompanyRegistrationPage() {
             </div>
           </form>
         )}
+      </div>
       </div>
     </div>
   );

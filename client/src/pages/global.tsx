@@ -28,6 +28,8 @@ import {
   Briefcase,
   GraduationCap
 } from 'lucide-react';
+import { Link } from 'wouter';
+import Navigation from '@/components/navigation';
 
 interface GlobalJob {
   id: string;
@@ -501,7 +503,9 @@ export default function GlobalPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50" data-testid="global-page">
+    <div className="min-h-screen bg-background text-foreground font-korean">
+      <Navigation />
+      <div className="bg-gray-50" data-testid="global-page">
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -938,6 +942,7 @@ export default function GlobalPage() {
             </div>
           </TabsContent>
         </Tabs>
+      </div>
       </div>
     </div>
   );

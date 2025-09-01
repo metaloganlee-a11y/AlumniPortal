@@ -26,6 +26,8 @@ import {
   MapPin,
   Clock
 } from 'lucide-react';
+import { Link } from 'wouter';
+import Navigation from '@/components/navigation';
 
 interface AIRecommendation {
   id: string;
@@ -425,7 +427,9 @@ export default function AIRecommendationsPage() {
     : recommendations.filter(rec => rec.type === selectedCategory);
 
   return (
-    <div className="min-h-screen bg-gray-50" data-testid="ai-recommendations-page">
+    <div className="min-h-screen bg-background text-foreground font-korean">
+      <Navigation />
+      <div className="bg-gray-50" data-testid="ai-recommendations-page">
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -792,6 +796,7 @@ export default function AIRecommendationsPage() {
             )}
           </TabsContent>
         </Tabs>
+      </div>
       </div>
     </div>
   );

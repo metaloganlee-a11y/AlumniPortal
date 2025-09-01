@@ -18,6 +18,7 @@ import {
   AlertCircle
 } from 'lucide-react';
 import { Link } from 'wouter';
+import Navigation from '@/components/navigation';
 
 interface GraduateData {
   name: string;
@@ -111,7 +112,9 @@ export default function GraduateRegistrationPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50" data-testid="graduate-registration-page">
+    <div className="min-h-screen bg-background text-foreground font-korean">
+      <Navigation />
+      <div className="bg-gray-50" data-testid="graduate-registration-page">
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -363,6 +366,7 @@ export default function GraduateRegistrationPage() {
             </div>
           </form>
         )}
+      </div>
       </div>
     </div>
   );

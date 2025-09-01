@@ -32,6 +32,8 @@ import {
   AlertTriangle,
   Star
 } from 'lucide-react';
+import { Link } from 'wouter';
+import Navigation from '@/components/navigation';
 
 interface StartupProgram {
   id: string;
@@ -524,7 +526,9 @@ export default function StartupPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50" data-testid="startup-page">
+    <div className="min-h-screen bg-background text-foreground font-korean">
+      <Navigation />
+      <div className="bg-gray-50" data-testid="startup-page">
       {/* Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -1002,6 +1006,7 @@ export default function StartupPage() {
             </div>
           </TabsContent>
         </Tabs>
+      </div>
       </div>
     </div>
   );
