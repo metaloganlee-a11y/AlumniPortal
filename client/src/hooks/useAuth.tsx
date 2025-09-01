@@ -61,7 +61,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const refreshUser = async () => {
     try {
       setIsLoading(true);
-      const data = await apiRequest('/api/auth/me', 'GET');
+      const res = await apiRequest('GET', '/api/auth/me');
+      const data = await res.json();
       setUser(data.user);
       setProfile(data.profile || null);
     } catch (error) {
@@ -76,10 +77,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const login = async (kakaoUserInfo: any) => {
     try {
       setIsLoading(true);
-      const data = await apiRequest('/api/auth/kakao-login', 'POST', {
+      const res = await apiRequest('POST', '/api/auth/kakao-login', {
         accessToken: 'simulated-token', // 실제 구현 시 실제 토큰 사용
         userInfo: kakaoUserInfo,
       });
+      const data = await res.json();
       setUser(data.user);
       await refreshUser(); // 프로필 정보도 가져오기
     } catch (error) {
@@ -92,7 +94,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = async () => {
     try {
-      await apiRequest('/api/auth/logout', 'POST');
+      await apiRequest('POST', '/api/auth/logout');
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
@@ -103,7 +105,8 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const updateProfile = async (profileData: any) => {
     try {
-      const data = await apiRequest('/api/profile', 'PUT', profileData);
+      const res = await apiRequest('PUT', '/api/profile', profileData);
+      const data = await res.json();
       setProfile(data.profile);
       
       // 프로필 완료 상태 업데이트

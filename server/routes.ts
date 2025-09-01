@@ -4,10 +4,17 @@ import session from "express-session";
 import { storage } from "./storage";
 import { insertUserSchema, insertUserProfileSchema, insertPostSchema, insertCounselingRequestSchema } from "@shared/schema";
 import { z } from "zod";
+import { jobService } from "./services/jobService";
 
-// Extend Express Request type to include user
+// Extend Express Request and Session types
 declare module "express-serve-static-core" {
   interface Request {
+    user?: any;
+  }
+}
+
+declare module "express-session" {
+  interface SessionData {
     user?: any;
   }
 }
@@ -168,14 +175,87 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Job posting routes
+  // Job posting routes - 통합 채용정보 API
   app.get("/api/jobs", async (req, res) => {
     try {
-      const limit = parseInt(req.query.limit as string) || 20;
-      const offset = parseInt(req.query.offset as string) || 0;
-      
-      const jobs = await storage.getJobPostings(limit, offset);
-      res.json({ jobs });
+      const {
+        q: keyword = '',
+        location = 'all',
+        experience = 'all',
+        employmentType = 'all',
+        sort = 'latest',
+        page = '1',
+        limit: limitStr = '20'
+      } = req.query as Record<string, string>;
+
+      const limit = parseInt(limitStr) || 20;
+      const currentPage = parseInt(page) || 1;
+
+      // 외부 포털에서 채용정보 가져오기
+      const externalJobs = await jobService.getAllJobs({
+        keyword,
+        location,
+        experience,
+        employmentType,
+        limit
+      });
+
+      // 내부 DB에서도 채용정보 가져오기
+      const offset = (currentPage - 1) * Math.max(1, Math.floor(limit / 2));
+      const internalJobs = await storage.getJobPostings(Math.max(1, Math.floor(limit / 2)), offset);
+
+      // 내부 DB 채용정보를 외부 포털 형식에 맞게 변환
+      const formattedInternalJobs = internalJobs.map(job => ({
+        ...job,
+        source: 'internal',
+        externalUrl: undefined,
+        isBookmarked: false,
+        isNew: false,
+        views: Math.floor(Math.random() * 500) + 50,
+        applications: Math.floor(Math.random() * 30) + 5,
+        skills: job.skills || [],
+        benefits: job.benefits || [],
+        requirements: job.requirements || [],
+        companyLogo: '🏢',
+        postedDate: job.createdAt || new Date().toISOString()
+      }));
+
+      // 외부 + 내부 채용정보 결합
+      let allJobs = [...externalJobs, ...formattedInternalJobs];
+
+      // 정렬
+      switch (sort) {
+        case 'salary':
+          allJobs.sort((a, b) => {
+            const salaryA = a.salary ? parseInt(a.salary.replace(/[^0-9]/g, '')) : 0;
+            const salaryB = b.salary ? parseInt(b.salary.replace(/[^0-9]/g, '')) : 0;
+            return salaryB - salaryA;
+          });
+          break;
+        case 'views':
+          allJobs.sort((a, b) => (b.views || 0) - (a.views || 0));
+          break;
+        case 'applications':
+          allJobs.sort((a, b) => (b.applications || 0) - (a.applications || 0));
+          break;
+        case 'deadline':
+          allJobs.sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
+          break;
+        default: // latest
+          allJobs.sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
+      }
+
+      // 페이지네이션
+      const startIndex = (currentPage - 1) * limit;
+      const paginatedJobs = allJobs.slice(startIndex, startIndex + limit);
+
+      res.json({ 
+        jobs: paginatedJobs,
+        total: allJobs.length,
+        page: currentPage,
+        limit,
+        totalPages: Math.ceil(allJobs.length / limit)
+      });
     } catch (error) {
       console.error("Get jobs error:", error);
       res.status(500).json({ error: "Failed to get jobs" });
@@ -203,6 +283,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Create job error:", error);
       res.status(500).json({ error: "Failed to create job" });
+    }
+  });
+
+  // 실시간 채용정보 업데이트 API
+  app.get("/api/jobs/refresh", async (req, res) => {
+    try {
+      const { source } = req.query;
+      let jobs = [];
+      
+      switch (source) {
+        case 'jobkorea':
+          jobs = await jobService.getJobKoreaJobs('', 5);
+          break;
+        case 'wanted':
+          jobs = await jobService.getWantedJobs('', 5);
+          break;
+        case 'saramin':
+          jobs = await jobService.getSaraminJobs('', 5);
+          break;
+        case 'incruit':
+          jobs = await jobService.getIncruitJobs('', 5);
+          break;
+        default:
+          jobs = await jobService.getAllJobs({ limit: 10 });
+      }
+      
+      res.json({ jobs, lastUpdated: new Date().toISOString() });
+    } catch (error) {
+      console.error("Refresh jobs error:", error);
+      res.status(500).json({ error: "Failed to refresh jobs" });
     }
   });
 

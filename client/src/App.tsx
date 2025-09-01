@@ -11,6 +11,7 @@ import { CompanyDashboard } from "./components/dashboards/company-dashboard";
 import { AdminDashboard } from "./components/dashboards/admin-dashboard";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
+import JobsPage from "@/pages/jobs";
 
 function LoadingScreen() {
   return (
@@ -68,13 +69,8 @@ function Router() {
           <Route path="/" component={DashboardRouter} />
           <Route path="/dashboard" component={DashboardRouter} />
           
-          {/* 각 서비스별 페이지 라우트들 (추후 구현) */}
-          <Route path="/jobs">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">취업 정보 서비스</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
+          {/* 각 서비스별 페이지 라우트들 */}
+          <Route path="/jobs" component={JobsPage} />
           
           <Route path="/networking">
             <div className="p-8 text-center">
