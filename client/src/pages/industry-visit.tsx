@@ -209,7 +209,7 @@ export default function IndustryVisitPage() {
           '사진 촬영 금지 구역 준수',
           '안전 수칙 준수 필수'
         ],
-        whatToExpected: [
+        whatToExpect: [
           '자동차 제조 전 과정 이해',
           '첨단 기술 적용 사례 학습',
           '제조업 진로 탐색 기회',

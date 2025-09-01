@@ -17,17 +17,24 @@ export default function HeroSection() {
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
               <Button asChild
-                className="bg-white text-primary px-8 py-3 font-semibold hover:bg-gray-100 transition-colors"
+                size="lg"
+                className="bg-white text-primary px-8 py-3 font-bold hover:bg-gray-100 transition-colors shadow-lg"
                 data-testid="button-register-graduate"
               >
-                <Link href="/graduate-registration">졸업생 등록하기</Link>
+                <Link href="/graduate-registration">
+                  <i className="fas fa-user-plus mr-2" aria-hidden="true"></i>
+                  졸업생 등록하기
+                </Link>
               </Button>
               <Button asChild
-                variant="outline"
-                className="border-2 border-white text-white px-8 py-3 font-semibold hover:bg-white hover:text-primary transition-colors"
+                size="lg"
+                className="bg-yellow-400 text-black px-8 py-3 font-bold hover:bg-yellow-300 transition-colors border-2 border-yellow-400 shadow-lg"
                 data-testid="button-register-company"
               >
-                <Link href="/company-registration">회사 정보 등록</Link>
+                <Link href="/company-registration">
+                  <i className="fas fa-building mr-2" aria-hidden="true"></i>
+                  회사 정보 등록
+                </Link>
               </Button>
             </div>
           </div>

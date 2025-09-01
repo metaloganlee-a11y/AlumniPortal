@@ -32,7 +32,9 @@ import {
   UserPlus,
   MessageSquare,
   Heart,
-  Share2
+  Share2,
+  FileText,
+  Trophy
 } from 'lucide-react';
 import { Link } from 'wouter';
 import Navigation from '@/components/navigation';
@@ -335,7 +337,7 @@ export default function MonitoringPage() {
     switch (type) {
       case 'login': return <UserPlus className="w-4 h-4 text-blue-500" />;
       case 'job_search': return <Briefcase className="w-4 h-4 text-green-500" />;
-      case 'application': return <FileTest className="w-4 h-4 text-purple-500" />;
+      case 'application': return <FileText className="w-4 h-4 text-purple-500" />;
       case 'networking': return <Users className="w-4 h-4 text-pink-500" />;
       case 'success_story': return <Heart className="w-4 h-4 text-red-500" />;
       case 'ai_recommendation': return <Zap className="w-4 h-4 text-orange-500" />;

@@ -121,7 +121,7 @@ export default function Navigation() {
             <Sheet open={isOpen} onOpenChange={setIsOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="sm" data-testid="button-mobile-menu">
-                  <i className="fas fa-bars text-xl"></i>
+                  <i className="fas fa-bars text-xl" aria-hidden="true"></i>
                 </Button>
               </SheetTrigger>
               <SheetContent className="overflow-y-auto" aria-describedby="mobile-menu-description">

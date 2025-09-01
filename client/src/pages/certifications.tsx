@@ -418,7 +418,9 @@ export default function CertificationsPage() {
         status: 'passed',
         issueDate: '2024-07-15',
         certificateNumber: 'SQLD-2024-123456',
-        score: '85점'
+        score: '85점',
+        studyProgress: 100,
+        studyPlan: []
       }
     ];
   };
