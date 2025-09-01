@@ -24,6 +24,7 @@ import IndustryVisitPage from "@/pages/industry-visit";
 import AIRecommendationsPage from "@/pages/ai-recommendations";
 import SuccessStoriesPage from "@/pages/success-stories";
 import MonitoringPage from "@/pages/monitoring";
+import TestLogin from "@/pages/test-login";
 
 function LoadingScreen() {
   return (
@@ -73,6 +74,7 @@ function Router() {
         <>
           <Route path="/" component={Home} />
           <Route path="/login" component={KakaoLogin} />
+          <Route path="/test-login" component={TestLogin} />
           <Route component={Home} />
         </>
       ) : (

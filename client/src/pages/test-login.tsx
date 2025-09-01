@@ -1,0 +1,285 @@
+import { useState } from 'react';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Badge } from '@/components/ui/badge';
+import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
+import { User, GraduationCap, Building, Shield, BookOpen, LogIn, LogOut } from 'lucide-react';
+import { apiRequest } from '@/lib/queryClient';
+import { Link } from 'wouter';
+
+export default function TestLogin() {
+  const [isLoading, setIsLoading] = useState(false);
+  const [selectedUserType, setSelectedUserType] = useState('student');
+  const { user, refreshUser, logout } = useAuth();
+  const { toast } = useToast();
+
+  const handleDevLogin = async () => {
+    setIsLoading(true);
+    try {
+      const res = await apiRequest('POST', '/api/auth/dev-login', {
+        userType: selectedUserType
+      });
+      
+      if (res.ok) {
+        await refreshUser();
+        toast({
+          title: '테스트 로그인 성공',
+          description: `${getUserTypeLabel(selectedUserType)} 계정으로 로그인되었습니다.`,
+        });
+      } else {
+        throw new Error('Dev login failed');
+      }
+    } catch (error) {
+      toast({
+        title: '테스트 로그인 실패',
+        description: '테스트 로그인 중 오류가 발생했습니다.',
+        variant: 'destructive',
+      });
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast({
+        title: '로그아웃 완료',
+        description: '성공적으로 로그아웃되었습니다.',
+      });
+    } catch (error) {
+      toast({
+        title: '로그아웃 실패',
+        description: '로그아웃 중 오류가 발생했습니다.',
+        variant: 'destructive',
+      });
+    }
+  };
+
+  const getUserTypeIcon = (type: string) => {
+    switch (type) {
+      case 'student': return <User className="w-4 h-4" />;
+      case 'graduate': return <GraduationCap className="w-4 h-4" />;
+      case 'teacher': return <BookOpen className="w-4 h-4" />;
+      case 'company': return <Building className="w-4 h-4" />;
+      case 'admin': return <Shield className="w-4 h-4" />;
+      default: return <User className="w-4 h-4" />;
+    }
+  };
+
+  const getUserTypeLabel = (type: string) => {
+    switch (type) {
+      case 'student': return '재학생';
+      case 'graduate': return '졸업생';
+      case 'teacher': return '교사';
+      case 'company': return '기업';
+      case 'admin': return '관리자';
+      default: return type;
+    }
+  };
+
+  return (
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center p-4" data-testid="test-login-page">
+      <div className="w-full max-w-4xl space-y-6">
+        {/* Header */}
+        <div className="text-center">
+          <div className="mx-auto w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mb-4">
+            <span className="text-white font-bold text-xl">꿈</span>
+          </div>
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">꿈틀 개발 테스트</h1>
+          <p className="text-gray-600">전주공업고등학교 졸업생 네트워크 플랫폼 개발 환경</p>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          {/* Login Section */}
+          <Card data-testid="login-section">
+            <CardHeader>
+              <CardTitle className="flex items-center">
+                <LogIn className="w-5 h-5 mr-2" />
+                테스트 로그인
+              </CardTitle>
+              <CardDescription>
+                개발 환경에서 다양한 사용자 유형으로 로그인하여 기능을 테스트하세요.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              {!user ? (
+                <>
+                  <div className="space-y-3">
+                    <Select value={selectedUserType} onValueChange={setSelectedUserType}>
+                      <SelectTrigger data-testid="select-user-type">
+                        <SelectValue placeholder="사용자 유형 선택" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="student">
+                          <div className="flex items-center">
+                            {getUserTypeIcon('student')}
+                            <span className="ml-2">재학생</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="graduate">
+                          <div className="flex items-center">
+                            {getUserTypeIcon('graduate')}
+                            <span className="ml-2">졸업생</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="teacher">
+                          <div className="flex items-center">
+                            {getUserTypeIcon('teacher')}
+                            <span className="ml-2">교사</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="company">
+                          <div className="flex items-center">
+                            {getUserTypeIcon('company')}
+                            <span className="ml-2">기업</span>
+                          </div>
+                        </SelectItem>
+                        <SelectItem value="admin">
+                          <div className="flex items-center">
+                            {getUserTypeIcon('admin')}
+                            <span className="ml-2">관리자</span>
+                          </div>
+                        </SelectItem>
+                      </SelectContent>
+                    </Select>
+                    
+                    <Button
+                      onClick={handleDevLogin}
+                      disabled={isLoading}
+                      className="w-full"
+                      data-testid="button-dev-login"
+                    >
+                      {getUserTypeIcon(selectedUserType)}
+                      <span className="ml-2">
+                        {isLoading ? '로그인 중...' : `${getUserTypeLabel(selectedUserType)}으로 테스트 로그인`}
+                      </span>
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <div className="space-y-4">
+                  <div className="p-4 bg-green-50 rounded-lg border border-green-200">
+                    <div className="flex items-center space-x-3">
+                      <div className="w-10 h-10 bg-green-600 rounded-full flex items-center justify-center">
+                        {getUserTypeIcon(user.userType)}
+                      </div>
+                      <div className="flex-1">
+                        <h3 className="font-semibold text-green-900">{user.name}</h3>
+                        <div className="flex items-center space-x-2">
+                          <Badge variant="outline" className="text-green-700 border-green-300">
+                            {getUserTypeLabel(user.userType)}
+                          </Badge>
+                          <span className="text-sm text-green-700">{user.email}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  
+                  <div className="space-y-2">
+                    <Button asChild className="w-full">
+                      <Link href="/dashboard">
+                        대시보드 바로가기
+                      </Link>
+                    </Button>
+                    
+                    <Button
+                      onClick={handleLogout}
+                      variant="outline"
+                      className="w-full"
+                      data-testid="button-logout"
+                    >
+                      <LogOut className="w-4 h-4 mr-2" />
+                      로그아웃
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </CardContent>
+          </Card>
+
+          {/* Information Section */}
+          <Card data-testid="info-section">
+            <CardHeader>
+              <CardTitle>사용자 유형별 기능</CardTitle>
+              <CardDescription>
+                각 사용자 유형별로 접근할 수 있는 기능들을 확인하세요.
+              </CardDescription>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-4">
+                <div className="p-3 border rounded-lg">
+                  <div className="flex items-center space-x-2 mb-2">
+                    {getUserTypeIcon('student')}
+                    <span className="font-medium">재학생</span>
+                  </div>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• 채용정보 조회 및 지원</li>
+                    <li>• 동문 네트워킹</li>
+                    <li>• 진로상담 신청</li>
+                    <li>• 평생교육 프로그램</li>
+                    <li>• 경력 관리</li>
+                  </ul>
+                </div>
+
+                <div className="p-3 border rounded-lg">
+                  <div className="flex items-center space-x-2 mb-2">
+                    {getUserTypeIcon('graduate')}
+                    <span className="font-medium">졸업생</span>
+                  </div>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• 모든 재학생 기능</li>
+                    <li>• 동문 멘토링 제공</li>
+                    <li>• 성공 스토리 공유</li>
+                    <li>• 글로벌 취업 정보</li>
+                  </ul>
+                </div>
+
+                <div className="p-3 border rounded-lg">
+                  <div className="flex items-center space-x-2 mb-2">
+                    {getUserTypeIcon('teacher')}
+                    <span className="font-medium">교사</span>
+                  </div>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• 학생 상담 관리</li>
+                    <li>• 진로지도 도구</li>
+                    <li>• 취업 현황 모니터링</li>
+                    <li>• 교육 프로그램 관리</li>
+                  </ul>
+                </div>
+
+                <div className="p-3 border rounded-lg">
+                  <div className="flex items-center space-x-2 mb-2">
+                    {getUserTypeIcon('company')}
+                    <span className="font-medium">기업</span>
+                  </div>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• 채용공고 등록 및 관리</li>
+                    <li>• 지원자 관리</li>
+                    <li>• 인재 검색</li>
+                    <li>• 채용 분석</li>
+                  </ul>
+                </div>
+
+                <div className="p-3 border rounded-lg">
+                  <div className="flex items-center space-x-2 mb-2">
+                    {getUserTypeIcon('admin')}
+                    <span className="font-medium">관리자</span>
+                  </div>
+                  <ul className="text-sm text-gray-600 space-y-1">
+                    <li>• 전체 시스템 관리</li>
+                    <li>• 사용자 및 기업 승인</li>
+                    <li>• 통계 및 분석</li>
+                    <li>• 콘텐츠 관리</li>
+                  </ul>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}

@@ -288,8 +288,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       switch (sort) {
         case 'salary':
           allJobs.sort((a, b) => {
-            const salaryA = a.salary ? parseInt(a.salary.replace(/[^0-9]/g, '')) : 0;
-            const salaryB = b.salary ? parseInt(b.salary.replace(/[^0-9]/g, '')) : 0;
+            const salaryA = (a as any).salary ? parseInt((a as any).salary.replace(/[^0-9]/g, '')) : 0;
+            const salaryB = (b as any).salary ? parseInt((b as any).salary.replace(/[^0-9]/g, '')) : 0;
             return salaryB - salaryA;
           });
           break;
@@ -300,7 +300,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
           allJobs.sort((a, b) => (b.applications || 0) - (a.applications || 0));
           break;
         case 'deadline':
-          allJobs.sort((a, b) => new Date(a.deadline).getTime() - new Date(b.deadline).getTime());
+          allJobs.sort((a, b) => {
+            const deadlineA = (a as any).deadline || '9999-12-31';
+            const deadlineB = (b as any).deadline || '9999-12-31';
+            return new Date(deadlineA).getTime() - new Date(deadlineB).getTime();
+          });
           break;
         default: // latest
           allJobs.sort((a, b) => new Date(b.postedDate).getTime() - new Date(a.postedDate).getTime());
