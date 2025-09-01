@@ -14,8 +14,8 @@ export default function ServicesSection() {
   const services: ServiceCard[] = [
     {
       icon: "fas fa-briefcase",
-      title: "취업정보 서비스",
-      description: "최신 채용정보와 맞춤형 일자리 추천을 받아보세요. 기업별 상세 정보와 지원 가이드를 제공합니다.",
+      title: "취업 정보 서비스",
+      description: "최신 채용 정보와 맞춤형 일자리 추천을 받아보세요. 기업별 상세 정보와 지원 가이드를 제공합니다.",
       color: "bg-blue-600",
       textColor: "text-blue-600",
       link: "/jobs"
@@ -30,15 +30,15 @@ export default function ServicesSection() {
     },
     {
       icon: "fas fa-user-tie",
-      title: "진로상담 서비스",
-      description: "전문 상담사와의 1:1 진로상담을 통해 개인 맞춤 진로 설계를 지원합니다.",
+      title: "진로 상담 서비스",
+      description: "전문 상담사와의 1:1 진로 상담을 통해 개인 맞춤 진로 설계를 지원합니다.",
       color: "bg-orange-600",
       textColor: "text-orange-600",
       link: "/counseling"
     },
     {
       icon: "fas fa-graduation-cap",
-      title: "평생교육 프로그램",
+      title: "평생 교육 프로그램",
       description: "기술 트렌드와 업무 역량 향상을 위한 다양한 교육 프로그램을 제공합니다.",
       color: "bg-purple-600",
       textColor: "text-purple-600",
@@ -47,7 +47,7 @@ export default function ServicesSection() {
     {
       icon: "fas fa-certificate",
       title: "증명서 발급",
-      description: "졸업증명서, 성적증명서 등 각종 학교 관련 증명서를 온라인으로 신청하고 발급받으세요.",
+      description: "졸업 증명서, 성적 증명서 등 각종 학교 관련 증명서를 온라인으로 신청하고 발급받으세요.",
       color: "bg-indigo-600",
       textColor: "text-indigo-600",
       link: "/certifications"
@@ -62,32 +62,32 @@ export default function ServicesSection() {
     },
     {
       icon: "fas fa-calendar-check",
-      title: "취업박람회정보",
-      description: "다양한 취업박람회 및 채용행사 정보를 제공하여 직접 만날 수 있는 기회를 제공합니다.",
+      title: "취업 박람회 정보",
+      description: "다양한 취업 박람회 및 채용 행사 정보를 제공하여 직접 만날 수 있는 기회를 제공합니다.",
       color: "bg-emerald-600",
       textColor: "text-emerald-600",
       link: "/job-fair"
     },
     {
       icon: "fas fa-certificate",
-      title: "기술자격증 지원",
-      description: "산업 기술자격증 취득을 위한 정보제공, 교육과정 안내 및 지원 서비스를 제공합니다.",
+      title: "기술 자격증 지원",
+      description: "산업 기술 자격증 취득을 위한 정보 제공, 교육 과정 안내 및 지원 서비스를 제공합니다.",
       color: "bg-amber-600",
       textColor: "text-amber-600",
       link: "/certifications"
     },
     {
       icon: "fas fa-rocket",
-      title: "창업지원서비스",
-      description: "창업 아이디어 발굴부터 사업계획서 작성, 투자유치까지 창업 전 과정을 지원합니다.",
+      title: "창업 지원 서비스",
+      description: "창업 아이디어 발굴부터 사업 계획서 작성, 투자 유치까지 창업 전 과정을 지원합니다.",
       color: "bg-rose-600",
       textColor: "text-rose-600",
       link: "/startup"
     },
     {
       icon: "fas fa-globe-asia",
-      title: "지역내 해외기업 취업지원",
-      description: "지역에 소재한 해외기업 및 글로벌 기업 취업을 위한 정보와 지원을 제공합니다.",
+      title: "지역 내 해외 기업 취업 지원",
+      description: "지역에 소재한 해외 기업 및 글로벌 기업 취업을 위한 정보와 지원을 제공합니다.",
       color: "bg-cyan-600",
       textColor: "text-cyan-600",
       link: "/global"
@@ -111,7 +111,7 @@ export default function ServicesSection() {
     {
       icon: "fas fa-brain",
       title: "맞춤형 채용 AI 추천",
-      description: "최신 채용정보와 개인 성향 분석을 통한 AI 맞춤형 채용정보 추천 서비스를 제공합니다.",
+      description: "최신 채용 정보와 개인 성향 분석을 통한 AI 맞춤형 채용 정보 추천 서비스를 제공합니다.",
       color: "bg-pink-600",
       textColor: "text-pink-600",
       link: "/ai-recommendations"
