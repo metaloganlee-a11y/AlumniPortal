@@ -25,6 +25,7 @@ import {
   MessageSquare,
   UserPlus
 } from 'lucide-react';
+import { Link } from 'wouter';
 
 interface Post {
   id: string;
@@ -110,6 +111,11 @@ export default function NetworkingPage() {
   };
 
   const createPost = async () => {
+    if (!user) {
+      alert('로그인이 필요합니다.');
+      return;
+    }
+    
     if (!newPostTitle.trim() || !newPostContent.trim()) return;
     
     try {
@@ -289,51 +295,66 @@ export default function NetworkingPage() {
 
           <TabsContent value="posts" className="space-y-6">
             {/* 새 게시글 작성 */}
-            <Card data-testid="create-post-card">
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Plus className="w-5 h-5 mr-2" />
-                  새 게시글 작성
-                </CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-4">
-                <Select value={selectedCategory} onValueChange={setSelectedCategory}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="카테고리 선택" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map(cat => (
-                      <SelectItem key={cat.value} value={cat.value}>
-                        {cat.label}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                
-                <Input
-                  placeholder="제목을 입력하세요"
-                  value={newPostTitle}
-                  onChange={(e) => setNewPostTitle(e.target.value)}
-                  data-testid="input-post-title"
-                />
-                
-                <Textarea
-                  placeholder="내용을 입력하세요"
-                  rows={4}
-                  value={newPostContent}
-                  onChange={(e) => setNewPostContent(e.target.value)}
-                  data-testid="textarea-post-content"
-                />
-                
-                <Button 
-                  onClick={createPost} 
-                  className="w-full"
-                  data-testid="button-create-post"
-                >
-                  게시글 작성
-                </Button>
-              </CardContent>
-            </Card>
+            {user ? (
+              <Card data-testid="create-post-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Plus className="w-5 h-5 mr-2" />
+                    새 게시글 작성
+                  </CardTitle>
+                </CardHeader>
+                <CardContent className="space-y-4">
+                  <Select value={selectedCategory} onValueChange={setSelectedCategory}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="카테고리 선택" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {categories.map(cat => (
+                        <SelectItem key={cat.value} value={cat.value}>
+                          {cat.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  
+                  <Input
+                    placeholder="제목을 입력하세요"
+                    value={newPostTitle}
+                    onChange={(e) => setNewPostTitle(e.target.value)}
+                    data-testid="input-post-title"
+                  />
+                  
+                  <Textarea
+                    placeholder="내용을 입력하세요"
+                    rows={4}
+                    value={newPostContent}
+                    onChange={(e) => setNewPostContent(e.target.value)}
+                    data-testid="textarea-post-content"
+                  />
+                  
+                  <Button 
+                    onClick={createPost} 
+                    className="w-full"
+                    data-testid="button-create-post"
+                  >
+                    게시글 작성
+                  </Button>
+                </CardContent>
+              </Card>
+            ) : (
+              <Card data-testid="login-required-card">
+                <CardContent className="text-center py-8">
+                  <MessageCircle className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">게시글 작성하기</h3>
+                  <p className="text-gray-600 mb-4">
+                    동문들과 소통하려면 로그인이 필요합니다.
+                  </p>
+                  <Button asChild>
+                    <Link href="/login">로그인하기</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
 
             {/* 게시글 목록 */}
             <div className="space-y-4">

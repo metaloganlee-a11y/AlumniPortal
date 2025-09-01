@@ -387,15 +387,17 @@ export default function JobsPage() {
                         </div>
 
                         <div className="flex flex-col items-end space-y-2 ml-6">
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleBookmark(job.id)}
-                            className={job.isBookmarked ? 'text-yellow-600' : ''}
-                            data-testid={`button-bookmark-${job.id}`}
-                          >
-                            <Star className={`w-4 h-4 ${job.isBookmarked ? 'fill-current' : ''}`} />
-                          </Button>
+                          {user && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleBookmark(job.id)}
+                              className={job.isBookmarked ? 'text-yellow-600' : ''}
+                              data-testid={`button-bookmark-${job.id}`}
+                            >
+                              <Star className={`w-4 h-4 ${job.isBookmarked ? 'fill-current' : ''}`} />
+                            </Button>
+                          )}
                           
                           <div className="space-y-2">
                             {job.externalUrl && (
@@ -406,9 +408,20 @@ export default function JobsPage() {
                                 </a>
                               </Button>
                             )}
-                            <Button size="sm" data-testid={`button-apply-${job.id}`}>
-                              지원하기
-                            </Button>
+                            {user ? (
+                              <Button size="sm" data-testid={`button-apply-${job.id}`}>
+                                지원하기
+                              </Button>
+                            ) : (
+                              <Button size="sm" variant="outline" asChild>
+                                <Link href="/login">
+                                  <span className="flex items-center">
+                                    <Users className="w-4 h-4 mr-1" />
+                                    로그인하여 지원
+                                  </span>
+                                </Link>
+                              </Button>
+                            )}
                           </div>
                         </div>
                       </div>

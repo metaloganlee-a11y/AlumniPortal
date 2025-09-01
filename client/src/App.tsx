@@ -61,7 +61,7 @@ function DashboardRouter() {
 }
 
 function Router() {
-  const { isLoading, isAuthenticated } = useAuth();
+  const { isLoading } = useAuth();
 
   if (isLoading) {
     return <LoadingScreen />;
@@ -69,52 +69,45 @@ function Router() {
 
   return (
     <Switch>
-      {/* 인증되지 않은 사용자는 홈페이지 또는 로그인 페이지로 */}
-      {!isAuthenticated ? (
-        <>
-          <Route path="/" component={Home} />
-          <Route path="/login" component={KakaoLogin} />
-          <Route path="/test-login" component={TestLogin} />
-          <Route component={Home} />
-        </>
-      ) : (
-        <>
-          {/* 인증된 사용자는 대시보드로 */}
-          <Route path="/" component={DashboardRouter} />
-          <Route path="/dashboard" component={DashboardRouter} />
-          
-          {/* 각 서비스별 페이지 라우트들 */}
-          <Route path="/jobs" component={JobsPage} />
-          <Route path="/networking" component={NetworkingPage} />
-          <Route path="/counseling" component={CounselingPage} />
-          <Route path="/education" component={EducationPage} />
-          <Route path="/career" component={CareerPage} />
-          <Route path="/job-fair" component={JobFairPage} />
-          <Route path="/certifications" component={CertificationsPage} />
-          <Route path="/startup" component={StartupPage} />
-          <Route path="/global" component={GlobalPage} />
-          <Route path="/industry-visit" component={IndustryVisitPage} />
-          <Route path="/ai-recommendations" component={AIRecommendationsPage} />
-          <Route path="/success-stories" component={SuccessStoriesPage} />
-          <Route path="/monitoring" component={MonitoringPage} />
-          
-          <Route path="/profile">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">프로필 관리</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
-          
-          <Route path="/profile/complete">
-            <div className="p-8 text-center">
-              <h1 className="text-2xl font-bold">프로필 완성</h1>
-              <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
-            </div>
-          </Route>
-          
-          <Route component={NotFound} />
-        </>
-      )}
+      {/* 메인 페이지 - 로그인 상태에 따라 홈 또는 대시보드 */}
+      <Route path="/" component={Home} />
+      
+      {/* 로그인 관련 페이지 */}
+      <Route path="/login" component={KakaoLogin} />
+      <Route path="/test-login" component={TestLogin} />
+      <Route path="/dashboard" component={DashboardRouter} />
+      
+      {/* 모든 서비스 페이지 - 로그인 없이 접근 가능 */}
+      <Route path="/jobs" component={JobsPage} />
+      <Route path="/networking" component={NetworkingPage} />
+      <Route path="/counseling" component={CounselingPage} />
+      <Route path="/education" component={EducationPage} />
+      <Route path="/career" component={CareerPage} />
+      <Route path="/job-fair" component={JobFairPage} />
+      <Route path="/certifications" component={CertificationsPage} />
+      <Route path="/startup" component={StartupPage} />
+      <Route path="/global" component={GlobalPage} />
+      <Route path="/industry-visit" component={IndustryVisitPage} />
+      <Route path="/ai-recommendations" component={AIRecommendationsPage} />
+      <Route path="/success-stories" component={SuccessStoriesPage} />
+      <Route path="/monitoring" component={MonitoringPage} />
+      
+      {/* 프로필 관련 페이지 */}
+      <Route path="/profile">
+        <div className="p-8 text-center">
+          <h1 className="text-2xl font-bold">프로필 관리</h1>
+          <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
+        </div>
+      </Route>
+      
+      <Route path="/profile/complete">
+        <div className="p-8 text-center">
+          <h1 className="text-2xl font-bold">프로필 완성</h1>
+          <p className="text-gray-600 mt-2">곧 구현 예정입니다.</p>
+        </div>
+      </Route>
+      
+      <Route component={NotFound} />
     </Switch>
   );
 }

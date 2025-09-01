@@ -27,6 +27,7 @@ import {
   Target,
   TrendingUp
 } from 'lucide-react';
+import { Link } from 'wouter';
 
 interface CounselingRequest {
   id: string;
@@ -122,6 +123,11 @@ export default function CounselingPage() {
   };
 
   const createCounselingRequest = async () => {
+    if (!user) {
+      alert('로그인이 필요합니다.');
+      return;
+    }
+    
     if (!subject.trim() || !description.trim() || !selectedTeacher || !selectedDate) {
       return;
     }
@@ -333,17 +339,18 @@ export default function CounselingPage() {
 
           {/* 상담 신청 탭 */}
           <TabsContent value="request" className="space-y-6">
-            <Card data-testid="create-counseling-card">
-              <CardHeader>
-                <CardTitle className="flex items-center">
-                  <Plus className="w-5 h-5 mr-2" />
-                  새 상담 신청
-                </CardTitle>
-                <CardDescription>
-                  전문 상담교사에게 1:1 상담을 신청하세요
-                </CardDescription>
-              </CardHeader>
-              <CardContent className="space-y-4">
+            {user ? (
+              <Card data-testid="create-counseling-card">
+                <CardHeader>
+                  <CardTitle className="flex items-center">
+                    <Plus className="w-5 h-5 mr-2" />
+                    새 상담 신청
+                  </CardTitle>
+                  <CardDescription>
+                    전문 상담교사에게 1:1 상담을 신청하세요
+                  </CardDescription>
+                </CardHeader>
+                <CardContent className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium mb-2">상담 유형</label>
@@ -454,6 +461,20 @@ export default function CounselingPage() {
                 </Button>
               </CardContent>
             </Card>
+            ) : (
+              <Card data-testid="login-required-counseling-card">
+                <CardContent className="text-center py-8">
+                  <MessageSquare className="w-12 h-12 mx-auto text-gray-400 mb-4" />
+                  <h3 className="text-lg font-semibold mb-2">상담 신청하기</h3>
+                  <p className="text-gray-600 mb-4">
+                    전문 상담교사와 1:1 상담을 받으려면 로그인이 필요합니다.
+                  </p>
+                  <Button asChild>
+                    <Link href="/login">로그인하기</Link>
+                  </Button>
+                </CardContent>
+              </Card>
+            )}
           </TabsContent>
 
           {/* 내 상담 탭 */}
