@@ -124,8 +124,8 @@ export default function Navigation() {
                   <i className="fas fa-bars text-xl"></i>
                 </Button>
               </SheetTrigger>
-              <SheetContent>
-                <div className="flex flex-col space-y-4 mt-8">
+              <SheetContent className="overflow-y-auto">
+                <div className="flex flex-col space-y-4 mt-8 pb-8">
                   {navItems.map((item) => (
                     <Link
                       key={item.href}

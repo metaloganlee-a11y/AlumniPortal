@@ -1,4 +1,5 @@
 import { Button } from "@/components/ui/button";
+import { Link } from "wouter";
 
 export default function HeroSection() {
   return (
@@ -15,18 +16,18 @@ export default function HeroSection() {
               풍부한 네트워크를 통해 새로운 기회를 발견하세요.
             </p>
             <div className="flex flex-col sm:flex-row gap-4">
-              <Button 
+              <Button asChild
                 className="bg-white text-primary px-8 py-3 font-semibold hover:bg-gray-100 transition-colors"
                 data-testid="button-register-graduate"
               >
-                졸업생 등록하기
+                <Link href="/graduate-registration">졸업생 등록하기</Link>
               </Button>
-              <Button 
+              <Button asChild
                 variant="outline"
                 className="border-2 border-white text-white px-8 py-3 font-semibold hover:bg-white hover:text-primary transition-colors"
                 data-testid="button-register-company"
               >
-                회사 정보 등록
+                <Link href="/company-registration">회사 정보 등록</Link>
               </Button>
             </div>
           </div>

@@ -1,4 +1,5 @@
 import { Card, CardContent } from "@/components/ui/card";
+import { Link } from "wouter";
 
 interface QuickService {
   icon: string;
@@ -6,37 +7,42 @@ interface QuickService {
   description: string;
   color: string;
   hoverColor: string;
+  href: string;
 }
 
 export default function QuickServices() {
   const quickServices: QuickService[] = [
     {
       icon: "fas fa-user-plus",
-      title: "프로필 수정",
-      description: "개인정보 및 경력정보 수정",
+      title: "졸업생 등록",
+      description: "졸업생 정보 등록하기",
       color: "bg-primary text-white",
-      hoverColor: "hover:bg-primary/90"
+      hoverColor: "hover:bg-primary/90",
+      href: "/graduate-registration"
+    },
+    {
+      icon: "fas fa-building",
+      title: "회사정보 등록",
+      description: "기업 정보 및 채용정보 등록",
+      color: "bg-green-600 text-white",
+      hoverColor: "hover:bg-green-700",
+      href: "/company-registration"
     },
     {
       icon: "fas fa-handshake",
       title: "상담 예약",
       description: "진로상담 및 취업상담 신청",
-      color: "bg-green-600 text-white",
-      hoverColor: "hover:bg-green-700"
-    },
-    {
-      icon: "fas fa-certificate",
-      title: "증명서 발급",
-      description: "졸업증명서, 성적증명서 등",
       color: "bg-orange-500 text-white",
-      hoverColor: "hover:bg-orange-600"
+      hoverColor: "hover:bg-orange-600",
+      href: "/counseling"
     },
     {
-      icon: "fas fa-envelope",
-      title: "문의하기",
-      description: "각종 문의사항 및 건의사항",
+      icon: "fas fa-briefcase",
+      title: "채용정보",
+      description: "최신 채용공고 확인하기",
       color: "bg-purple-600 text-white",
-      hoverColor: "hover:bg-purple-700"
+      hoverColor: "hover:bg-purple-700",
+      href: "/jobs"
     }
   ];
 
@@ -95,21 +101,22 @@ export default function QuickServices() {
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             {quickServices.map((service, index) => (
-              <Card 
-                key={index} 
-                className={`${service.color} ${service.hoverColor} transition-colors cursor-pointer`}
-                data-testid={`card-quick-service-${index}`}
-              >
-                <CardContent className="p-8 text-center">
-                  <i className={`${service.icon} text-3xl mb-4`} data-testid={`icon-quick-service-${index}`}></i>
-                  <h3 className="text-lg font-bold mb-2" data-testid={`text-quick-service-title-${index}`}>
-                    {service.title}
-                  </h3>
-                  <p className="text-sm opacity-90" data-testid={`text-quick-service-description-${index}`}>
-                    {service.description}
-                  </p>
-                </CardContent>
-              </Card>
+              <Link key={index} href={service.href}>
+                <Card 
+                  className={`${service.color} ${service.hoverColor} transition-colors cursor-pointer h-full`}
+                  data-testid={`card-quick-service-${index}`}
+                >
+                  <CardContent className="p-8 text-center h-full flex flex-col justify-center">
+                    <i className={`${service.icon} text-3xl mb-4`} data-testid={`icon-quick-service-${index}`}></i>
+                    <h3 className="text-lg font-bold mb-2" data-testid={`text-quick-service-title-${index}`}>
+                      {service.title}
+                    </h3>
+                    <p className="text-sm opacity-90" data-testid={`text-quick-service-description-${index}`}>
+                      {service.description}
+                    </p>
+                  </CardContent>
+                </Card>
+              </Link>
             ))}
           </div>
         </div>
