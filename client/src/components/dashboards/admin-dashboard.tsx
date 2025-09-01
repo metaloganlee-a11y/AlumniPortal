@@ -31,128 +31,161 @@ export function AdminDashboard() {
     retry: false,
   });
 
-  // Users query with filtering
-  const { data: usersData, isLoading: usersLoading } = useQuery({
+  // 탭별 조건부 쿼리 - 성능 최적화
+  const { data: usersData, isLoading: usersLoading, error: usersError } = useQuery({
     queryKey: ['/api/admin/users', selectedUserType],
-    queryFn: () => fetch(`/api/admin/users${selectedUserType !== 'all' ? `?userType=${selectedUserType}` : ''}`).then(res => res.json()),
-    retry: false,
+    enabled: activeTab === 'users',
+    retry: 1,
   });
 
-  // Companies query
-  const { data: companiesData } = useQuery({
+  const { data: companiesData, isLoading: companiesLoading, error: companiesError } = useQuery({
     queryKey: ['/api/admin/companies'],
-    queryFn: () => fetch('/api/admin/companies').then(res => res.json()),
-    retry: false,
+    enabled: activeTab === 'companies',
+    retry: 1,
   });
 
-  // Job postings query
-  const { data: jobPostingsData } = useQuery({
+  const { data: jobPostingsData, isLoading: jobPostingsLoading, error: jobPostingsError } = useQuery({
     queryKey: ['/api/admin/job-postings'],
-    queryFn: () => fetch('/api/admin/job-postings').then(res => res.json()),
-    retry: false,
+    enabled: activeTab === 'content',
+    retry: 1,
   });
 
-  // Posts query
-  const { data: postsData } = useQuery({
+  const { data: postsData, isLoading: postsLoading, error: postsError } = useQuery({
     queryKey: ['/api/admin/posts'],
-    queryFn: () => fetch('/api/admin/posts').then(res => res.json()),
-    retry: false,
+    enabled: activeTab === 'content',
+    retry: 1,
   });
 
-  // Success stories query
-  const { data: successStoriesData } = useQuery({
+  const { data: successStoriesData, isLoading: successStoriesLoading, error: successStoriesError } = useQuery({
     queryKey: ['/api/admin/success-stories'],
-    queryFn: () => fetch('/api/admin/success-stories').then(res => res.json()),
-    retry: false,
+    enabled: activeTab === 'content',
+    retry: 1,
   });
 
-  // Notifications query
-  const { data: notificationsData } = useQuery({
+  const { data: notificationsData, isLoading: notificationsLoading, error: notificationsError } = useQuery({
     queryKey: ['/api/admin/all-notifications'],
-    queryFn: () => fetch('/api/admin/all-notifications').then(res => res.json()),
-    retry: false,
+    enabled: activeTab === 'messages',
+    retry: 1,
   });
 
-  // Messages query
-  const { data: messagesData } = useQuery({
+  const { data: messagesData, isLoading: messagesLoading, error: messagesError } = useQuery({
     queryKey: ['/api/admin/all-messages'],
-    queryFn: () => fetch('/api/admin/all-messages').then(res => res.json()),
-    retry: false,
+    enabled: activeTab === 'messages',
+    retry: 1,
   });
 
   // Delete mutations
+  // 최적화된 뮤테이션 - API 호출에 apiRequest 사용
   const deleteUserMutation = useMutation({
-    mutationFn: (userId: string) => 
-      fetch(`/api/admin/users/${userId}`, { method: 'DELETE' }).then(res => res.json()),
+    mutationFn: (userId: string) => apiRequest(`/api/admin/users/${userId}`, 'DELETE'),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/users'] });
       queryClient.invalidateQueries({ queryKey: ['/api/admin/overview'] });
       toast({ title: '성공', description: '사용자가 삭제되었습니다.' });
     },
+    onError: (error: any) => {
+      toast({ 
+        title: '삭제 실패', 
+        description: error.message || '사용자 삭제 중 오류가 발생했습니다.',
+        variant: 'destructive' 
+      });
+    },
   });
 
   const deleteCompanyMutation = useMutation({
-    mutationFn: (companyId: string) => 
-      fetch(`/api/admin/companies/${companyId}`, { method: 'DELETE' }).then(res => res.json()),
+    mutationFn: (companyId: string) => apiRequest(`/api/admin/companies/${companyId}`, 'DELETE'),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/companies'] });
       toast({ title: '성공', description: '기업이 삭제되었습니다.' });
     },
+    onError: (error: any) => {
+      toast({ 
+        title: '삭제 실패', 
+        description: error.message || '기업 삭제 중 오류가 발생했습니다.',
+        variant: 'destructive' 
+      });
+    },
   });
 
   const deleteJobPostingMutation = useMutation({
-    mutationFn: (jobId: string) => 
-      fetch(`/api/admin/job-postings/${jobId}`, { method: 'DELETE' }).then(res => res.json()),
+    mutationFn: (jobId: string) => apiRequest(`/api/admin/job-postings/${jobId}`, 'DELETE'),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/job-postings'] });
       toast({ title: '성공', description: '채용공고가 삭제되었습니다.' });
     },
+    onError: (error: any) => {
+      toast({ 
+        title: '삭제 실패', 
+        description: error.message || '채용공고 삭제 중 오류가 발생했습니다.',
+        variant: 'destructive' 
+      });
+    },
   });
 
   const deletePostMutation = useMutation({
-    mutationFn: (postId: string) => 
-      fetch(`/api/admin/posts/${postId}`, { method: 'DELETE' }).then(res => res.json()),
+    mutationFn: (postId: string) => apiRequest(`/api/admin/posts/${postId}`, 'DELETE'),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/posts'] });
       toast({ title: '성공', description: '게시글이 삭제되었습니다.' });
     },
+    onError: (error: any) => {
+      toast({ 
+        title: '삭제 실패', 
+        description: error.message || '게시글 삭제 중 오류가 발생했습니다.',
+        variant: 'destructive' 
+      });
+    },
   });
 
   const deleteSuccessStoryMutation = useMutation({
-    mutationFn: (storyId: string) => 
-      fetch(`/api/admin/success-stories/${storyId}`, { method: 'DELETE' }).then(res => res.json()),
+    mutationFn: (storyId: string) => apiRequest(`/api/admin/success-stories/${storyId}`, 'DELETE'),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/success-stories'] });
       toast({ title: '성공', description: '성공사례가 삭제되었습니다.' });
     },
+    onError: (error: any) => {
+      toast({ 
+        title: '삭제 실패', 
+        description: error.message || '성공사례 삭제 중 오류가 발생했습니다.',
+        variant: 'destructive' 
+      });
+    },
   });
 
   const deleteNotificationMutation = useMutation({
-    mutationFn: (notificationId: string) => 
-      fetch(`/api/admin/notifications/${notificationId}`, { method: 'DELETE' }).then(res => res.json()),
+    mutationFn: (notificationId: string) => apiRequest(`/api/admin/notifications/${notificationId}`, 'DELETE'),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/all-notifications'] });
       toast({ title: '성공', description: '알림이 삭제되었습니다.' });
     },
+    onError: (error: any) => {
+      toast({ 
+        title: '삭제 실패', 
+        description: error.message || '알림 삭제 중 오류가 발생했습니다.',
+        variant: 'destructive' 
+      });
+    },
   });
 
   const deleteMessageMutation = useMutation({
-    mutationFn: (messageId: string) => 
-      fetch(`/api/admin/messages/${messageId}`, { method: 'DELETE' }).then(res => res.json()),
+    mutationFn: (messageId: string) => apiRequest(`/api/admin/messages/${messageId}`, 'DELETE'),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/all-messages'] });
       toast({ title: '성공', description: '메시지가 삭제되었습니다.' });
+    },
+    onError: (error: any) => {
+      toast({ 
+        title: '삭제 실패', 
+        description: error.message || '메시지 삭제 중 오류가 발생했습니다.',
+        variant: 'destructive' 
+      });
     },
   });
 
   // AI 알림 발송 기능
   const sendAINotificationsMutation = useMutation({
     mutationFn: (data: { notificationType: string; targetUserTypes: string[]; title: string; content: string }) => 
-      fetch('/api/admin/send-ai-notifications', { 
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(data)
-      }).then(res => res.json()),
+      apiRequest('/api/admin/send-ai-notifications', 'POST', data),
     onSuccess: (data: any) => {
       queryClient.invalidateQueries({ queryKey: ['/api/admin/all-notifications'] });
       toast({ 
@@ -160,11 +193,43 @@ export function AdminDashboard() {
         description: `${data.sentCount || 0}명의 사용자에게 알림을 전송했습니다.`
       });
     },
+    onError: (error: any) => {
+      toast({ 
+        title: '전송 실패', 
+        description: error.message || '알림 전송 중 오류가 발생했습니다.',
+        variant: 'destructive' 
+      });
+    },
   });
+
+  // 공통 에러 및 로딩 처리 컴포넌트
+  const LoadingState = ({ message = "데이터 로딩 중..." }) => (
+    <div className="flex items-center justify-center py-8">
+      <div className="flex items-center space-x-2">
+        <div className="animate-spin rounded-full h-6 w-6 border-b-2 border-blue-600"></div>
+        <span className="text-gray-600">{message}</span>
+      </div>
+    </div>
+  );
+
+  const ErrorState = ({ error, retry }: { error: any; retry?: () => void }) => (
+    <Alert variant="destructive" className="my-4">
+      <AlertTriangle className="h-4 w-4" />
+      <AlertTitle>오류 발생</AlertTitle>
+      <AlertDescription className="flex items-center justify-between">
+        <span>{error?.message || '데이터를 불러오는 중 오류가 발생했습니다.'}</span>
+        {retry && (
+          <Button variant="outline" size="sm" onClick={retry}>
+            다시 시도
+          </Button>
+        )}
+      </AlertDescription>
+    </Alert>
+  );
 
   // 시스템 통계 카드들
   const StatCards = () => {
-    if (overviewLoading) return <div>시스템 정보 로딩 중...</div>;
+    if (overviewLoading) return <LoadingState message="시스템 정보 로딩 중..." />;
 
     const stats = (overview as any)?.stats || {};
     

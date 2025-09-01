@@ -868,21 +868,21 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Bookmark routes
   app.post('/api/bookmarks', requireAuth, async (req, res) => {
     try {
-      const { resourceType, resourceId, resourceTitle, resourceUrl } = req.body;
+      const { contentType, contentId, contentTitle, contentUrl } = req.body;
       const userId = req.session.user!.id;
 
       // Check if already bookmarked
-      const isBookmarked = await storage.isBookmarked(userId, resourceType, resourceId);
+      const isBookmarked = await storage.isBookmarked(userId, contentType, contentId);
       if (isBookmarked) {
         return res.status(400).json({ error: 'Already bookmarked' });
       }
 
       const bookmark = await storage.createBookmark({
         userId,
-        resourceType,
-        resourceId,
-        resourceTitle: resourceTitle || null,
-        resourceUrl: resourceUrl || null,
+        contentType,
+        contentId,
+        contentTitle: contentTitle || null,
+        contentUrl: contentUrl || null,
       });
 
       // Create notification for bookmark
@@ -890,9 +890,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId,
         type: 'bookmark',
         title: '북마크 추가',
-        content: `${resourceTitle || '항목'}이 북마크에 추가되었습니다.`,
-        relatedResourceType: resourceType,
-        relatedResourceId: resourceId,
+        message: `${contentTitle || '항목'}이 북마크에 추가되었습니다.`,
+        contentType: contentType,
+        contentId: contentId,
       });
 
       res.json(bookmark);
@@ -927,12 +927,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/bookmarks/check/:resourceType/:resourceId', requireAuth, async (req, res) => {
+  app.get('/api/bookmarks/check/:contentType/:contentId', requireAuth, async (req, res) => {
     try {
-      const { resourceType, resourceId } = req.params;
+      const { contentType, contentId } = req.params;
       const userId = req.session.user!.id;
 
-      const isBookmarked = await storage.isBookmarked(userId, resourceType, resourceId);
+      const isBookmarked = await storage.isBookmarked(userId, contentType, contentId);
       res.json({ isBookmarked });
     } catch (error) {
       console.error('Check bookmark error:', error);
@@ -1007,9 +1007,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         userId: receiverId,
         type: 'message',
         title: '새 메시지',
-        content: `${req.session.user!.name}님이 메시지를 보냈습니다.`,
-        relatedResourceType: 'message',
-        relatedResourceId: message.id,
+        message: `${req.session.user!.name}님이 메시지를 보냈습니다.`,
+        contentType: 'message',
+        contentId: message.id,
       });
 
       res.json(message);
@@ -1104,9 +1104,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             userId: user.id,
             type: 'ai_recommendation',
             title: title || 'AI 맞춤 추천',
-            content: content || '새로운 취업 기회와 교육 프로그램을 확인해보세요!',
-            relatedResourceType: 'system',
-            relatedResourceId: 'ai-recommendation',
+            message: content || '새로운 취업 기회와 교육 프로그램을 확인해보세요!',
+            contentType: 'system',
+            contentId: 'ai-recommendation',
           });
           notifications.push(notification);
         }
