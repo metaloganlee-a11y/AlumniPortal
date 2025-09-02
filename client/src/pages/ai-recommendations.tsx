@@ -95,7 +95,7 @@ export default function AIRecommendationsPage() {
   const fetchRecommendations = async () => {
     try {
       setLoading(true);
-      const res = await apiRequest('/api/ai-recommendations', 'GET');
+      const res = await apiRequest('/api/ai-recommendations', { method: 'GET' });
       const data = await res.json();
       setRecommendations(data.recommendations || getDemoRecommendations());
     } catch (error) {
@@ -108,7 +108,7 @@ export default function AIRecommendationsPage() {
 
   const fetchUserProfile = async () => {
     try {
-      const res = await apiRequest('/api/user-profile', 'GET');
+      const res = await apiRequest('/api/user-profile', { method: 'GET' });
       const data = await res.json();
       setUserProfile(data.profile || getDemoUserProfile());
     } catch (error) {
@@ -119,7 +119,7 @@ export default function AIRecommendationsPage() {
 
   const fetchAIInsights = async () => {
     try {
-      const res = await apiRequest('/api/ai-insights', 'GET');
+      const res = await apiRequest('/api/ai-insights', { method: 'GET' });
       const data = await res.json();
       setInsights(data.insights || getDemoInsights());
     } catch (error) {
@@ -131,7 +131,7 @@ export default function AIRecommendationsPage() {
   const refreshRecommendations = async () => {
     try {
       setRefreshing(true);
-      await apiRequest('/api/ai-recommendations/refresh', 'POST');
+      await apiRequest('/api/ai-recommendations/refresh', { method: 'POST' });
       await fetchRecommendations();
     } catch (error) {
       console.error('Failed to refresh recommendations:', error);
@@ -142,7 +142,10 @@ export default function AIRecommendationsPage() {
 
   const updateRecommendationStatus = async (id: string, status: string) => {
     try {
-      await apiRequest(`/api/ai-recommendations/${id}`, 'PATCH', { status });
+      await apiRequest(`/api/ai-recommendations/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status })
+      });
       setRecommendations(recommendations.map(rec => 
         rec.id === id ? { ...rec, status: status as any } : rec
       ));

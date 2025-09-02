@@ -33,6 +33,16 @@ import CompanyRegistrationPage from "@/pages/company-registration";
 import TestLogin from "@/pages/test-login";
 import MyApplicationsPage from "@/pages/my-applications";
 import NotificationTemplates from "@/pages/admin/notification-templates";
+import TalentPoolPage from "@/pages/talent-pool";
+import AnalyticsPage from "@/pages/analytics";
+import StudentsPage from "@/pages/students";
+import ReportsPage from "@/pages/reports";
+import StatsPage from "@/pages/stats";
+import ApplicationsPage from "@/pages/applications";
+import JobCreatePage from "@/pages/jobs/create";
+import JobBookmarksPage from "@/pages/jobs/bookmarks";
+import CompanyEditPage from "@/pages/company/edit";
+import LoginRequired from "@/components/auth/login-required";
 
 function LoadingScreen() {
   return (
@@ -155,20 +165,63 @@ function Router() {
       
       {/* 모든 서비스 페이지 - 로그인 없이 접근 가능 */}
       <Route path="/jobs" component={JobsPage} />
-      <Route path="/my-applications" component={MyApplicationsPage} />
       <Route path="/networking" component={NetworkingPage} />
-      <Route path="/counseling" component={CounselingPage} />
-      <Route path="/education" component={EducationPage} />
-      <Route path="/career" component={CareerPage} />
       <Route path="/job-fair" component={JobFairPage} />
+      <Route path="/education" component={EducationPage} />
       <Route path="/certifications" component={CertificationsPage} />
       <Route path="/startup" component={StartupPage} />
       <Route path="/global" component={GlobalPage} />
       <Route path="/industry-visit" component={IndustryVisitPage} />
-      <Route path="/ai-recommendations" component={AIRecommendationsPage} />
       <Route path="/success-stories" component={SuccessStoriesPage} />
       <Route path="/success-stories/:id" component={SuccessStoryDetail} />
-      <Route path="/monitoring" component={MonitoringPage} />
+      
+      {/* 로그인 필요 페이지들 */}
+      <Route path="/my-applications">
+        {() => <LoginRequired><MyApplicationsPage /></LoginRequired>}
+      </Route>
+      <Route path="/counseling">
+        {() => <LoginRequired><CounselingPage /></LoginRequired>}
+      </Route>
+      <Route path="/career">
+        {() => <LoginRequired><CareerPage /></LoginRequired>}
+      </Route>
+      <Route path="/ai-recommendations">
+        {() => <LoginRequired><AIRecommendationsPage /></LoginRequired>}
+      </Route>
+      <Route path="/monitoring">
+        {() => <LoginRequired requiredUserTypes={['admin', 'teacher']}><MonitoringPage /></LoginRequired>}
+      </Route>
+      <Route path="/applications">
+        {() => <LoginRequired><ApplicationsPage /></LoginRequired>}
+      </Route>
+      <Route path="/jobs/bookmarks">
+        {() => <LoginRequired><JobBookmarksPage /></LoginRequired>}
+      </Route>
+      
+      {/* 기업 전용 페이지들 */}
+      <Route path="/talent-pool">
+        {() => <LoginRequired requiredUserTypes={['company']}><TalentPoolPage /></LoginRequired>}
+      </Route>
+      <Route path="/analytics">
+        {() => <LoginRequired requiredUserTypes={['company']}><AnalyticsPage /></LoginRequired>}
+      </Route>
+      <Route path="/jobs/create">
+        {() => <LoginRequired requiredUserTypes={['company']}><JobCreatePage /></LoginRequired>}
+      </Route>
+      <Route path="/company/edit">
+        {() => <LoginRequired requiredUserTypes={['company']}><CompanyEditPage /></LoginRequired>}
+      </Route>
+      
+      {/* 교사/관리자 전용 페이지들 */}
+      <Route path="/students">
+        {() => <LoginRequired requiredUserTypes={['teacher', 'admin']}><StudentsPage /></LoginRequired>}
+      </Route>
+      <Route path="/reports">
+        {() => <LoginRequired requiredUserTypes={['teacher', 'admin']}><ReportsPage /></LoginRequired>}
+      </Route>
+      <Route path="/stats">
+        {() => <LoginRequired requiredUserTypes={['teacher', 'admin']}><StatsPage /></LoginRequired>}
+      </Route>
       
       {/* 관리자 전용 페이지 */}
       <Route path="/admin/notification-templates">
@@ -185,10 +238,22 @@ function Router() {
       <Route path="/company-registration" component={CompanyRegistrationPage} />
       
       {/* 프로필 관련 페이지 */}
-      <Route path="/profile" component={UserProfilePage} />
+      <Route path="/profile">
+        {() => <LoginRequired><UserProfilePage /></LoginRequired>}
+      </Route>
       <Route path="/profile/:userId" component={UserProfilePage} />
-      <Route path="/network" component={UserConnectionSystem} />
-      <Route path="/connections" component={UserConnectionSystem} />
+      <Route path="/profile/complete">
+        {() => {
+          const ProfileComplete = require('@/pages/profile/complete').default;
+          return <LoginRequired><ProfileComplete /></LoginRequired>;
+        }}
+      </Route>
+      <Route path="/network">
+        {() => <LoginRequired><UserConnectionSystem /></LoginRequired>}
+      </Route>
+      <Route path="/connections">
+        {() => <LoginRequired><UserConnectionSystem /></LoginRequired>}
+      </Route>
       
       <Route component={NotFound} />
     </Switch>

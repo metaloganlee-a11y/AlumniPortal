@@ -118,7 +118,7 @@ export default function CareerPage() {
 
   const fetchResumes = async () => {
     try {
-      const res = await apiRequest('/api/resumes', 'GET');
+      const res = await apiRequest('/api/resumes', { method: 'GET' });
       const data = await res.json();
       setResumes(data.resumes || getDemoResumes());
     } catch (error) {
@@ -129,7 +129,7 @@ export default function CareerPage() {
 
   const fetchCareerGoals = async () => {
     try {
-      const res = await apiRequest('/api/career-goals', 'GET');
+      const res = await apiRequest('/api/career-goals', { method: 'GET' });
       const data = await res.json();
       setGoals(data.goals || getDemoGoals());
       setLoading(false);
@@ -143,7 +143,7 @@ export default function CareerPage() {
   const runAIAnalysis = async (resumeId: string) => {
     try {
       setAiAnalyzing(true);
-      const res = await apiRequest(`/api/resumes/${resumeId}/ai-analysis`, 'POST');
+      const res = await apiRequest(`/api/resumes/${resumeId}/ai-analysis`, { method: 'POST' });
       const data = await res.json();
       
       // 분석 결과를 바탕으로 이력서 업데이트

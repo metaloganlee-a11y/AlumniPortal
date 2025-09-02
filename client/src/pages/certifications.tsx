@@ -114,7 +114,7 @@ export default function CertificationsPage() {
         limit: '20'
       });
 
-      const res = await apiRequest(`/api/certifications?${params}`, 'GET');
+      const res = await apiRequest(`/api/certifications?${params}`, { method: 'GET' });
       const data = await res.json();
       setCertifications(data.certifications || getDemoCertifications());
     } catch (error) {
@@ -127,7 +127,7 @@ export default function CertificationsPage() {
 
   const fetchUserCertifications = async () => {
     try {
-      const res = await apiRequest('/api/user-certifications', 'GET');
+      const res = await apiRequest('/api/user-certifications', { method: 'GET' });
       const data = await res.json();
       setUserCertifications(data.certifications || getDemoUserCertifications());
     } catch (error) {
@@ -152,9 +152,12 @@ export default function CertificationsPage() {
       
       // 실제 API 호출 시도 (실패해도 데모 데이터는 추가됨)
       try {
-        await apiRequest('POST', '/api/user-certifications', {
-          certificationId,
-          status: 'planning'
+        await apiRequest('/api/user-certifications', {
+          method: 'POST',
+          body: JSON.stringify({
+            certificationId,
+            status: 'planning'
+          })
         });
       } catch (apiError) {
         // API 실패는 조용히 처리 (데모 환경에서는 정상적인 동작)
@@ -175,7 +178,7 @@ export default function CertificationsPage() {
       
       // 백그라운드에서 API 호출 시도
       try {
-        await apiRequest('POST', `/api/certifications/${certificationId}/bookmark`);
+        await apiRequest(`/api/certifications/${certificationId}/bookmark`, { method: 'POST' });
       } catch (apiError) {
         // API 실패 시 조용히 처리 (데모 환경에서는 정상적인 동작)
       }

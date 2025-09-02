@@ -84,7 +84,7 @@ export default function EducationPage() {
         limit: '20'
       });
 
-      const res = await apiRequest(`/api/education?${params}`, 'GET');
+      const res = await apiRequest(`/api/education?${params}`, { method: 'GET' });
       const data = await res.json();
       setPrograms(data.programs || getDemoPrograms());
     } catch (error) {
@@ -97,7 +97,7 @@ export default function EducationPage() {
 
   const applyToProgram = async (programId: string) => {
     try {
-      await apiRequest(`/api/education/${programId}/apply`, 'POST');
+      await apiRequest(`/api/education/${programId}/apply`, { method: 'POST' });
       // 성공 메시지 표시 또는 상태 업데이트
     } catch (error) {
       console.error('Failed to apply to program:', error);

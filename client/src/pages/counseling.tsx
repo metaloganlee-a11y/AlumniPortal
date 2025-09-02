@@ -90,7 +90,7 @@ export default function CounselingPage() {
 
   const fetchCounselingRequests = async () => {
     try {
-      const res = await apiRequest('/api/counseling', 'GET');
+      const res = await apiRequest('/api/counseling', { method: 'GET' });
       const data = await res.json();
       setRequests(data.requests || getDemoRequests());
     } catch (error) {
@@ -101,7 +101,7 @@ export default function CounselingPage() {
 
   const fetchTeachers = async () => {
     try {
-      const res = await apiRequest('/api/teachers', 'GET');
+      const res = await apiRequest('/api/teachers', { method: 'GET' });
       const data = await res.json();
       setTeachers(data.teachers || getDemoTeachers());
     } catch (error) {
@@ -112,7 +112,7 @@ export default function CounselingPage() {
 
   const fetchMessages = async () => {
     try {
-      const res = await apiRequest('/api/messages', 'GET');
+      const res = await apiRequest('/api/messages', { method: 'GET' });
       const data = await res.json();
       setMessages(data.messages || getDemoMessages());
       setLoading(false);
@@ -134,14 +134,17 @@ export default function CounselingPage() {
     }
 
     try {
-      const res = await apiRequest('/api/counseling', 'POST', {
-        teacherId: selectedTeacher,
-        type: counselingType,
-        subject: subject.trim(),
-        description: description.trim(),
-        preferredDate: selectedDate.toISOString().split('T')[0],
-        preferredTime: '14:00',
-        meetingType: 'video'
+      const res = await apiRequest('/api/counseling', {
+        method: 'POST',
+        body: JSON.stringify({
+          teacherId: selectedTeacher,
+          type: counselingType,
+          subject: subject.trim(),
+          description: description.trim(),
+          preferredDate: selectedDate.toISOString().split('T')[0],
+          preferredTime: '14:00',
+          meetingType: 'video'
+        })
       });
 
       setSubject('');
@@ -158,9 +161,12 @@ export default function CounselingPage() {
     if (!newMessage.trim()) return;
 
     try {
-      await apiRequest('POST', '/api/messages', {
-        receiverId: 'teacher-1', // 실제로는 선택된 교사 ID
-        content: newMessage.trim()
+      await apiRequest('/api/messages', {
+        method: 'POST',
+        body: JSON.stringify({
+          receiverId: 'teacher-1', // 실제로는 선택된 교사 ID
+          content: newMessage.trim()
+        })
       });
 
       setNewMessage('');
