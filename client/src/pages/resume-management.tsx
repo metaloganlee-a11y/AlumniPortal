@@ -239,9 +239,12 @@ export default function ResumeManagement() {
       const reviewData = {
         resumeId: data.resumeId,
         userId: data.userId,
-        analysisResult,
-        score: analysisResult.overallScore,
-        recommendations: analysisResult.improvements.join('; ')
+        overallScore: analysisResult.overallScore,
+        analysis: analysisResult,
+        suggestions: analysisResult.improvements,
+        strengths: analysisResult.strengths,
+        weaknesses: analysisResult.improvements,
+        industryMatch: analysisResult.industryMatch
       };
 
       return apiRequest('/api/resume-ai-reviews', {
