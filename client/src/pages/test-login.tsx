@@ -120,8 +120,8 @@ export default function TestLogin() {
         {/* Header */}
         <div className="text-center">
           <Link href="/" className="inline-block" data-testid="logo-home-link">
-            <div className="flex flex-col items-center mb-4 hover:opacity-80 transition-opacity">
-              <div className="relative flex-shrink-0 mb-3">
+            <div className="flex items-center space-x-3 mb-4 hover:opacity-80 transition-opacity">
+              <div className="relative flex-shrink-0">
                 <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
                   <i className="fas fa-bridge text-white text-lg" aria-hidden="true"></i>
                 </div>
@@ -129,11 +129,11 @@ export default function TestLogin() {
                   <i className="fas fa-star text-white text-xs" aria-hidden="true"></i>
                 </div>
               </div>
-              <div className="text-center">
+              <div className="text-left">
                 <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                   DREAM BRIDGE
                 </div>
-                <div className="text-xs text-muted-foreground mt-1">
+                <div className="text-xs text-muted-foreground -mt-1">
                   전주공업고등학교 졸업생 네트워크
                 </div>
               </div>
