@@ -21,6 +21,8 @@ import EducationPage from "@/pages/education";
 import CareerPage from "@/pages/career";
 import JobFairPage from "@/pages/job-fair";
 import CertificationsPage from "@/pages/certifications";
+import CertificatesPage from "@/pages/certificates";
+import VerifyCertificatePage from "@/pages/verify-certificate";
 import StartupPage from "@/pages/startup";
 import GlobalPage from "@/pages/global";
 import IndustryVisitPage from "@/pages/industry-visit";
@@ -33,6 +35,7 @@ import CompanyRegistrationPage from "@/pages/company-registration";
 import TestLogin from "@/pages/test-login";
 import MyApplicationsPage from "@/pages/my-applications";
 import NotificationTemplates from "@/pages/admin/notification-templates";
+import AdminCertificatesPage from "@/pages/admin/certificates";
 import TalentPoolPage from "@/pages/talent-pool";
 import AnalyticsPage from "@/pages/analytics";
 import StudentsPage from "@/pages/students";
@@ -144,6 +147,8 @@ function Router() {
       <Route path="/job-fair" component={JobFairPage} />
       <Route path="/education" component={EducationPage} />
       <Route path="/certifications" component={CertificationsPage} />
+      <Route path="/certificates" component={CertificatesPage} />
+      <Route path="/verify-certificate" component={VerifyCertificatePage} />
       <Route path="/startup" component={StartupPage} />
       <Route path="/global" component={GlobalPage} />
       <Route path="/industry-visit" component={IndustryVisitPage} />
@@ -201,6 +206,9 @@ function Router() {
       {/* 관리자 전용 페이지 */}
       <Route path="/admin/notification-templates">
         {() => <LoginRequired requiredUserTypes={['admin']}><NotificationTemplates /></LoginRequired>}
+      </Route>
+      <Route path="/admin/certificates">
+        {() => <LoginRequired requiredUserTypes={['admin']}><AdminCertificatesPage /></LoginRequired>}
       </Route>
       
       {/* 등록 페이지 - 로그인 없이 접근 가능 */}

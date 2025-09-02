@@ -1082,6 +1082,11 @@ export function AdminDashboard() {
                 <span className="hidden sm:inline">콘텐츠 관리</span>
                 <span className="sm:hidden">콘텐츠</span>
               </TabsTrigger>
+              <TabsTrigger value="certificates" className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap" data-testid="tab-certificates">
+                <Award className="h-3 w-3 sm:h-4 sm:w-4" />
+                <span className="hidden sm:inline">수료증 관리</span>
+                <span className="sm:hidden">수료증</span>
+              </TabsTrigger>
               <TabsTrigger value="messaging" className="flex items-center gap-1 sm:gap-2 px-3 sm:px-4 py-2 text-xs sm:text-sm whitespace-nowrap" data-testid="tab-messaging">
                 <MessageSquare className="h-3 w-3 sm:h-4 sm:w-4" />
                 <span className="hidden sm:inline">메시지/알림</span>
@@ -1110,6 +1115,36 @@ export function AdminDashboard() {
 
           <TabsContent value="content" className="space-y-6">
             <ContentCrudSystem />
+          </TabsContent>
+
+          <TabsContent value="certificates" className="space-y-6">
+            <div className="text-center space-y-6">
+              <div>
+                <h2 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">수료증 관리</h2>
+                <p className="text-gray-600 dark:text-gray-400">
+                  수료증 템플릿을 관리하고 수료증을 발급하세요.
+                </p>
+              </div>
+              <Card className="max-w-md mx-auto">
+                <CardContent className="pt-6">
+                  <div className="space-y-4">
+                    <Award className="h-16 w-16 text-blue-600 mx-auto" />
+                    <div>
+                      <h3 className="text-lg font-semibold mb-2">수료증 시스템</h3>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
+                        전용 수료증 관리 페이지에서 템플릿 관리, 수료증 발급, 검증 이력 등을 확인할 수 있습니다.
+                      </p>
+                      <Link href="/admin/certificates">
+                        <Button className="w-full" data-testid="button-go-to-certificates">
+                          <Award className="h-4 w-4 mr-2" />
+                          수료증 관리 페이지로 이동
+                        </Button>
+                      </Link>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </TabsContent>
 
           <TabsContent value="messaging" className="space-y-6">

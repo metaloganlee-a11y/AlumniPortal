@@ -21,6 +21,8 @@ export const userStatusEnum = pgEnum("user_status", ["active", "inactive", "pend
 export const postStatusEnum = pgEnum("post_status", ["draft", "published", "archived", "deleted"]);
 export const counselingStatusEnum = pgEnum("counseling_status", ["requested", "scheduled", "completed", "cancelled"]);
 export const jobStatusEnum = pgEnum("job_status", ["active", "inactive", "filled", "expired"]);
+export const certificateStatusEnum = pgEnum("certificate_status", ["issued", "revoked", "expired"]);
+export const certificateTypeEnum = pgEnum("certificate_type", ["course_completion", "event_attendance", "skill_certification", "achievement", "custom"]);
 
 // 사용자 및 인증
 export const users = pgTable("users", {
@@ -598,6 +600,50 @@ export const interviewSchedules = pgTable("interview_schedules", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// 수료증 템플릿
+export const certificateTemplates = pgTable("certificate_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  type: certificateTypeEnum("type").notNull(),
+  templateData: jsonb("template_data").notNull(), // 템플릿 구조 (필드, 스타일 등)
+  isActive: boolean("is_active").default(true),
+  createdBy: varchar("created_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 발급된 수료증
+export const certificates = pgTable("certificates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  certificateNumber: varchar("certificate_number").unique().notNull(), // 수료증 번호
+  verificationCode: varchar("verification_code").unique().notNull(), // 검증 코드
+  templateId: varchar("template_id").notNull().references(() => certificateTemplates.id),
+  recipientId: varchar("recipient_id").notNull().references(() => users.id),
+  recipientName: varchar("recipient_name").notNull(), // 수료증에 표시될 이름
+  recipientEmail: varchar("recipient_email"),
+  type: certificateTypeEnum("type").notNull(),
+  title: varchar("title").notNull(), // 수료증 제목
+  description: text("description"), // 수료 내용 설명
+  issueDate: date("issue_date").notNull(),
+  expirationDate: date("expiration_date"), // 만료일 (선택사항)
+  status: certificateStatusEnum("status").default("issued"),
+  certificateData: jsonb("certificate_data").notNull(), // 수료증 상세 정보
+  pdfUrl: varchar("pdf_url"), // 생성된 PDF 파일 URL
+  issuedBy: varchar("issued_by").notNull().references(() => users.id),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 수료증 검증 로그
+export const certificateVerifications = pgTable("certificate_verifications", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  certificateId: varchar("certificate_id").notNull().references(() => certificates.id),
+  verifierIp: varchar("verifier_ip"),
+  verifierUserAgent: text("verifier_user_agent"),
+  verifiedAt: timestamp("verified_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({ id: true });
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true });
 export const insertCompanySchema = createInsertSchema(companies).omit({ id: true });
@@ -612,6 +658,9 @@ export const insertNotificationSchema = createInsertSchema(notifications).omit({
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true });
 export const insertApplicationDocumentSchema = createInsertSchema(applicationDocuments).omit({ id: true, uploadedAt: true });
 export const insertInterviewScheduleSchema = createInsertSchema(interviewSchedules).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertCertificateTemplateSchema = createInsertSchema(certificateTemplates).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertCertificateSchema = createInsertSchema(certificates).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertCertificateVerificationSchema = createInsertSchema(certificateVerifications).omit({ id: true, verifiedAt: true });
 
 // 새로운 Relations 추가
 export const bookmarksRelations = relations(bookmarks, ({ one }) => ({
@@ -663,6 +712,38 @@ export const interviewSchedulesRelations = relations(interviewSchedules, ({ one 
   }),
 }));
 
+// Certificate relations
+export const certificateTemplatesRelations = relations(certificateTemplates, ({ one, many }) => ({
+  createdBy: one(users, {
+    fields: [certificateTemplates.createdBy],
+    references: [users.id],
+  }),
+  certificates: many(certificates),
+}));
+
+export const certificatesRelations = relations(certificates, ({ one, many }) => ({
+  template: one(certificateTemplates, {
+    fields: [certificates.templateId],
+    references: [certificateTemplates.id],
+  }),
+  recipient: one(users, {
+    fields: [certificates.recipientId],
+    references: [users.id],
+  }),
+  issuedBy: one(users, {
+    fields: [certificates.issuedBy],
+    references: [users.id],
+  }),
+  verifications: many(certificateVerifications),
+}));
+
+export const certificateVerificationsRelations = relations(certificateVerifications, ({ one }) => ({
+  certificate: one(certificates, {
+    fields: [certificateVerifications.certificateId],
+    references: [certificates.id],
+  }),
+}));
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type UserProfile = typeof userProfiles.$inferSelect;
@@ -693,3 +774,9 @@ export type ApplicationDocument = typeof applicationDocuments.$inferSelect;
 export type InsertApplicationDocument = z.infer<typeof insertApplicationDocumentSchema>;
 export type InterviewSchedule = typeof interviewSchedules.$inferSelect;
 export type InsertInterviewSchedule = z.infer<typeof insertInterviewScheduleSchema>;
+export type CertificateTemplate = typeof certificateTemplates.$inferSelect;
+export type InsertCertificateTemplate = z.infer<typeof insertCertificateTemplateSchema>;
+export type Certificate = typeof certificates.$inferSelect;
+export type InsertCertificate = z.infer<typeof insertCertificateSchema>;
+export type CertificateVerification = typeof certificateVerifications.$inferSelect;
+export type InsertCertificateVerification = z.infer<typeof insertCertificateVerificationSchema>;

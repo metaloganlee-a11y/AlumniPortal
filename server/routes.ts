@@ -423,6 +423,165 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }));
   }
 
+  // ===== 수료증 관리 API =====
+  
+  // 수료증 템플릿 목록 조회
+  app.get("/api/certificate-templates", requireAuth, asyncHandler(async (req, res) => {
+    const { page, limit, offset } = DataService.getPaginationParams(req);
+    const templates = await storage.getCertificateTemplates(limit, offset);
+    res.json(apiResponse.success(templates));
+  }));
+
+  // 수료증 템플릿 상세 조회
+  app.get("/api/certificate-templates/:id", requireAuth, asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const template = await storage.getCertificateTemplate(id);
+    
+    if (!template) {
+      return res.status(404).json(apiResponse.error("Template not found"));
+    }
+    
+    res.json(apiResponse.success(template));
+  }));
+
+  // 수료증 템플릿 생성 (관리자 전용)
+  app.post("/api/certificate-templates", requireAuth, requireRole(['admin']), asyncHandler(async (req, res) => {
+    const templateData = {
+      ...req.body,
+      createdBy: req.user!.id,
+    };
+    
+    const template = await storage.createCertificateTemplate(templateData);
+    res.status(201).json(apiResponse.success(template, "템플릿이 생성되었습니다."));
+  }));
+
+  // 수료증 템플릿 수정 (관리자 전용)
+  app.put("/api/certificate-templates/:id", requireAuth, requireRole(['admin']), asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const template = await storage.updateCertificateTemplate(id, req.body);
+    
+    if (!template) {
+      return res.status(404).json(apiResponse.error("Template not found"));
+    }
+    
+    res.json(apiResponse.success(template, "템플릿이 수정되었습니다."));
+  }));
+
+  // 수료증 템플릿 삭제 (관리자 전용)
+  app.delete("/api/certificate-templates/:id", requireAuth, requireRole(['admin']), asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    await storage.deleteCertificateTemplate(id);
+    res.json(apiResponse.success({}, "템플릿이 삭제되었습니다."));
+  }));
+
+  // 수료증 목록 조회
+  app.get("/api/certificates", requireAuth, asyncHandler(async (req, res) => {
+    const { page, limit, offset } = DataService.getPaginationParams(req);
+    const recipientId = req.query.recipientId as string;
+    
+    // 일반 사용자는 자신의 수료증만 조회 가능
+    const targetRecipientId = req.user!.userType === 'admin' ? recipientId : req.user!.id;
+    
+    const certificates = await storage.getCertificates(targetRecipientId, limit, offset);
+    res.json(apiResponse.success(certificates));
+  }));
+
+  // 수료증 상세 조회
+  app.get("/api/certificates/:id", requireAuth, asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const certificate = await storage.getCertificate(id);
+    
+    if (!certificate) {
+      return res.status(404).json(apiResponse.error("Certificate not found"));
+    }
+
+    // 권한 확인: 본인 수료증이거나 관리자만 조회 가능
+    if (certificate.recipientId !== req.user!.id && req.user!.userType !== 'admin') {
+      return res.status(403).json(apiResponse.error("Access denied"));
+    }
+    
+    res.json(apiResponse.success(certificate));
+  }));
+
+  // 수료증 발급 (관리자 전용)
+  app.post("/api/certificates", requireAuth, requireRole(['admin']), asyncHandler(async (req, res) => {
+    // 수료증 번호 및 검증 코드 생성
+    const certificateNumber = `CERT-${Date.now()}-${Math.random().toString(36).substr(2, 5).toUpperCase()}`;
+    const verificationCode = Math.random().toString(36).substr(2, 12).toUpperCase();
+    
+    const certificateData = {
+      ...req.body,
+      certificateNumber,
+      verificationCode,
+      issuedBy: req.user!.id,
+      issueDate: new Date().toISOString().split('T')[0], // YYYY-MM-DD 형식
+    };
+    
+    const certificate = await storage.createCertificate(certificateData);
+    res.status(201).json(apiResponse.success(certificate, "수료증이 발급되었습니다."));
+  }));
+
+  // 수료증 수정 (관리자 전용)
+  app.put("/api/certificates/:id", requireAuth, requireRole(['admin']), asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const certificate = await storage.updateCertificate(id, req.body);
+    
+    if (!certificate) {
+      return res.status(404).json(apiResponse.error("Certificate not found"));
+    }
+    
+    res.json(apiResponse.success(certificate, "수료증이 수정되었습니다."));
+  }));
+
+  // 수료증 폐기 (관리자 전용)
+  app.post("/api/certificates/:id/revoke", requireAuth, requireRole(['admin']), asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    await storage.revokeCertificate(id);
+    res.json(apiResponse.success({}, "수료증이 폐기되었습니다."));
+  }));
+
+  // 공개 수료증 검증 API (인증 불필요)
+  app.get("/api/verify-certificate/:code", asyncHandler(async (req, res) => {
+    const { code } = req.params;
+    const certificate = await storage.getCertificateByVerificationCode(code);
+    
+    if (!certificate) {
+      return res.status(404).json(apiResponse.error("Certificate not found or invalid verification code"));
+    }
+
+    // 검증 로그 기록
+    const clientIp = req.ip || req.connection.remoteAddress || 'unknown';
+    const userAgent = req.get('User-Agent') || 'unknown';
+    
+    await storage.createCertificateVerification({
+      certificateId: certificate.id,
+      verifierIp: clientIp,
+      verifierUserAgent: userAgent,
+    });
+    
+    // 민감한 정보 제외하고 응답
+    const publicCertificateInfo = {
+      id: certificate.id,
+      certificateNumber: certificate.certificateNumber,
+      recipientName: certificate.recipientName,
+      title: certificate.title,
+      description: certificate.description,
+      issueDate: certificate.issueDate,
+      expirationDate: certificate.expirationDate,
+      status: certificate.status,
+      type: certificate.type,
+    };
+    
+    res.json(apiResponse.success(publicCertificateInfo, "수료증이 확인되었습니다."));
+  }));
+
+  // 수료증 검증 이력 조회 (관리자 전용)
+  app.get("/api/certificates/:id/verifications", requireAuth, requireRole(['admin']), asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const verifications = await storage.getCertificateVerifications(id);
+    res.json(apiResponse.success(verifications));
+  }));
+
   // ===== 에러 핸들링 미들웨어 =====
   app.use((error: any, req: Request, res: Response, next: any) => {
     console.error('API Error:', error);

@@ -12,6 +12,9 @@ import {
   bookmarks,
   notifications,
   messages,
+  certificateTemplates, 
+  certificates, 
+  certificateVerifications,
   type User, 
   type InsertUser,
   type UserProfile,
@@ -35,7 +38,13 @@ import {
   type Notification,
   type InsertNotification,
   type Message,
-  type InsertMessage
+  type InsertMessage,
+  type CertificateTemplate,
+  type InsertCertificateTemplate,
+  type Certificate,
+  type InsertCertificate,
+  type CertificateVerification,
+  type InsertCertificateVerification
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql, and, or } from "drizzle-orm";
@@ -132,6 +141,26 @@ export interface IStorage {
   getConversation(user1Id: string, user2Id: string, limit?: number, offset?: number): Promise<Message[]>;
   markMessageAsRead(id: string): Promise<void>;
   getUnreadMessageCount(userId: string): Promise<number>;
+
+  // Certificate Templates
+  getCertificateTemplates(limit?: number, offset?: number): Promise<CertificateTemplate[]>;
+  getCertificateTemplate(id: string): Promise<CertificateTemplate | undefined>;
+  createCertificateTemplate(template: InsertCertificateTemplate): Promise<CertificateTemplate>;
+  updateCertificateTemplate(id: string, template: Partial<InsertCertificateTemplate>): Promise<CertificateTemplate | undefined>;
+  deleteCertificateTemplate(id: string): Promise<void>;
+
+  // Certificates
+  getCertificates(recipientId?: string, limit?: number, offset?: number): Promise<Certificate[]>;
+  getCertificate(id: string): Promise<Certificate | undefined>;
+  getCertificateByNumber(certificateNumber: string): Promise<Certificate | undefined>;
+  getCertificateByVerificationCode(verificationCode: string): Promise<Certificate | undefined>;
+  createCertificate(certificate: InsertCertificate): Promise<Certificate>;
+  updateCertificate(id: string, certificate: Partial<InsertCertificate>): Promise<Certificate | undefined>;
+  revokeCertificate(id: string): Promise<void>;
+
+  // Certificate Verification
+  createCertificateVerification(verification: InsertCertificateVerification): Promise<CertificateVerification>;
+  getCertificateVerifications(certificateId: string): Promise<CertificateVerification[]>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -753,9 +782,14 @@ export class DatabaseStorage implements IStorage {
     return newStory;
   }
 
-  // Delete success story (admin only)
-  async deleteSuccessStoryAdmin(id: string): Promise<void> {
+  // Delete success story
+  async deleteSuccessStory(id: string): Promise<void> {
     await db.delete(successStories).where(eq(successStories.id, id));
+  }
+
+  // Delete success story (admin only) - alias for consistency
+  async deleteSuccessStoryAdmin(id: string): Promise<void> {
+    await this.deleteSuccessStory(id);
   }
 
 
@@ -896,6 +930,128 @@ export class DatabaseStorage implements IStorage {
       .returning();
     
     return updatedApplication;
+  }
+
+  // Certificate Template operations
+  async getCertificateTemplates(limit: number = 100, offset: number = 0): Promise<CertificateTemplate[]> {
+    return await db
+      .select()
+      .from(certificateTemplates)
+      .where(eq(certificateTemplates.isActive, true))
+      .orderBy(desc(certificateTemplates.createdAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async getCertificateTemplate(id: string): Promise<CertificateTemplate | undefined> {
+    const [template] = await db
+      .select()
+      .from(certificateTemplates)
+      .where(eq(certificateTemplates.id, id));
+    return template;
+  }
+
+  async createCertificateTemplate(template: InsertCertificateTemplate): Promise<CertificateTemplate> {
+    const [newTemplate] = await db
+      .insert(certificateTemplates)
+      .values(template)
+      .returning();
+    return newTemplate;
+  }
+
+  async updateCertificateTemplate(id: string, template: Partial<InsertCertificateTemplate>): Promise<CertificateTemplate | undefined> {
+    const [updatedTemplate] = await db
+      .update(certificateTemplates)
+      .set({ ...template, updatedAt: new Date() })
+      .where(eq(certificateTemplates.id, id))
+      .returning();
+    return updatedTemplate;
+  }
+
+  async deleteCertificateTemplate(id: string): Promise<void> {
+    await db
+      .update(certificateTemplates)
+      .set({ isActive: false, updatedAt: new Date() })
+      .where(eq(certificateTemplates.id, id));
+  }
+
+  // Certificate operations
+  async getCertificates(recipientId?: string, limit: number = 100, offset: number = 0): Promise<Certificate[]> {
+    const query = db.select().from(certificates);
+    
+    if (recipientId) {
+      query.where(eq(certificates.recipientId, recipientId));
+    }
+    
+    return await query
+      .orderBy(desc(certificates.issueDate))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async getCertificate(id: string): Promise<Certificate | undefined> {
+    const [certificate] = await db
+      .select()
+      .from(certificates)
+      .where(eq(certificates.id, id));
+    return certificate;
+  }
+
+  async getCertificateByNumber(certificateNumber: string): Promise<Certificate | undefined> {
+    const [certificate] = await db
+      .select()
+      .from(certificates)
+      .where(eq(certificates.certificateNumber, certificateNumber));
+    return certificate;
+  }
+
+  async getCertificateByVerificationCode(verificationCode: string): Promise<Certificate | undefined> {
+    const [certificate] = await db
+      .select()
+      .from(certificates)
+      .where(eq(certificates.verificationCode, verificationCode));
+    return certificate;
+  }
+
+  async createCertificate(certificate: InsertCertificate): Promise<Certificate> {
+    const [newCertificate] = await db
+      .insert(certificates)
+      .values(certificate)
+      .returning();
+    return newCertificate;
+  }
+
+  async updateCertificate(id: string, certificate: Partial<InsertCertificate>): Promise<Certificate | undefined> {
+    const [updatedCertificate] = await db
+      .update(certificates)
+      .set({ ...certificate, updatedAt: new Date() })
+      .where(eq(certificates.id, id))
+      .returning();
+    return updatedCertificate;
+  }
+
+  async revokeCertificate(id: string): Promise<void> {
+    await db
+      .update(certificates)
+      .set({ status: 'revoked', updatedAt: new Date() })
+      .where(eq(certificates.id, id));
+  }
+
+  // Certificate Verification operations
+  async createCertificateVerification(verification: InsertCertificateVerification): Promise<CertificateVerification> {
+    const [newVerification] = await db
+      .insert(certificateVerifications)
+      .values(verification)
+      .returning();
+    return newVerification;
+  }
+
+  async getCertificateVerifications(certificateId: string): Promise<CertificateVerification[]> {
+    return await db
+      .select()
+      .from(certificateVerifications)
+      .where(eq(certificateVerifications.certificateId, certificateId))
+      .orderBy(desc(certificateVerifications.verifiedAt));
   }
 }
 
