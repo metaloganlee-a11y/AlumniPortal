@@ -55,8 +55,8 @@ export default function ResumeManagement() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
 
-  // Mock user ID - in real app, this would come from auth context
-  const currentUserId = "current-user-id";
+  // Mock user ID - using existing user from database
+  const currentUserId = "ecf32be3-9ab2-4920-80f0-7926a8d7a3ba";
 
   // Fetch user's resumes
   const { data: resumes = [], isLoading: resumesLoading } = useQuery({
