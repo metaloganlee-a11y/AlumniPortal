@@ -149,7 +149,7 @@ export default function StartupPage() {
         limit: '20'
       });
 
-      const res = await apiRequest('GET', `/api/startup-programs?${params}`);
+      const res = await apiRequest(`/api/startup-programs?${params}`, 'GET');
       const data = await res.json();
       setPrograms(data.programs || getDemoPrograms());
     } catch (error) {
@@ -162,7 +162,7 @@ export default function StartupPage() {
 
   const fetchStartupIdeas = async () => {
     try {
-      const res = await apiRequest('GET', '/api/startup-ideas');
+      const res = await apiRequest('/api/startup-ideas', 'GET');
       const data = await res.json();
       setIdeas(data.ideas || getDemoIdeas());
     } catch (error) {
@@ -173,7 +173,7 @@ export default function StartupPage() {
 
   const fetchMentors = async () => {
     try {
-      const res = await apiRequest('GET', '/api/startup-mentors');
+      const res = await apiRequest('/api/startup-mentors', 'GET');
       const data = await res.json();
       setMentors(data.mentors || getDemoMentors());
     } catch (error) {
@@ -184,7 +184,7 @@ export default function StartupPage() {
 
   const applyToProgram = async (programId: string) => {
     try {
-      await apiRequest('POST', `/api/startup-programs/${programId}/apply`);
+      await apiRequest(`/api/startup-programs/${programId}/apply`, 'POST');
       setPrograms(programs.map(program => 
         program.id === programId 
           ? { ...program, isApplied: true }
@@ -199,7 +199,7 @@ export default function StartupPage() {
     if (!newIdeaTitle.trim() || !newIdeaDescription.trim()) return;
     
     try {
-      const res = await apiRequest('POST', '/api/startup-ideas', {
+      const res = await apiRequest('/api/startup-ideas', 'POST', {
         title: newIdeaTitle,
         description: newIdeaDescription,
         category: newIdeaCategory || '기타',

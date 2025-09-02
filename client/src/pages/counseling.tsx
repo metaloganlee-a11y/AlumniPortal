@@ -90,7 +90,7 @@ export default function CounselingPage() {
 
   const fetchCounselingRequests = async () => {
     try {
-      const res = await apiRequest('GET', '/api/counseling');
+      const res = await apiRequest('/api/counseling', 'GET');
       const data = await res.json();
       setRequests(data.requests || getDemoRequests());
     } catch (error) {
@@ -101,7 +101,7 @@ export default function CounselingPage() {
 
   const fetchTeachers = async () => {
     try {
-      const res = await apiRequest('GET', '/api/teachers');
+      const res = await apiRequest('/api/teachers', 'GET');
       const data = await res.json();
       setTeachers(data.teachers || getDemoTeachers());
     } catch (error) {
@@ -112,7 +112,7 @@ export default function CounselingPage() {
 
   const fetchMessages = async () => {
     try {
-      const res = await apiRequest('GET', '/api/messages');
+      const res = await apiRequest('/api/messages', 'GET');
       const data = await res.json();
       setMessages(data.messages || getDemoMessages());
       setLoading(false);
@@ -134,7 +134,7 @@ export default function CounselingPage() {
     }
 
     try {
-      const res = await apiRequest('POST', '/api/counseling', {
+      const res = await apiRequest('/api/counseling', 'POST', {
         teacherId: selectedTeacher,
         type: counselingType,
         subject: subject.trim(),

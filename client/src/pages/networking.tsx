@@ -82,7 +82,7 @@ export default function NetworkingPage() {
 
   const fetchPosts = async () => {
     try {
-      const res = await apiRequest('GET', `/api/posts?category=${selectedCategory}&limit=20`);
+      const res = await apiRequest(`/api/posts?category=${selectedCategory}&limit=20`, 'GET');
       const data = await res.json();
       setPosts(data.posts || getDemoPosts());
     } catch (error) {
@@ -100,7 +100,7 @@ export default function NetworkingPage() {
         limit: '20'
       });
       
-      const res = await apiRequest('GET', `/api/alumni?${params}`);
+      const res = await apiRequest(`/api/alumni?${params}`, 'GET');
       const data = await res.json();
       setAlumni(data.alumni || getDemoAlumni());
       setLoading(false);
@@ -120,7 +120,7 @@ export default function NetworkingPage() {
     if (!newPostTitle.trim() || !newPostContent.trim()) return;
     
     try {
-      const res = await apiRequest('POST', '/api/posts', {
+      const res = await apiRequest('/api/posts', 'POST', {
         title: newPostTitle,
         content: newPostContent,
         category: selectedCategory

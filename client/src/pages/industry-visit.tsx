@@ -131,7 +131,7 @@ export default function IndustryVisitPage() {
         limit: '20'
       });
 
-      const res = await apiRequest('GET', `/api/industry-visits?${params}`);
+      const res = await apiRequest(`/api/industry-visits?${params}`, 'GET');
       const data = await res.json();
       setVisits(data.visits || getDemoVisits());
     } catch (error) {
@@ -144,7 +144,7 @@ export default function IndustryVisitPage() {
 
   const fetchRegistrations = async () => {
     try {
-      const res = await apiRequest('GET', '/api/visit-registrations');
+      const res = await apiRequest('/api/visit-registrations', 'GET');
       const data = await res.json();
       setRegistrations(data.registrations || getDemoRegistrations());
     } catch (error) {
@@ -155,7 +155,7 @@ export default function IndustryVisitPage() {
 
   const registerForVisit = async (visitId: string) => {
     try {
-      await apiRequest('POST', `/api/industry-visits/${visitId}/register`);
+      await apiRequest(`/api/industry-visits/${visitId}/register`, 'POST');
       setVisits(visits.map(visit => 
         visit.id === visitId 
           ? { ...visit, isRegistered: true, currentParticipants: visit.currentParticipants + 1 }

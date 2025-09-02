@@ -125,7 +125,7 @@ export default function SuccessStoriesPage() {
         limit: '20'
       });
 
-      const res = await apiRequest('GET', `/api/success-stories?${params}`);
+      const res = await apiRequest(`/api/success-stories?${params}`, 'GET');
       const data = await res.json();
       setStories(data.stories || getDemoStories());
     } catch (error) {
@@ -138,7 +138,7 @@ export default function SuccessStoriesPage() {
 
   const fetchComments = async () => {
     try {
-      const res = await apiRequest('GET', '/api/story-comments');
+      const res = await apiRequest('/api/story-comments', 'GET');
       const data = await res.json();
       setComments(data.comments || getDemoComments());
     } catch (error) {
@@ -151,7 +151,7 @@ export default function SuccessStoriesPage() {
     if (!newStoryTitle.trim() || !newStoryContent.trim()) return;
     
     try {
-      const res = await apiRequest('POST', '/api/success-stories', {
+      const res = await apiRequest('/api/success-stories', 'POST', {
         title: newStoryTitle,
         content: newStoryContent,
         category: newStoryCategory,

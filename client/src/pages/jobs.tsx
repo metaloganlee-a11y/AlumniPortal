@@ -79,7 +79,7 @@ export default function JobsPage() {
         limit: '20'
       });
 
-      const res = await apiRequest('GET', `/api/jobs?${params}`);
+      const res = await apiRequest(`/api/jobs?${params}`, 'GET');
       const data = await res.json();
       setJobs(data.jobs || []);
       setTotalJobs(data.total || 0);

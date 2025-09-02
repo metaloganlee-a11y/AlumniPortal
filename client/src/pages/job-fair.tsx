@@ -122,7 +122,7 @@ export default function JobFairPage() {
         limit: '20'
       });
 
-      const res = await apiRequest('GET', `/api/job-fairs?${params}`);
+      const res = await apiRequest(`/api/job-fairs?${params}`, 'GET');
       const data = await res.json();
       setFairs(data.fairs || getDemoJobFairs());
     } catch (error) {
@@ -135,7 +135,7 @@ export default function JobFairPage() {
 
   const fetchRegistrations = async () => {
     try {
-      const res = await apiRequest('GET', '/api/job-fair-registrations');
+      const res = await apiRequest('/api/job-fair-registrations', 'GET');
       const data = await res.json();
       setRegistrations(data.registrations || getDemoRegistrations());
     } catch (error) {
@@ -146,7 +146,7 @@ export default function JobFairPage() {
 
   const registerForFair = async (fairId: string) => {
     try {
-      await apiRequest('POST', `/api/job-fairs/${fairId}/register`);
+      await apiRequest(`/api/job-fairs/${fairId}/register`, 'POST');
       setFairs(fairs.map(fair => 
         fair.id === fairId 
           ? { ...fair, isRegistered: true, registeredAttendees: fair.registeredAttendees + 1 }
@@ -160,7 +160,7 @@ export default function JobFairPage() {
 
   const bookmarkFair = async (fairId: string) => {
     try {
-      await apiRequest('POST', `/api/job-fairs/${fairId}/bookmark`);
+      await apiRequest(`/api/job-fairs/${fairId}/bookmark`, 'POST');
       setFairs(fairs.map(fair => 
         fair.id === fairId 
           ? { ...fair, isBookmarked: !fair.isBookmarked }

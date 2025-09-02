@@ -140,7 +140,7 @@ export default function GlobalPage() {
         limit: '20'
       });
 
-      const res = await apiRequest('GET', `/api/global-jobs?${params}`);
+      const res = await apiRequest(`/api/global-jobs?${params}`, 'GET');
       const data = await res.json();
       setJobs(data.jobs || getDemoGlobalJobs());
     } catch (error) {
@@ -153,7 +153,7 @@ export default function GlobalPage() {
 
   const fetchCountryInfo = async () => {
     try {
-      const res = await apiRequest('GET', '/api/countries');
+      const res = await apiRequest('/api/countries', 'GET');
       const data = await res.json();
       setCountries(data.countries || getDemoCountries());
     } catch (error) {
@@ -164,7 +164,7 @@ export default function GlobalPage() {
 
   const fetchApplications = async () => {
     try {
-      const res = await apiRequest('GET', '/api/global-applications');
+      const res = await apiRequest('/api/global-applications', 'GET');
       const data = await res.json();
       setApplications(data.applications || getDemoApplications());
     } catch (error) {
@@ -175,7 +175,7 @@ export default function GlobalPage() {
 
   const applyToJob = async (jobId: string) => {
     try {
-      await apiRequest('POST', `/api/global-jobs/${jobId}/apply`);
+      await apiRequest(`/api/global-jobs/${jobId}/apply`, 'POST');
       fetchApplications();
     } catch (error) {
       console.error('Failed to apply to job:', error);

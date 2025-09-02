@@ -114,7 +114,7 @@ export default function CertificationsPage() {
         limit: '20'
       });
 
-      const res = await apiRequest('GET', `/api/certifications?${params}`);
+      const res = await apiRequest(`/api/certifications?${params}`, 'GET');
       const data = await res.json();
       setCertifications(data.certifications || getDemoCertifications());
     } catch (error) {
@@ -127,7 +127,7 @@ export default function CertificationsPage() {
 
   const fetchUserCertifications = async () => {
     try {
-      const res = await apiRequest('GET', '/api/user-certifications');
+      const res = await apiRequest('/api/user-certifications', 'GET');
       const data = await res.json();
       setUserCertifications(data.certifications || getDemoUserCertifications());
     } catch (error) {

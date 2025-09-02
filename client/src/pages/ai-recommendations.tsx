@@ -95,7 +95,7 @@ export default function AIRecommendationsPage() {
   const fetchRecommendations = async () => {
     try {
       setLoading(true);
-      const res = await apiRequest('GET', '/api/ai-recommendations');
+      const res = await apiRequest('/api/ai-recommendations', 'GET');
       const data = await res.json();
       setRecommendations(data.recommendations || getDemoRecommendations());
     } catch (error) {
@@ -108,7 +108,7 @@ export default function AIRecommendationsPage() {
 
   const fetchUserProfile = async () => {
     try {
-      const res = await apiRequest('GET', '/api/user-profile');
+      const res = await apiRequest('/api/user-profile', 'GET');
       const data = await res.json();
       setUserProfile(data.profile || getDemoUserProfile());
     } catch (error) {
@@ -119,7 +119,7 @@ export default function AIRecommendationsPage() {
 
   const fetchAIInsights = async () => {
     try {
-      const res = await apiRequest('GET', '/api/ai-insights');
+      const res = await apiRequest('/api/ai-insights', 'GET');
       const data = await res.json();
       setInsights(data.insights || getDemoInsights());
     } catch (error) {
@@ -131,7 +131,7 @@ export default function AIRecommendationsPage() {
   const refreshRecommendations = async () => {
     try {
       setRefreshing(true);
-      await apiRequest('POST', '/api/ai-recommendations/refresh');
+      await apiRequest('/api/ai-recommendations/refresh', 'POST');
       await fetchRecommendations();
     } catch (error) {
       console.error('Failed to refresh recommendations:', error);
@@ -142,7 +142,7 @@ export default function AIRecommendationsPage() {
 
   const updateRecommendationStatus = async (id: string, status: string) => {
     try {
-      await apiRequest('PATCH', `/api/ai-recommendations/${id}`, { status });
+      await apiRequest(`/api/ai-recommendations/${id}`, 'PATCH', { status });
       setRecommendations(recommendations.map(rec => 
         rec.id === id ? { ...rec, status: status as any } : rec
       ));

@@ -125,7 +125,7 @@ export default function MonitoringPage() {
 
   const fetchSystemStats = async () => {
     try {
-      const res = await apiRequest('GET', '/api/monitoring/stats');
+      const res = await apiRequest('/api/monitoring/stats', 'GET');
       const data = await res.json();
       setStats(data.stats || getDemoSystemStats());
     } catch (error) {
@@ -135,7 +135,7 @@ export default function MonitoringPage() {
 
   const fetchServiceMetrics = async () => {
     try {
-      const res = await apiRequest('GET', '/api/monitoring/services');
+      const res = await apiRequest('/api/monitoring/services', 'GET');
       const data = await res.json();
       setServiceMetrics(data.metrics || getDemoServiceMetrics());
     } catch (error) {
@@ -145,7 +145,7 @@ export default function MonitoringPage() {
 
   const fetchRealtimeActivities = async () => {
     try {
-      const res = await apiRequest('GET', '/api/monitoring/activities');
+      const res = await apiRequest('/api/monitoring/activities', 'GET');
       const data = await res.json();
       setRealtimeActivities(data.activities || getDemoRealtimeActivities());
     } catch (error) {
@@ -155,7 +155,7 @@ export default function MonitoringPage() {
 
   const fetchAlerts = async () => {
     try {
-      const res = await apiRequest('GET', '/api/monitoring/alerts');
+      const res = await apiRequest('/api/monitoring/alerts', 'GET');
       const data = await res.json();
       setAlerts(data.alerts || getDemoAlerts());
     } catch (error) {
