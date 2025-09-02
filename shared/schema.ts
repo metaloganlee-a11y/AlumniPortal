@@ -130,16 +130,35 @@ export const jobPostings = pgTable("job_postings", {
   updatedAt: timestamp("updated_at").defaultNow(),
 });
 
+// 지원 현황 상태 enum
+export const applicationStatusEnum = pgEnum("application_status", [
+  "applied", "reviewing", "shortlisted", "interview_scheduled", 
+  "interview_completed", "reference_check", "offer_extended", 
+  "accepted", "rejected", "withdrawn"
+]);
+
 // 지원 현황
 export const jobApplications = pgTable("job_applications", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
   jobPostingId: varchar("job_posting_id").notNull().references(() => jobPostings.id),
-  resumeId: varchar("resume_id"),
+  resumeId: varchar("resume_id").references(() => resumes.id),
   coverLetter: text("cover_letter"),
-  status: varchar("status").default("applied"), // "applied", "reviewing", "interview", "rejected", "accepted"
+  status: applicationStatusEnum("status").default("applied"),
+  attachments: jsonb("attachments"), // 첨부파일 정보 [{name, url, type, size}]
+  notes: text("notes"), // 지원자 메모
+  employerNotes: text("employer_notes"), // 기업 메모
   appliedAt: timestamp("applied_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+  lastStatusChangeAt: timestamp("last_status_change_at").defaultNow(),
+  statusHistory: jsonb("status_history"), // 상태 변경 이력
+  interviewDate: timestamp("interview_date"),
+  interviewLocation: varchar("interview_location"),
+  interviewNotes: text("interview_notes"),
+  offerDetails: jsonb("offer_details"), // 제안 상세 정보
+  rejectionReason: varchar("rejection_reason"),
+  rating: integer("rating"), // 지원자가 회사에 대한 평점 (1-5)
+  feedback: text("feedback"), // 지원자 피드백
 });
 
 // 이력서 관리
@@ -548,10 +567,42 @@ export const messageAttachments = pgTable("message_attachments", {
 });
 
 // Schema types
+// 지원서 첨부파일
+export const applicationDocuments = pgTable("application_documents", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  applicationId: varchar("application_id").notNull().references(() => jobApplications.id, { onDelete: "cascade" }),
+  fileName: varchar("file_name").notNull(),
+  originalFileName: varchar("original_file_name").notNull(),
+  fileUrl: varchar("file_url").notNull(),
+  fileType: varchar("file_type").notNull(), // "resume", "cover_letter", "portfolio", "certificate", "other"
+  fileSize: integer("file_size"),
+  uploadedAt: timestamp("uploaded_at").defaultNow(),
+});
+
+// 면접 일정
+export const interviewSchedules = pgTable("interview_schedules", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  applicationId: varchar("application_id").notNull().references(() => jobApplications.id, { onDelete: "cascade" }),
+  interviewType: varchar("interview_type").notNull(), // "phone", "video", "in_person", "group", "technical"
+  scheduledAt: timestamp("scheduled_at").notNull(),
+  duration: integer("duration").default(60), // 분 단위
+  location: varchar("location"), // 장소 또는 화상회의 링크
+  interviewerName: varchar("interviewer_name"),
+  interviewerTitle: varchar("interviewer_title"),
+  interviewerEmail: varchar("interviewer_email"),
+  status: varchar("status").default("scheduled"), // "scheduled", "completed", "cancelled", "rescheduled"
+  notes: text("notes"),
+  feedback: text("feedback"), // 면접 후 피드백
+  score: integer("score"), // 면접 점수 (1-100)
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const insertUserSchema = createInsertSchema(users).omit({ id: true });
 export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ id: true });
 export const insertCompanySchema = createInsertSchema(companies).omit({ id: true });
 export const insertJobPostingSchema = createInsertSchema(jobPostings).omit({ id: true });
+export const insertJobApplicationSchema = createInsertSchema(jobApplications).omit({ id: true, appliedAt: true, updatedAt: true, lastStatusChangeAt: true });
 export const insertPostSchema = createInsertSchema(posts).omit({ id: true });
 export const insertCounselingRequestSchema = createInsertSchema(counselingRequests).omit({ id: true });
 export const insertSuccessStorySchema = createInsertSchema(successStories).omit({ id: true });
@@ -559,6 +610,8 @@ export const insertSuccessStoryCommentSchema = createInsertSchema(successStoryCo
 export const insertBookmarkSchema = createInsertSchema(bookmarks).omit({ id: true });
 export const insertNotificationSchema = createInsertSchema(notifications).omit({ id: true });
 export const insertMessageSchema = createInsertSchema(messages).omit({ id: true });
+export const insertApplicationDocumentSchema = createInsertSchema(applicationDocuments).omit({ id: true, uploadedAt: true });
+export const insertInterviewScheduleSchema = createInsertSchema(interviewSchedules).omit({ id: true, createdAt: true, updatedAt: true });
 
 // 새로운 Relations 추가
 export const bookmarksRelations = relations(bookmarks, ({ one }) => ({
@@ -595,6 +648,21 @@ export const messageAttachmentsRelations = relations(messageAttachments, ({ one 
 }));
 
 
+// Additional relations for job application system
+export const applicationDocumentsRelations = relations(applicationDocuments, ({ one }) => ({
+  application: one(jobApplications, {
+    fields: [applicationDocuments.applicationId],
+    references: [jobApplications.id],
+  }),
+}));
+
+export const interviewSchedulesRelations = relations(interviewSchedules, ({ one }) => ({
+  application: one(jobApplications, {
+    fields: [interviewSchedules.applicationId],
+    references: [jobApplications.id],
+  }),
+}));
+
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
 export type UserProfile = typeof userProfiles.$inferSelect;
@@ -603,6 +671,8 @@ export type Company = typeof companies.$inferSelect;
 export type InsertCompany = z.infer<typeof insertCompanySchema>;
 export type JobPosting = typeof jobPostings.$inferSelect;
 export type InsertJobPosting = z.infer<typeof insertJobPostingSchema>;
+export type JobApplication = typeof jobApplications.$inferSelect;
+export type InsertJobApplication = z.infer<typeof insertJobApplicationSchema>;
 export type Post = typeof posts.$inferSelect;
 export type InsertPost = z.infer<typeof insertPostSchema>;
 export type CounselingRequest = typeof counselingRequests.$inferSelect;
@@ -619,3 +689,7 @@ export type Message = typeof messages.$inferSelect;
 export type InsertMessage = z.infer<typeof insertMessageSchema>;
 export type NotificationSettings = typeof notificationSettings.$inferSelect;
 export type MessageAttachment = typeof messageAttachments.$inferSelect;
+export type ApplicationDocument = typeof applicationDocuments.$inferSelect;
+export type InsertApplicationDocument = z.infer<typeof insertApplicationDocumentSchema>;
+export type InterviewSchedule = typeof interviewSchedules.$inferSelect;
+export type InsertInterviewSchedule = z.infer<typeof insertInterviewScheduleSchema>;

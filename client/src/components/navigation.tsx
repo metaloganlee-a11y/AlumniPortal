@@ -44,6 +44,7 @@ export default function Navigation() {
 
   const serviceItems = [
     { label: "채용 정보", href: "/jobs" },
+    { label: "내 지원 현황", href: "/my-applications" },
     { label: "동문 네트워킹", href: "/networking" },
     { label: "진로 상담", href: "/counseling" },
     { label: "평생 교육", href: "/education" },

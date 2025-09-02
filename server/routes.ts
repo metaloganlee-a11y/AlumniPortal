@@ -2,7 +2,7 @@ import type { Express, Request, Response } from "express";
 import { createServer, type Server } from "http";
 import session from "express-session";
 import { storage } from "./storage";
-import { insertUserSchema, insertUserProfileSchema, insertPostSchema, insertCounselingRequestSchema } from "@shared/schema";
+import { insertUserSchema, insertUserProfileSchema, insertPostSchema, insertCounselingRequestSchema, insertJobApplicationSchema } from "@shared/schema";
 import { z } from "zod";
 import { jobService } from "./services/jobService";
 
@@ -578,6 +578,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error("Profile update error:", error);
       res.status(500).json({ error: "Failed to update profile" });
+    }
+  });
+
+  // Job Applications endpoints
+  app.post("/api/applications", async (req, res) => {
+    try {
+      const application = await storage.createJobApplication(req.body);
+      res.json(application);
+    } catch (error) {
+      console.error("Error creating application:", error);
+      res.status(500).json({ error: "Failed to create application" });
+    }
+  });
+
+  app.get("/api/applications/my", async (req, res) => {
+    try {
+      // In a real implementation, get userId from authenticated session
+      const userId = req.query.userId as string || "sample-user-id";
+      const applications = await storage.getUserJobApplications(userId);
+      res.json(applications);
+    } catch (error) {
+      console.error("Error fetching user applications:", error);
+      res.status(500).json({ error: "Failed to fetch applications" });
+    }
+  });
+
+  app.get("/api/applications/:id", async (req, res) => {
+    try {
+      const application = await storage.getJobApplication(req.params.id);
+      if (!application) {
+        return res.status(404).json({ error: "Application not found" });
+      }
+      res.json(application);
+    } catch (error) {
+      console.error("Error fetching application:", error);
+      res.status(500).json({ error: "Failed to fetch application" });
+    }
+  });
+
+  app.put("/api/applications/:id/status", async (req, res) => {
+    try {
+      const { status, notes } = req.body;
+      const application = await storage.updateJobApplicationStatus(req.params.id, status, notes);
+      res.json(application);
+    } catch (error) {
+      console.error("Error updating application status:", error);
+      res.status(500).json({ error: "Failed to update application status" });
     }
   });
 
@@ -1890,6 +1937,112 @@ export async function registerRoutes(app: Express): Promise<Server> {
       message: `${sentCount}명에게 알림이 발송되었습니다.`,
       sentCount
     });
+  });
+
+  // Job Application API endpoints
+  app.post('/api/applications', requireAuth, requireRole(['student', 'graduate']), async (req, res) => {
+    try {
+      const applicationData = insertJobApplicationSchema.parse({
+        ...req.body,
+        userId: req.session.user!.id,
+      });
+      
+      const application = await storage.createJobApplication(applicationData);
+      
+      // Create notification for user
+      await storage.createNotification({
+        userId: req.session.user!.id,
+        type: 'application',
+        title: '지원서 제출 완료',
+        message: '지원서가 성공적으로 제출되었습니다.',
+        contentType: 'job_application',
+        contentId: application.id,
+      });
+      
+      res.json(application);
+    } catch (error) {
+      console.error('Create application error:', error);
+      if (error instanceof z.ZodError) {
+        return res.status(400).json({ error: 'Invalid application data', details: error.errors });
+      }
+      res.status(500).json({ error: 'Failed to create application' });
+    }
+  });
+
+  app.get('/api/applications/my', requireAuth, requireRole(['student', 'graduate']), async (req, res) => {
+    try {
+      const userId = req.session.user!.id;
+      const applications = await storage.getUserJobApplications(userId);
+      res.json(applications);
+    } catch (error) {
+      console.error('Get user applications error:', error);
+      res.status(500).json({ error: 'Failed to get applications' });
+    }
+  });
+
+  app.get('/api/applications/:id', requireAuth, async (req, res) => {
+    try {
+      const { id } = req.params;
+      const application = await storage.getJobApplication(id);
+      
+      if (!application) {
+        return res.status(404).json({ error: 'Application not found' });
+      }
+      
+      // Check access permissions
+      const userType = req.session.user!.userType;
+      const userId = req.session.user!.id;
+      
+      if (userType === 'company') {
+        // Company can only view applications for their job postings
+        const jobPosting = await storage.getJobPosting(application.jobPostingId);
+        if (!jobPosting || jobPosting.companyId !== userId) {
+          return res.status(403).json({ error: 'Access denied' });
+        }
+      } else if (application.userId !== userId && !['admin', 'teacher'].includes(userType)) {
+        return res.status(403).json({ error: 'Access denied' });
+      }
+      
+      res.json(application);
+    } catch (error) {
+      console.error('Get application error:', error);
+      res.status(500).json({ error: 'Failed to get application' });
+    }
+  });
+
+  app.put('/api/applications/:id/status', requireAuth, requireRole(['company', 'admin']), async (req, res) => {
+    try {
+      const { id } = req.params;
+      const { status, notes } = req.body;
+      
+      const updatedApplication = await storage.updateJobApplicationStatus(id, status, notes);
+      
+      // Create notification for applicant
+      await storage.createNotification({
+        userId: updatedApplication.userId,
+        type: 'application_update',
+        title: '지원 상태 업데이트',
+        message: `지원하신 채용의 상태가 "${status}"(으)로 변경되었습니다.`,
+        contentType: 'job_application',
+        contentId: id,
+      });
+      
+      res.json(updatedApplication);
+    } catch (error) {
+      console.error('Update application status error:', error);
+      res.status(500).json({ error: 'Failed to update application status' });
+    }
+  });
+
+  app.get('/api/jobs/:jobId/applications', requireAuth, requireRole(['company', 'admin']), async (req, res) => {
+    try {
+      const { jobId } = req.params;
+      const applications = await storage.getJobPostingApplications(jobId);
+      res.json(applications);
+    } catch (error) {
+      console.error('Get job applications error:', error);
+      res.status(500).json({ error: 'Failed to get job applications' });
+    }
   });
 
   return httpServer;

@@ -3,6 +3,7 @@ import {
   userProfiles,
   companies,
   jobPostings,
+  jobApplications,
   posts,
   counselingRequests,
   educationPrograms,
@@ -19,6 +20,8 @@ import {
   type InsertCompany,
   type JobPosting,
   type InsertJobPosting,
+  type JobApplication,
+  type InsertJobApplication,
   type Post,
   type InsertPost,
   type CounselingRequest,
@@ -60,6 +63,13 @@ export interface IStorage {
   getJobPosting(id: string): Promise<JobPosting | undefined>;
   createJobPosting(jobPosting: InsertJobPosting): Promise<JobPosting>;
   getJobPostingsByCompany(companyId: string): Promise<JobPosting[]>;
+  
+  // Job applications
+  createJobApplication(application: InsertJobApplication): Promise<JobApplication>;
+  getJobApplication(id: string): Promise<JobApplication | undefined>;
+  getUserJobApplications(userId: string): Promise<JobApplication[]>;
+  getJobPostingApplications(jobPostingId: string): Promise<JobApplication[]>;
+  updateJobApplicationStatus(id: string, status: string, notes?: string): Promise<JobApplication>;
   
   // Posts/Community
   getPosts(category?: string, limit?: number, offset?: number): Promise<Post[]>;
@@ -833,6 +843,59 @@ export class DatabaseStorage implements IStorage {
       systemAlerts,
       topUsers
     };
+  }
+
+  // Job application operations
+  async createJobApplication(application: InsertJobApplication): Promise<JobApplication> {
+    const [newApplication] = await db
+      .insert(jobApplications)
+      .values(application)
+      .returning();
+    return newApplication;
+  }
+
+  async getJobApplication(id: string): Promise<JobApplication | undefined> {
+    const [application] = await db
+      .select()
+      .from(jobApplications)
+      .where(eq(jobApplications.id, id));
+    return application;
+  }
+
+  async getUserJobApplications(userId: string): Promise<JobApplication[]> {
+    return await db
+      .select()
+      .from(jobApplications)
+      .where(eq(jobApplications.userId, userId))
+      .orderBy(desc(jobApplications.appliedAt));
+  }
+
+  async getJobPostingApplications(jobPostingId: string): Promise<JobApplication[]> {
+    return await db
+      .select()
+      .from(jobApplications)
+      .where(eq(jobApplications.jobPostingId, jobPostingId))
+      .orderBy(desc(jobApplications.appliedAt));
+  }
+
+  async updateJobApplicationStatus(id: string, status: string, notes?: string): Promise<JobApplication> {
+    const updateData: any = {
+      status,
+      lastStatusChangeAt: new Date(),
+      updatedAt: new Date(),
+    };
+    
+    if (notes) {
+      updateData.employerNotes = notes;
+    }
+
+    const [updatedApplication] = await db
+      .update(jobApplications)
+      .set(updateData)
+      .where(eq(jobApplications.id, id))
+      .returning();
+    
+    return updatedApplication;
   }
 }
 

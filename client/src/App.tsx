@@ -31,6 +31,7 @@ import MonitoringPage from "@/pages/monitoring";
 import GraduateRegistrationPage from "@/pages/graduate-registration";
 import CompanyRegistrationPage from "@/pages/company-registration";
 import TestLogin from "@/pages/test-login";
+import MyApplicationsPage from "@/pages/my-applications";
 import NotificationTemplates from "@/pages/admin/notification-templates";
 
 function LoadingScreen() {
@@ -154,6 +155,7 @@ function Router() {
       
       {/* 모든 서비스 페이지 - 로그인 없이 접근 가능 */}
       <Route path="/jobs" component={JobsPage} />
+      <Route path="/my-applications" component={MyApplicationsPage} />
       <Route path="/networking" component={NetworkingPage} />
       <Route path="/counseling" component={CounselingPage} />
       <Route path="/education" component={EducationPage} />
