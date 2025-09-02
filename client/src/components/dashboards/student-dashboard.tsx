@@ -19,6 +19,7 @@ import {
   Settings
 } from 'lucide-react';
 import { Link } from 'wouter';
+import Navigation from '@/components/navigation';
 
 export function StudentDashboard() {
   const { user, profile, logout } = useAuth();
@@ -68,7 +69,9 @@ export function StudentDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50" data-testid="student-dashboard">
-      {/* Header */}
+      <Navigation />
+      
+      {/* Dashboard Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
@@ -94,12 +97,6 @@ export function StudentDashboard() {
               </div>
             </div>
             <div className="flex items-center space-x-3">
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/graduate-registration">
-                  <Plus className="w-4 h-4 mr-2" />
-                  졸업생 등록
-                </Link>
-              </Button>
               <Button variant="outline" size="sm">
                 <Bell className="w-4 h-4 mr-2" />
                 알림 {quickStats.unreadMessages}
@@ -109,14 +106,6 @@ export function StudentDashboard() {
                   <User className="w-4 h-4 mr-2" />
                   프로필
                 </Link>
-              </Button>
-              <Button variant="outline" size="sm">
-                <Settings className="w-4 h-4 mr-2" />
-                설정
-              </Button>
-              <Button variant="outline" size="sm" onClick={handleLogout}>
-                <LogOut className="w-4 h-4 mr-2" />
-                로그아웃
               </Button>
             </div>
           </div>

@@ -19,6 +19,7 @@ import {
   AlertTriangle, Activity, BarChart3, Trash2, Eye, Edit, 
   Building, Briefcase, FileText, Award, Shield, Clock, CheckCircle
 } from 'lucide-react';
+import Navigation from '@/components/navigation';
 
 export function AdminDashboard() {
   const { user } = useAuth();
@@ -981,7 +982,9 @@ export function AdminDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50" data-testid="admin-dashboard">
-      {/* Header */}
+      <Navigation />
+      
+      {/* Dashboard Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">

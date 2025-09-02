@@ -19,6 +19,7 @@ import {
   Settings
 } from 'lucide-react';
 import { Link } from 'wouter';
+import Navigation from '@/components/navigation';
 
 export function TeacherDashboard() {
   const { user, profile, logout } = useAuth();
@@ -95,7 +96,9 @@ export function TeacherDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50" data-testid="teacher-dashboard">
-      {/* Header */}
+      <Navigation />
+      
+      {/* Dashboard Header */}
       <div className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
           <div className="flex items-center justify-between">
@@ -130,14 +133,6 @@ export function TeacherDashboard() {
                   <User className="w-4 h-4 mr-2" />
                   프로필
                 </Link>
-              </Button>
-              <Button variant="outline" size="sm">
-                <Settings className="w-4 h-4 mr-2" />
-                설정
-              </Button>
-              <Button variant="outline" size="sm" onClick={handleLogout}>
-                <LogOut className="w-4 h-4 mr-2" />
-                로그아웃
               </Button>
             </div>
           </div>

@@ -15,19 +15,6 @@ export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const { user, isAuthenticated, logout, refreshUser } = useAuth();
 
-  const handleTestLogin = async () => {
-    try {
-      const response = await apiRequest('POST', '/api/auth/dev-login', {
-        userType: 'student'
-      });
-      
-      if (response.ok) {
-        await refreshUser();
-      }
-    } catch (error) {
-      console.error('테스트 로그인 실패:', error);
-    }
-  };
 
   const handleLogout = async () => {
     try {
@@ -39,6 +26,7 @@ export default function Navigation() {
 
   const navItems = [
     { label: "홈", href: "/" },
+    { label: "대시보드", href: "/dashboard" },
     { label: "채용 정보", href: "/jobs" },
     { label: "동문 네트워킹", href: "/networking" },
     { label: "진로 상담", href: "/counseling" },
@@ -145,16 +133,6 @@ export default function Navigation() {
                 </div>
               ) : (
                 <div className="flex items-center space-x-2">
-                  {process.env.NODE_ENV === 'development' && (
-                    <Button 
-                      variant="outline"
-                      onClick={handleTestLogin}
-                      data-testid="button-test-login"
-                      size="sm"
-                    >
-                      테스트 로그인
-                    </Button>
-                  )}
                   <Button asChild
                     className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                     data-testid="button-login"
@@ -253,18 +231,6 @@ export default function Navigation() {
                     </div>
                   ) : (
                     <div className="pt-4 border-t space-y-3">
-                      {process.env.NODE_ENV === 'development' && (
-                        <Button 
-                          variant="outline"
-                          onClick={() => {
-                            handleTestLogin();
-                            setIsOpen(false);
-                          }}
-                          data-testid="button-mobile-test-login"
-                        >
-                          테스트 로그인
-                        </Button>
-                      )}
                       <Button asChild
                         className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                         data-testid="button-mobile-login"

@@ -11,6 +11,7 @@ import {
   MapPin, Clock, Phone, Mail, Building, GraduationCap, User,
   Network, Heart, Eye, Plus, Edit, Trash, Share, Filter
 } from 'lucide-react';
+import Navigation from '@/components/navigation';
 
 export function GraduateDashboard() {
   const { user, logout } = useAuth();
@@ -64,7 +65,9 @@ export function GraduateDashboard() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      {/* 헤더 */}
+      <Navigation />
+      
+      {/* Dashboard Header */}
       <header className="bg-white shadow-sm border-b">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex justify-between items-center h-16">
@@ -82,14 +85,6 @@ export function GraduateDashboard() {
               <Button variant="outline" size="sm">
                 <Bell className="w-4 h-4 mr-2" />
                 알림
-              </Button>
-              <Button variant="outline" size="sm">
-                <Settings className="w-4 h-4 mr-2" />
-                설정
-              </Button>
-              <Button variant="outline" size="sm" onClick={handleLogout}>
-                <LogOut className="w-4 h-4 mr-2" />
-                로그아웃
               </Button>
             </div>
           </div>
