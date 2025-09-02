@@ -120,12 +120,14 @@ export default function TestLogin() {
         {/* Header */}
         <div className="text-center">
           <Link href="/" className="inline-block" data-testid="logo-home-link">
-            <div className="relative flex items-center justify-center space-x-3 mb-4 hover:opacity-80 transition-opacity">
-              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
-                <i className="fas fa-bridge text-white text-lg" aria-hidden="true"></i>
-              </div>
-              <div className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
-                <i className="fas fa-star text-white text-xs" aria-hidden="true"></i>
+            <div className="flex items-center space-x-3 mb-4 hover:opacity-80 transition-opacity">
+              <div className="relative flex-shrink-0">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+                  <i className="fas fa-bridge text-white text-lg" aria-hidden="true"></i>
+                </div>
+                <div className="absolute -top-1 -right-1 w-4 h-4 lg:w-5 lg:h-5 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
+                  <i className="fas fa-star text-white text-xs" aria-hidden="true"></i>
+                </div>
               </div>
               <div className="text-left">
                 <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
