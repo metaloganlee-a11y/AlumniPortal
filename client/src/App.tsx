@@ -12,6 +12,7 @@ import { CompanyDashboard } from "./components/dashboards/company-dashboard";
 import { AdminDashboard } from "./components/dashboards/admin-dashboard";
 import { UserProfilePage } from "@/components/profile/user-profile-page";
 import { UserConnectionSystem } from "@/components/network/user-connection-system";
+import PageLayout from "@/components/layout/page-layout";
 import Home from "@/pages/home";
 import NotFound from "@/pages/not-found";
 import JobsPage from "@/pages/jobs";
@@ -146,114 +147,114 @@ function Router() {
       </Route>
       
       {/* 모든 서비스 페이지 - 로그인 없이 접근 가능 */}
-      <Route path="/jobs" component={JobsPage} />
-      <Route path="/networking" component={NetworkingPage} />
-      <Route path="/job-fair" component={JobFairPage} />
-      <Route path="/education" component={EducationPage} />
-      <Route path="/certifications" component={CertificationsPage} />
-      <Route path="/certificates" component={CertificatesPage} />
-      <Route path="/verify-certificate" component={VerifyCertificatePage} />
-      <Route path="/startup" component={StartupPage} />
-      <Route path="/global" component={GlobalPage} />
-      <Route path="/industry-visit" component={IndustryVisitPage} />
-      <Route path="/success-stories" component={SuccessStoriesPage} />
-      <Route path="/success-stories/:id" component={SuccessStoryDetail} />
+      <Route path="/jobs">{() => <PageLayout><JobsPage /></PageLayout>}</Route>
+      <Route path="/networking">{() => <PageLayout><NetworkingPage /></PageLayout>}</Route>
+      <Route path="/job-fair">{() => <PageLayout><JobFairPage /></PageLayout>}</Route>
+      <Route path="/education">{() => <PageLayout><EducationPage /></PageLayout>}</Route>
+      <Route path="/certifications">{() => <PageLayout><CertificationsPage /></PageLayout>}</Route>
+      <Route path="/certificates">{() => <PageLayout><CertificatesPage /></PageLayout>}</Route>
+      <Route path="/verify-certificate">{() => <PageLayout><VerifyCertificatePage /></PageLayout>}</Route>
+      <Route path="/startup">{() => <PageLayout><StartupPage /></PageLayout>}</Route>
+      <Route path="/global">{() => <PageLayout><GlobalPage /></PageLayout>}</Route>
+      <Route path="/industry-visit">{() => <PageLayout><IndustryVisitPage /></PageLayout>}</Route>
+      <Route path="/success-stories">{() => <PageLayout><SuccessStoriesPage /></PageLayout>}</Route>
+      <Route path="/success-stories/:id">{() => <PageLayout><SuccessStoryDetail /></PageLayout>}</Route>
       
       {/* 로그인 필요 페이지들 */}
       <Route path="/my-applications">
-        {() => <LoginRequired><MyApplicationsPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired><MyApplicationsPage /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/counseling">
-        {() => <LoginRequired><CounselingPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired><CounselingPage /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/career">
-        {() => <LoginRequired><CareerPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired><CareerPage /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/monitoring">
-        {() => <LoginRequired requiredUserTypes={['admin', 'teacher']}><MonitoringPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['admin', 'teacher']}><MonitoringPage /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/applications">
-        {() => <LoginRequired><ApplicationsPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired><ApplicationsPage /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/jobs/bookmarks">
-        {() => <LoginRequired><JobBookmarksPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired><JobBookmarksPage /></LoginRequired></PageLayout>}
       </Route>
       
       {/* 기업 전용 페이지들 */}
       <Route path="/talent-pool">
-        {() => <LoginRequired requiredUserTypes={['company']}><TalentPoolPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['company']}><TalentPoolPage /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/analytics">
-        {() => <LoginRequired requiredUserTypes={['company']}><AnalyticsPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['company']}><AnalyticsPage /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/jobs/create">
-        {() => <LoginRequired requiredUserTypes={['company']}><JobCreatePage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['company']}><JobCreatePage /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/company/edit">
-        {() => <LoginRequired requiredUserTypes={['company']}><CompanyEditPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['company']}><CompanyEditPage /></LoginRequired></PageLayout>}
       </Route>
       
       {/* 교사/관리자 전용 페이지들 */}
       <Route path="/students">
-        {() => <LoginRequired requiredUserTypes={['teacher', 'admin']}><StudentsPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['teacher', 'admin']}><StudentsPage /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/reports">
-        {() => <LoginRequired requiredUserTypes={['teacher', 'admin']}><ReportsPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['teacher', 'admin']}><ReportsPage /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/stats">
-        {() => <LoginRequired requiredUserTypes={['teacher', 'admin']}><StatsPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['teacher', 'admin']}><StatsPage /></LoginRequired></PageLayout>}
       </Route>
       
       {/* 관리자 전용 페이지 */}
       <Route path="/admin/notification-templates">
-        {() => <LoginRequired requiredUserTypes={['admin']}><NotificationTemplates /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['admin']}><NotificationTemplates /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/admin/certificates">
-        {() => <LoginRequired requiredUserTypes={['admin']}><AdminCertificatesPage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['admin']}><AdminCertificatesPage /></LoginRequired></PageLayout>}
       </Route>
       
       {/* 등록 페이지 - 로그인 없이 접근 가능 */}
-      <Route path="/graduate-registration" component={GraduateRegistrationPage} />
-      <Route path="/company-registration" component={CompanyRegistrationPage} />
+      <Route path="/graduate-registration">{() => <PageLayout><GraduateRegistrationPage /></PageLayout>}</Route>
+      <Route path="/company-registration">{() => <PageLayout><CompanyRegistrationPage /></PageLayout>}</Route>
       
       {/* 프로필 관련 페이지 */}
       <Route path="/profile">
-        {() => <LoginRequired><UserProfilePage /></LoginRequired>}
+        {() => <PageLayout><LoginRequired><UserProfilePage /></LoginRequired></PageLayout>}
       </Route>
-      <Route path="/profile/:userId" component={UserProfilePage} />
+      <Route path="/profile/:userId">{() => <PageLayout><UserProfilePage /></PageLayout>}</Route>
       <Route path="/profile/complete">
         {() => {
           const ProfileComplete = require('@/pages/profile/complete').default;
-          return <LoginRequired><ProfileComplete /></LoginRequired>;
+          return <PageLayout><LoginRequired><ProfileComplete /></LoginRequired></PageLayout>;
         }}
       </Route>
       <Route path="/network">
-        {() => <LoginRequired><UserConnectionSystem /></LoginRequired>}
+        {() => <PageLayout><LoginRequired><UserConnectionSystem /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/connections">
-        {() => <LoginRequired><UserConnectionSystem /></LoginRequired>}
+        {() => <PageLayout><LoginRequired><UserConnectionSystem /></LoginRequired></PageLayout>}
       </Route>
       
       {/* 이력서 첨삭 서비스 페이지들 */}
       <Route path="/resume-service-hub">
-        <ResumeServiceHub />
+        {() => <PageLayout><ResumeServiceHub /></PageLayout>}
       </Route>
       <Route path="/resume-management">
-        {() => <LoginRequired requiredUserTypes={['student', 'graduate']}><ResumeManagement /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['student', 'graduate']}><ResumeManagement /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/teacher-resume-review">
-        {() => <LoginRequired requiredUserTypes={['teacher']}><TeacherResumeReview /></LoginRequired>}
+        {() => <PageLayout><LoginRequired requiredUserTypes={['teacher']}><TeacherResumeReview /></LoginRequired></PageLayout>}
       </Route>
       <Route path="/ai-resume-review">
-        {() => <LoginRequired><AIResumeReview /></LoginRequired>}
+        {() => <PageLayout><LoginRequired><AIResumeReview /></LoginRequired></PageLayout>}
       </Route>
       
       {/* AI 추천 서비스 */}
       <Route path="/ai-recommendations">
-        {() => <LoginRequired><AIRecommendations /></LoginRequired>}
+        {() => <PageLayout><LoginRequired><AIRecommendations /></LoginRequired></PageLayout>}
       </Route>
       
-      <Route component={NotFound} />
+      <Route>{() => <PageLayout><NotFound /></PageLayout>}</Route>
     </Switch>
   );
 }
