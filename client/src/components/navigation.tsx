@@ -126,12 +126,40 @@ export default function Navigation() {
             </div>
 
             <div className="flex items-center space-x-2 lg:space-x-3 border-l border-border pl-4">
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/graduate-registration">졸업생 등록</Link>
-              </Button>
-              <Button variant="outline" size="sm" asChild>
-                <Link href="/company-registration">회사 정보 등록</Link>
-              </Button>
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="outline" size="sm" className="whitespace-nowrap">
+                    회원가입 ▼
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-48">
+                  <DropdownMenuItem asChild>
+                    <Link href="/student-registration" className="w-full">
+                      재학생 등록
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/graduate-registration" className="w-full">
+                      졸업생 등록
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/teacher-registration" className="w-full">
+                      교사 등록
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/company-registration" className="w-full">
+                      기업 등록
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem asChild>
+                    <Link href="/admin-registration" className="w-full">
+                      관리자 등록
+                    </Link>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
               
               {isAuthenticated ? (
                 <Button 
@@ -215,12 +243,24 @@ export default function Navigation() {
                   </div>
                   
                   <div className="pt-4 border-t space-y-3">
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href="/graduate-registration" onClick={() => setIsOpen(false)}>졸업생 등록</Link>
-                    </Button>
-                    <Button variant="outline" size="sm" asChild>
-                      <Link href="/company-registration" onClick={() => setIsOpen(false)}>회사 정보 등록</Link>
-                    </Button>
+                    <p className="text-sm font-medium text-foreground mb-2">회원가입</p>
+                    <div className="space-y-2">
+                      <Button variant="outline" size="sm" asChild className="w-full">
+                        <Link href="/student-registration" onClick={() => setIsOpen(false)}>재학생 등록</Link>
+                      </Button>
+                      <Button variant="outline" size="sm" asChild className="w-full">
+                        <Link href="/graduate-registration" onClick={() => setIsOpen(false)}>졸업생 등록</Link>
+                      </Button>
+                      <Button variant="outline" size="sm" asChild className="w-full">
+                        <Link href="/teacher-registration" onClick={() => setIsOpen(false)}>교사 등록</Link>
+                      </Button>
+                      <Button variant="outline" size="sm" asChild className="w-full">
+                        <Link href="/company-registration" onClick={() => setIsOpen(false)}>기업 등록</Link>
+                      </Button>
+                      <Button variant="outline" size="sm" asChild className="w-full">
+                        <Link href="/admin-registration" onClick={() => setIsOpen(false)}>관리자 등록</Link>
+                      </Button>
+                    </div>
                   </div>
                   
                   <div className="pt-4 border-t">

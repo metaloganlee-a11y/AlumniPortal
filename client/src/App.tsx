@@ -32,6 +32,9 @@ import SuccessStoryDetail from "@/pages/success-story-detail";
 import MonitoringPage from "@/pages/monitoring";
 import GraduateRegistrationPage from "@/pages/graduate-registration";
 import CompanyRegistrationPage from "@/pages/company-registration";
+import StudentRegistrationPage from "@/pages/student-registration";
+import TeacherRegistrationPage from "@/pages/teacher-registration";
+import AdminRegistrationPage from "@/pages/admin-registration";
 import TestLogin from "@/pages/test-login";
 import MyApplicationsPage from "@/pages/my-applications";
 import NotificationTemplates from "@/pages/admin/notification-templates";
@@ -100,8 +103,8 @@ function HomeOrDashboard() {
     return <DashboardRouter />;
   }
 
-  // 로그인되지 않은 사용자는 홈페이지 표시
-  return <Home />;
+  // 로그인되지 않은 사용자는 홈페이지 표시 (PageLayout으로 네비게이션 포함)
+  return <PageLayout><Home /></PageLayout>;
 }
 
 function Router() {
@@ -216,6 +219,9 @@ function Router() {
       {/* 등록 페이지 - 로그인 없이 접근 가능 */}
       <Route path="/graduate-registration">{() => <PageLayout><GraduateRegistrationPage /></PageLayout>}</Route>
       <Route path="/company-registration">{() => <PageLayout><CompanyRegistrationPage /></PageLayout>}</Route>
+      <Route path="/student-registration">{() => <PageLayout><StudentRegistrationPage /></PageLayout>}</Route>
+      <Route path="/teacher-registration">{() => <PageLayout><TeacherRegistrationPage /></PageLayout>}</Route>
+      <Route path="/admin-registration">{() => <PageLayout><AdminRegistrationPage /></PageLayout>}</Route>
       
       {/* 프로필 관련 페이지 */}
       <Route path="/profile">
