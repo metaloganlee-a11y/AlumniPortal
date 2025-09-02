@@ -70,7 +70,7 @@ export default function Navigation() {
     <nav className="bg-white shadow-sm border-b border-border sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 lg:h-18">
-          <div className="flex items-center">
+          <div className="flex items-center flex-shrink-0">
             <Link href="/" className="flex items-center space-x-3" data-testid="logo">
               <div className="relative flex-shrink-0">
                 <div className="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg transition-all duration-200">
@@ -91,36 +91,38 @@ export default function Navigation() {
             </Link>
           </div>
           
-          <div className="hidden md:flex items-center space-x-3 lg:space-x-5 xl:space-x-6">
-            {navItems.map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="text-foreground hover:text-primary transition-colors font-medium"
-                data-testid={`nav-${item.label.replace(/\s+/g, '-')}`}
-              >
-                {item.label}
-              </Link>
-            ))}
-            
-            <DropdownMenu>
-              <DropdownMenuTrigger asChild>
-                <button className="text-foreground hover:text-primary transition-colors font-medium">
-                  전체 서비스 ▼
-                </button>
-              </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-48">
-                {serviceItems.map((item) => (
-                  <DropdownMenuItem key={item.href} asChild>
-                    <Link href={item.href} className="w-full">
-                      {item.label}
-                    </Link>
-                  </DropdownMenuItem>
-                ))}
-              </DropdownMenuContent>
-            </DropdownMenu>
+          <div className="hidden md:flex items-center space-x-4 lg:space-x-6 flex-1 justify-end">
+            <div className="flex items-center space-x-3 lg:space-x-5">
+              {navItems.map((item) => (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className="text-foreground hover:text-primary transition-colors font-medium whitespace-nowrap"
+                  data-testid={`nav-${item.label.replace(/\s+/g, '-')}`}
+                >
+                  {item.label}
+                </Link>
+              ))}
+              
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <button className="text-foreground hover:text-primary transition-colors font-medium whitespace-nowrap">
+                    전체 서비스 ▼
+                  </button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent className="w-48">
+                  {serviceItems.map((item) => (
+                    <DropdownMenuItem key={item.href} asChild>
+                      <Link href={item.href} className="w-full">
+                        {item.label}
+                      </Link>
+                    </DropdownMenuItem>
+                  ))}
+                </DropdownMenuContent>
+              </DropdownMenu>
+            </div>
 
-            <div className="flex items-center space-x-2 lg:space-x-3 ml-2 lg:ml-4">
+            <div className="flex items-center space-x-2 lg:space-x-3 border-l border-border pl-4">
               <Button variant="outline" size="sm" asChild>
                 <Link href="/graduate-registration">졸업생 등록</Link>
               </Button>
@@ -129,35 +131,22 @@ export default function Navigation() {
               </Button>
               
               {isAuthenticated ? (
-                <div className="flex flex-col items-end space-y-1 ml-3">
-                  <div className="flex items-center space-x-3">
-                    <span className="text-sm text-muted-foreground">
-                      {user?.name || user?.email || '사용자'}님
-                    </span>
-                    <Button 
-                      variant="outline"
-                      size="sm"
-                      onClick={handleLogout}
-                      data-testid="button-logout"
-                    >
-                      로그아웃
-                    </Button>
-                  </div>
-                  {user?.userType && (
-                    <div className="text-xs text-primary font-medium bg-primary/10 px-2 py-1 rounded-full">
-                      {getUserTypeLabel(user.userType)}
-                    </div>
-                  )}
-                </div>
+                <Button 
+                  variant="outline"
+                  size="sm"
+                  onClick={handleLogout}
+                  data-testid="button-logout"
+                >
+                  로그아웃
+                </Button>
               ) : (
-                <div className="flex items-center space-x-2 ml-3">
-                  <Button asChild
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                    data-testid="button-login"
-                  >
-                    <Link href="/login">로그인</Link>
-                  </Button>
-                </div>
+                <Button asChild
+                  size="sm"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                  data-testid="button-login"
+                >
+                  <Link href="/login">로그인</Link>
+                </Button>
               )}
             </div>
           </div>
@@ -231,39 +220,28 @@ export default function Navigation() {
                     </Button>
                   </div>
                   
-                  {isAuthenticated ? (
-                    <div className="pt-4 border-t space-y-3">
-                      <div className="flex flex-col space-y-2">
-                        <p className="text-sm text-muted-foreground">
-                          {user?.name || user?.email || '사용자'}님
-                        </p>
-                        <Button 
-                          variant="outline"
-                          onClick={() => {
-                            handleLogout();
-                            setIsOpen(false);
-                          }}
-                          data-testid="button-mobile-logout"
-                        >
-                          로그아웃
-                        </Button>
-                        {user?.userType && (
-                          <div className="inline-flex text-xs text-primary font-medium bg-primary/10 px-2 py-1 rounded-full self-start">
-                            {getUserTypeLabel(user.userType)}
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  ) : (
-                    <div className="pt-4 border-t space-y-3">
+                  <div className="pt-4 border-t">
+                    {isAuthenticated ? (
+                      <Button 
+                        variant="outline"
+                        onClick={() => {
+                          handleLogout();
+                          setIsOpen(false);
+                        }}
+                        data-testid="button-mobile-logout"
+                        className="w-full"
+                      >
+                        로그아웃
+                      </Button>
+                    ) : (
                       <Button asChild
-                        className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                        className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors w-full"
                         data-testid="button-mobile-login"
                       >
                         <Link href="/login" onClick={() => setIsOpen(false)}>로그인</Link>
                       </Button>
-                    </div>
-                  )}
+                    )}
+                  </div>
                 </div>
               </SheetContent>
             </Sheet>
