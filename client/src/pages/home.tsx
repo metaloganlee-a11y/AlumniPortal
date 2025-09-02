@@ -8,14 +8,12 @@ import Footer from "@/components/footer";
 
 export default function Home() {
   return (
-    <div className="min-h-screen bg-background text-foreground font-korean">
-      <Navigation />
+    <>
       <HeroSection />
       <StatisticsSection />
       <ServicesSection />
       <SuccessStories />
       <QuickServices />
-      <Footer />
-    </div>
+    </>
   );
 }

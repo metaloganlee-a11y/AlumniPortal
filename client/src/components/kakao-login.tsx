@@ -9,20 +9,34 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
-import { MessageCircle, User, GraduationCap, Building, Shield, LogIn, Smartphone, Zap, Home } from 'lucide-react';
+import { MessageCircle, User, GraduationCap, Building, Shield, LogIn, Smartphone, Zap, Home, Users } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { Link } from 'wouter';
-import { UserTypeSelection } from './user-type-selection';
 
 export function KakaoLogin() {
   const [isLoading, setIsLoading] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
-  const [currentStep, setCurrentStep] = useState<'kakao' | 'userType'>('kakao');
-  const [kakaoUserInfo, setKakaoUserInfo] = useState<any>(null);
+  const [selectedUserType, setSelectedUserType] = useState('student');
   const { login, refreshUser } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
+
+  const userTypes = [
+    { type: 'student', label: '재학생', color: 'bg-blue-500', icon: <User className="w-4 h-4" /> },
+    { type: 'graduate', label: '졸업생', color: 'bg-green-500', icon: <GraduationCap className="w-4 h-4" /> },
+    { type: 'teacher', label: '교사', color: 'bg-purple-500', icon: <Users className="w-4 h-4" /> },
+    { type: 'company', label: '기업', color: 'bg-orange-500', icon: <Building className="w-4 h-4" /> },
+    { type: 'admin', label: '관리자', color: 'bg-red-500', icon: <Shield className="w-4 h-4" /> }
+  ];
+
+  const testAccounts = [
+    { type: 'student', label: '재학생', color: 'bg-blue-500' },
+    { type: 'graduate', label: '졸업생', color: 'bg-green-500' },
+    { type: 'teacher', label: '교사', color: 'bg-purple-500' },
+    { type: 'company', label: '기업', color: 'bg-orange-500' },
+    { type: 'admin', label: '관리자', color: 'bg-red-500' }
+  ];
 
   const handleKakaoLogin = async () => {
     setIsLoading(true);
@@ -36,18 +50,23 @@ export function KakaoLogin() {
           profile_image: null,
         },
         kakao_account: {
-          email: 'user@dreambridge.com',
+          email: `user${Math.floor(Math.random() * 1000000)}@dreambridge.com`,
         },
+        userType: selectedUserType // 선택된 사용자 타입 포함
       };
 
-      // 1차 카카오 로그인만 완료, 사용자 타입 선택 단계로 이동
-      setKakaoUserInfo(simulatedUserInfo);
-      setCurrentStep('userType');
+      // 카카오 로그인과 동시에 사용자 타입으로 바로 로그인 처리
+      await login(simulatedUserInfo, selectedUserType);
       
       toast({
         title: '카카오톡 로그인 성공',
-        description: '사용자 유형을 선택해주세요.',
+        description: `${getUserTypeLabel(selectedUserType)} 계정으로 로그인되었습니다!`,
       });
+      
+      // 사용자 타입별 대시보드로 이동
+      setTimeout(() => {
+        redirectToDashboard(selectedUserType);
+      }, 1000);
     } catch (error) {
       toast({
         title: '카카오톡 로그인 실패',
@@ -63,27 +82,26 @@ export function KakaoLogin() {
   const handleTestAccountLogin = async (userType: string) => {
     setIsLoading(true);
     try {
-      const res = await apiRequest('/api/auth/test-login', {
+      const res = await apiRequest('/api/auth/dev-login', {
         method: 'POST',
-        body: JSON.stringify({
-          username: userType,
-          password: userType,
-          userType: userType
-        })
+        body: JSON.stringify({ userType })
       });
       
       await refreshUser();
+      
       toast({
         title: '테스트 로그인 성공',
         description: `${getUserTypeLabel(userType)} 계정으로 로그인되었습니다.`,
       });
       
-      // 사용자 타입별 대시보드로 자동 이동
-      redirectToDashboard(userType);
+      // 사용자 타입별 대시보드로 이동
+      setTimeout(() => {
+        redirectToDashboard(userType);
+      }, 1000);
     } catch (error) {
       toast({
         title: '테스트 로그인 실패',
-        description: '테스트 로그인 중 오류가 발생했습니다.',
+        description: '로그인 중 오류가 발생했습니다.',
         variant: 'destructive',
       });
     } finally {
@@ -91,32 +109,30 @@ export function KakaoLogin() {
     }
   };
 
-  // 수동 테스트 로그인 및 대시보드 이동
+  // 수동 테스트 로그인
   const handleManualTestLogin = async () => {
     setIsLoading(true);
     try {
-      const userType = getUserTypeFromCredentials(username, password);
       const res = await apiRequest('/api/auth/test-login', {
         method: 'POST',
-        body: JSON.stringify({
-          username,
-          password,
-          userType
-        })
+        body: JSON.stringify({ username, password })
       });
       
       await refreshUser();
+      
       toast({
         title: '로그인 성공',
-        description: `${getUserTypeLabel(userType)} 계정으로 로그인되었습니다.`,
+        description: '테스트 계정으로 로그인되었습니다.',
       });
       
-      // 사용자 타입별 대시보드로 자동 이동
-      redirectToDashboard(userType);
+      // 로그인 후 대시보드로 이동
+      setTimeout(() => {
+        setLocation('/dashboard');
+      }, 1000);
     } catch (error) {
       toast({
         title: '로그인 실패',
-        description: '아이디 또는 비밀번호가 올바르지 않습니다.',
+        description: '아이디 또는 비밀번호가 잘못되었습니다.',
         variant: 'destructive',
       });
     } finally {
@@ -124,81 +140,33 @@ export function KakaoLogin() {
     }
   };
 
-  const getUserTypeFromCredentials = (username: string, password: string) => {
-    if (username === 'student' && password === 'student') return 'student';
-    if (username === 'graduate' && password === 'graduate') return 'graduate';
-    if (username === 'teacher' && password === 'teacher') return 'teacher';
-    if (username === 'company' && password === 'company') return 'company';
-    if (username === 'admin' && password === 'admin') return 'admin';
-    return 'student'; // 기본값
-  };
-
-  // 사용자 타입별 대시보드로 리다이렉트
   const redirectToDashboard = (userType: string) => {
-    setTimeout(() => {
-      switch (userType) {
-        case 'student':
-          setLocation('/dashboard/student');
-          break;
-        case 'graduate':
-          setLocation('/dashboard/graduate');
-          break;
-        case 'teacher':
-          setLocation('/dashboard/teacher');
-          break;
-        case 'company':
-          setLocation('/dashboard/company');
-          break;
-        case 'admin':
-          setLocation('/dashboard/admin');
-          break;
-        default:
-          setLocation('/dashboard');
-      }
-    }, 1000); // 1초 후 이동 (토스트 메시지 표시 시간)
-  };
-
-  const getUserTypeIcon = (type: string) => {
-    switch (type) {
-      case 'student': return <User className="w-4 h-4" />;
-      case 'graduate': return <GraduationCap className="w-4 h-4" />;
-      case 'teacher': return <User className="w-4 h-4" />;
-      case 'company': return <Building className="w-4 h-4" />;
-      case 'admin': return <Shield className="w-4 h-4" />;
-      default: return <User className="w-4 h-4" />;
+    switch (userType) {
+      case 'student':
+        setLocation('/dashboard/student');
+        break;
+      case 'graduate':
+        setLocation('/dashboard/graduate');
+        break;
+      case 'teacher':
+        setLocation('/dashboard/teacher');
+        break;
+      case 'company':
+        setLocation('/dashboard/company');
+        break;
+      case 'admin':
+        setLocation('/dashboard/admin');
+        break;
+      default:
+        setLocation('/dashboard');
     }
   };
 
   const getUserTypeLabel = (type: string) => {
-    switch (type) {
-      case 'student': return '재학생';
-      case 'graduate': return '졸업생';
-      case 'teacher': return '교사';
-      case 'company': return '기업';
-      case 'admin': return '관리자';
-      default: return type;
-    }
+    const userType = userTypes.find(t => t.type === type);
+    return userType?.label || type;
   };
 
-  const testAccounts = [
-    { type: 'student', label: '재학생', color: 'bg-blue-500' },
-    { type: 'graduate', label: '졸업생', color: 'bg-green-500' },
-    { type: 'teacher', label: '교사', color: 'bg-purple-500' },
-    { type: 'company', label: '기업', color: 'bg-orange-500' },
-    { type: 'admin', label: '관리자', color: 'bg-red-500' }
-  ];
-
-  // 2차 로그인: 사용자 타입 선택 단계
-  if (currentStep === 'userType') {
-    return (
-      <UserTypeSelection 
-        kakaoUserInfo={kakaoUserInfo} 
-        onBack={() => setCurrentStep('kakao')} 
-      />
-    );
-  }
-
-  // 1차 로그인: 카카오톡 로그인 단계
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-4" data-testid="login-page">
       <Card className="w-full max-w-md" data-testid="login-card">
@@ -244,6 +212,38 @@ export function KakaoLogin() {
             </TabsList>
             
             <TabsContent value="kakao" className="space-y-4">
+              {/* 사용자 타입 선택 */}
+              <div className="mb-4">
+                <Label className="text-sm font-medium text-gray-700 mb-3 block">
+                  사용자 유형을 선택하세요
+                </Label>
+                <div className="grid grid-cols-1 gap-2">
+                  {userTypes.map((userType) => (
+                    <div key={userType.type} className="flex items-center space-x-2">
+                      <input
+                        type="radio"
+                        id={userType.type}
+                        name="userType"
+                        value={userType.type}
+                        checked={selectedUserType === userType.type}
+                        onChange={(e) => setSelectedUserType(e.target.value)}
+                        className="text-blue-600"
+                        data-testid={`radio-user-type-${userType.type}`}
+                      />
+                      <label
+                        htmlFor={userType.type}
+                        className="flex items-center space-x-2 text-sm text-gray-700 cursor-pointer"
+                      >
+                        <div className={`w-6 h-6 rounded ${userType.color} flex items-center justify-center text-white text-xs`}>
+                          {userType.icon}
+                        </div>
+                        <span>{userType.label}</span>
+                      </label>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
               <Button
                 onClick={handleKakaoLogin}
                 disabled={isLoading}
@@ -352,13 +352,8 @@ export function KakaoLogin() {
               <div>✓ 경력 관리</div>
               <div>✓ AI 추천</div>
               <div>✓ 창업 지원</div>
-              <div>✓ 자격증 정보</div>
+              <div>✓ 글로벌 프로그램</div>
             </div>
-          </div>
-
-          <div className="mt-4 text-center text-sm text-gray-500">
-            <p>🌉 꿈을 연결하는 다리, 드림브릿지</p>
-            <p>전주공업고등학교 졸업생 네트워크</p>
           </div>
         </CardContent>
       </Card>
