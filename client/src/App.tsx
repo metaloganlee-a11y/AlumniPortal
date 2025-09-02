@@ -97,6 +97,9 @@ function Router() {
       {/* 메인 페이지 - 로그인 상태에 따라 홈 또는 대시보드 */}
       <Route path="/" component={HomeOrDashboard} />
       
+      {/* 랜딩 페이지 - 항상 비로그인 상태의 메인 페이지 */}
+      <Route path="/landing" component={Home} />
+      
       {/* 로그인 관련 페이지 */}
       <Route path="/login" component={KakaoLogin} />
       <Route path="/test-login" component={TestLogin} />

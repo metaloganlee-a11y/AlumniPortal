@@ -36,7 +36,7 @@ export default function Navigation() {
   };
 
   const navItems = [
-    { label: "홈", href: "/" },
+    { label: "홈", href: "/landing" },
     { label: "채용 정보", href: "/jobs" },
     { label: "동문 네트워킹", href: "/networking" },
     { label: "진로 상담", href: "/counseling" },
@@ -71,7 +71,7 @@ export default function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex justify-between items-center h-16 lg:h-18">
           <div className="flex items-center flex-shrink-0">
-            <Link href="/" className="flex items-center space-x-3" data-testid="logo">
+            <Link href="/landing" className="flex items-center space-x-3" data-testid="logo">
               <div className="relative flex-shrink-0">
                 <div className="w-10 h-10 lg:w-12 lg:h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg transition-all duration-200">
                   <i className="fas fa-bridge text-white text-lg lg:text-xl" aria-hidden="true"></i>
