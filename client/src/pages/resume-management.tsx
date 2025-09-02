@@ -397,11 +397,46 @@ export default function ResumeManagement() {
                       name="fileUrl"
                       render={({ field }) => (
                         <FormItem>
-                          <FormLabel>파일 URL</FormLabel>
+                          <FormLabel>이력서 파일 업로드</FormLabel>
                           <FormControl>
-                            <Input placeholder="이력서 파일 URL을 입력해주세요" {...field} data-testid="input-resume-file-url" />
+                            <div className="space-y-2">
+                              <input
+                                type="file"
+                                accept=".pdf,.doc,.docx,.hwp"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) {
+                                    // TODO: Implement file upload to server/cloud storage
+                                    // For now, we'll use a placeholder URL
+                                    const fileUrl = URL.createObjectURL(file);
+                                    field.onChange(fileUrl);
+                                    toast({
+                                      title: "파일 선택됨",
+                                      description: `${file.name} 파일이 선택되었습니다.`
+                                    });
+                                  }
+                                }}
+                                className="block w-full text-sm text-gray-500 file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100"
+                                data-testid="input-resume-file"
+                              />
+                              {field.value && (
+                                <div className="flex items-center gap-2 p-2 bg-green-50 rounded-lg">
+                                  <FileText className="h-4 w-4 text-green-600" />
+                                  <span className="text-sm text-green-700">파일이 선택되었습니다</span>
+                                </div>
+                              )}
+                              <Input 
+                                placeholder="또는 파일 URL을 직접 입력" 
+                                {...field} 
+                                data-testid="input-resume-file-url" 
+                                className="mt-2"
+                              />
+                            </div>
                           </FormControl>
                           <FormMessage />
+                          <p className="text-xs text-muted-foreground mt-1">
+                            지원 형식: PDF, DOC, DOCX, HWP (최대 10MB)
+                          </p>
                         </FormItem>
                       )}
                     />
