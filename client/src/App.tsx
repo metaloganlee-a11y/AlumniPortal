@@ -48,6 +48,7 @@ import LoginRequired from "@/components/auth/login-required";
 import ResumeManagement from "@/pages/resume-management";
 import TeacherResumeReview from "@/pages/teacher-resume-review";
 import AIResumeReview from "@/pages/ai-resume-review";
+import ResumeServiceHub from "@/pages/resume-service-hub";
 
 function LoadingScreen() {
   return (
@@ -233,6 +234,9 @@ function Router() {
       </Route>
       
       {/* 이력서 첨삭 서비스 페이지들 */}
+      <Route path="/resume-service-hub">
+        <ResumeServiceHub />
+      </Route>
       <Route path="/resume-management">
         {() => <LoginRequired requiredUserTypes={['student', 'graduate']}><ResumeManagement /></LoginRequired>}
       </Route>

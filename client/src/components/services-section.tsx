@@ -1,5 +1,6 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { Link } from "wouter";
+import { Link, useLocation } from "wouter";
+import { useAuth } from "@/hooks/useAuth";
 
 interface ServiceCard {
   icon: string;
@@ -11,6 +12,36 @@ interface ServiceCard {
 }
 
 export default function ServicesSection() {
+  const { user, isAuthenticated } = useAuth();
+  const [, setLocation] = useLocation();
+
+  // 이력서 첨삭 서비스 클릭 핸들러
+  const handleResumeServiceClick = (e: React.MouseEvent) => {
+    e.preventDefault();
+    
+    if (!isAuthenticated) {
+      // 로그인 필요
+      setLocation('/login');
+      return;
+    }
+
+    // 사용자 유형별 적절한 페이지로 이동
+    switch (user?.userType) {
+      case 'student':
+      case 'graduate':
+        setLocation('/resume-management');
+        break;
+      case 'teacher':
+        setLocation('/teacher-resume-review');
+        break;
+      case 'admin':
+      case 'company':
+      default:
+        setLocation('/ai-resume-review');
+        break;
+    }
+  };
+
   const services: ServiceCard[] = [
     {
       icon: "fas fa-briefcase",
@@ -98,7 +129,7 @@ export default function ServicesSection() {
       description: "AI 및 전문가 지원을 통한 이력서 작성 및 첨삭 서비스로 완벽한 이력서를 만들어보세요.",
       color: "bg-violet-600",
       textColor: "text-violet-600",
-      link: "/ai-recommendations"
+      link: "/resume-service-hub"
     },
     {
       icon: "fas fa-industry",
@@ -143,13 +174,23 @@ export default function ServicesSection() {
                 <p className="text-muted-foreground mb-6 leading-relaxed" data-testid={`text-service-description-${index}`}>
                   {service.description}
                 </p>
-                <Link 
-                  href={service.link}
-                  className={`${service.textColor} font-semibold hover:opacity-80 transition-colors flex items-center`}
-                  data-testid={`button-service-detail-${index}`}
-                >
-                  자세히 보기 <i className="fas fa-arrow-right ml-2" aria-hidden="true"></i>
-                </Link>
+                {service.title === "이력서 첨삭 서비스" ? (
+                  <button
+                    onClick={handleResumeServiceClick}
+                    className={`${service.textColor} font-semibold hover:opacity-80 transition-colors flex items-center bg-transparent border-none cursor-pointer p-0`}
+                    data-testid={`button-service-detail-${index}`}
+                  >
+                    자세히 보기 <i className="fas fa-arrow-right ml-2" aria-hidden="true"></i>
+                  </button>
+                ) : (
+                  <Link 
+                    href={service.link}
+                    className={`${service.textColor} font-semibold hover:opacity-80 transition-colors flex items-center`}
+                    data-testid={`button-service-detail-${index}`}
+                  >
+                    자세히 보기 <i className="fas fa-arrow-right ml-2" aria-hidden="true"></i>
+                  </Link>
+                )}
               </CardContent>
             </Card>
           ))}
