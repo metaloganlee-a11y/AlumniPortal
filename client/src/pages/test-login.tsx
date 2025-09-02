@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
-import { User, GraduationCap, Building, Shield, BookOpen, LogIn, LogOut } from 'lucide-react';
+import { User, GraduationCap, Building, Shield, BookOpen, LogIn, LogOut, Home } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { Link } from 'wouter';
 
@@ -119,9 +119,24 @@ export default function TestLogin() {
       <div className="w-full max-w-4xl space-y-6">
         {/* Header */}
         <div className="text-center">
-          <div className="mx-auto w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mb-4">
-            <span className="text-white font-bold text-xl">🌉</span>
-          </div>
+          <Link href="/" className="inline-block" data-testid="logo-home-link">
+            <div className="relative flex items-center justify-center space-x-3 mb-4 hover:opacity-80 transition-opacity">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+                <i className="fas fa-bridge text-white text-lg" aria-hidden="true"></i>
+              </div>
+              <div className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
+                <i className="fas fa-star text-white text-xs" aria-hidden="true"></i>
+              </div>
+              <div className="text-left">
+                <div className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  DREAM BRIDGE
+                </div>
+                <div className="text-xs text-muted-foreground -mt-1">
+                  전주공업고등학교 졸업생 네트워크
+                </div>
+              </div>
+            </div>
+          </Link>
           <h1 className="text-3xl font-bold text-gray-900 mb-2">드림브릿지 개발 테스트</h1>
           <p className="text-gray-600">전주공업고등학교 졸업생 네트워크 플랫폼 개발 환경</p>
         </div>

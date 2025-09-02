@@ -9,8 +9,9 @@ import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
 import { useToast } from '@/hooks/use-toast';
 import { useLocation } from 'wouter';
-import { MessageCircle, User, GraduationCap, Building, Shield, LogIn, Smartphone, Zap } from 'lucide-react';
+import { MessageCircle, User, GraduationCap, Building, Shield, LogIn, Smartphone, Zap, Home } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
+import { Link } from 'wouter';
 
 export function KakaoLogin() {
   const [isLoading, setIsLoading] = useState(false);
@@ -193,9 +194,24 @@ export function KakaoLogin() {
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-4" data-testid="login-page">
       <Card className="w-full max-w-md" data-testid="login-card">
         <CardHeader className="text-center">
-          <div className="mx-auto w-20 h-20 bg-gradient-to-br from-blue-600 to-indigo-600 rounded-full flex items-center justify-center mb-4 shadow-lg">
-            <Zap className="text-white w-10 h-10" />
-          </div>
+          <Link href="/" className="inline-block" data-testid="logo-home-link">
+            <div className="relative flex items-center justify-center space-x-3 mb-4 hover:opacity-80 transition-opacity">
+              <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-lg flex items-center justify-center shadow-lg">
+                <i className="fas fa-bridge text-white text-lg" aria-hidden="true"></i>
+              </div>
+              <div className="absolute -top-1 -right-1 w-4 h-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-full flex items-center justify-center">
+                <i className="fas fa-star text-white text-xs" aria-hidden="true"></i>
+              </div>
+              <div className="text-left">
+                <div className="text-xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  DREAM BRIDGE
+                </div>
+                <div className="text-xs text-muted-foreground -mt-1">
+                  전주공업고등학교 졸업생 네트워크
+                </div>
+              </div>
+            </div>
+          </Link>
           <CardTitle className="text-2xl font-bold text-gray-900">
             드림브릿지 로그인
           </CardTitle>

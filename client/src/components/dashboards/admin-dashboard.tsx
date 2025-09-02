@@ -17,9 +17,10 @@ import { ContentCrudSystem } from '@/components/admin/content-crud-system';
 import { 
   Users, Settings, Database, MessageSquare, Bell, TrendingUp, 
   AlertTriangle, Activity, BarChart3, Trash2, Eye, Edit, 
-  Building, Briefcase, FileText, Award, Shield, Clock, CheckCircle
+  Building, Briefcase, FileText, Award, Shield, Clock, CheckCircle, User
 } from 'lucide-react';
 import Navigation from '@/components/navigation';
+import { Link } from 'wouter';
 
 export function AdminDashboard() {
   const { user } = useAuth();
@@ -1019,9 +1020,36 @@ export function AdminDashboard() {
               </div>
             </div>
             <div className="flex items-center space-x-3 flex-shrink-0">
+              <div className="flex items-center space-x-3 mr-4">
+                <div className="w-8 h-8 bg-red-100 rounded-full flex items-center justify-center">
+                  {user?.profileImage ? (
+                    <img 
+                      src={user.profileImage} 
+                      alt="Profile" 
+                      className="w-8 h-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-4 h-4 text-red-600" />
+                  )}
+                </div>
+                <div className="text-right hidden sm:block">
+                  <p className="text-sm font-medium text-gray-900">{user?.name || '관리자'}님</p>
+                  <p className="text-xs text-red-600 font-medium">관리자</p>
+                </div>
+              </div>
+              <Button variant="outline" size="sm">
+                <Bell className="w-4 h-4 mr-2" />
+                <span className="hidden sm:inline">알림</span>
+              </Button>
               <Button variant="outline" size="sm">
                 <Settings className="w-4 h-4 mr-2" />
                 <span className="hidden sm:inline">설정</span>
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/profile">
+                  <User className="w-4 h-4 mr-2" />
+                  <span className="hidden sm:inline">프로필</span>
+                </Link>
               </Button>
             </div>
           </div>

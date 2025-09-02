@@ -130,26 +130,35 @@ export function CompanyDashboard() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div className="w-12 h-12 bg-purple-600 rounded-full flex items-center justify-center">
-                {user?.profileImage ? (
-                  <img 
-                    src={user.profileImage} 
-                    alt="Profile" 
-                    className="w-12 h-12 rounded-full object-cover"
-                  />
-                ) : (
-                  <Building className="w-6 h-6 text-white" />
-                )}
+                <Building className="w-6 h-6 text-white" />
               </div>
               <div>
                 <h1 className="text-xl font-semibold text-gray-900" data-testid="text-welcome-message">
-                  안녕하세요, {user?.name}님!
+                  기업 대시보드
                 </h1>
                 <p className="text-sm text-gray-600">
-                  기업 관리자 · 채용 담당자
+                  채용 관리 및 인재 발굴
                 </p>
               </div>
             </div>
             <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-3 mr-4">
+                <div className="w-8 h-8 bg-purple-100 rounded-full flex items-center justify-center">
+                  {user?.profileImage ? (
+                    <img 
+                      src={user.profileImage} 
+                      alt="Profile" 
+                      className="w-8 h-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-4 h-4 text-purple-600" />
+                  )}
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-medium text-gray-900">{user?.name}님</p>
+                  <p className="text-xs text-purple-600 font-medium">기업 관리자</p>
+                </div>
+              </div>
               <Button variant="outline" size="sm">
                 <Bell className="w-4 h-4 mr-2" />
                 알림 {companyStats.totalApplications}

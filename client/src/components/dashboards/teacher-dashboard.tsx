@@ -104,26 +104,35 @@ export function TeacherDashboard() {
           <div className="flex items-center justify-between">
             <div className="flex items-center space-x-4">
               <div className="w-12 h-12 bg-green-600 rounded-full flex items-center justify-center">
-                {user?.profileImage ? (
-                  <img 
-                    src={user.profileImage} 
-                    alt="Profile" 
-                    className="w-12 h-12 rounded-full object-cover"
-                  />
-                ) : (
-                  <User className="w-6 h-6 text-white" />
-                )}
+                <BookOpen className="w-6 h-6 text-white" />
               </div>
               <div>
                 <h1 className="text-xl font-semibold text-gray-900" data-testid="text-welcome-message">
-                  안녕하세요, {user?.name} 선생님!
+                  교사 대시보드
                 </h1>
                 <p className="text-sm text-gray-600">
-                  교사 · 전주공업고등학교
+                  전주공업고등학교 교육 관리
                 </p>
               </div>
             </div>
             <div className="flex items-center space-x-3">
+              <div className="flex items-center space-x-3 mr-4">
+                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                  {user?.profileImage ? (
+                    <img 
+                      src={user.profileImage} 
+                      alt="Profile" 
+                      className="w-8 h-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-4 h-4 text-green-600" />
+                  )}
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-medium text-gray-900">{user?.name} 선생님</p>
+                  <p className="text-xs text-green-600 font-medium">교사</p>
+                </div>
+              </div>
               <Button variant="outline" size="sm">
                 <Bell className="w-4 h-4 mr-2" />
                 알림 {teacherStats.counselingRequests}

@@ -12,6 +12,7 @@ import {
   Network, Heart, Eye, Plus, Edit, Trash, Share, Filter
 } from 'lucide-react';
 import Navigation from '@/components/navigation';
+import { Link } from 'wouter';
 
 export function GraduateDashboard() {
   const { user, logout } = useAuth();
@@ -82,9 +83,32 @@ export function GraduateDashboard() {
             </div>
             
             <div className="flex items-center space-x-4">
+              <div className="flex items-center space-x-3 mr-4">
+                <div className="w-8 h-8 bg-green-100 rounded-full flex items-center justify-center">
+                  {user?.profileImage ? (
+                    <img 
+                      src={user.profileImage} 
+                      alt="Profile" 
+                      className="w-8 h-8 rounded-full object-cover"
+                    />
+                  ) : (
+                    <User className="w-4 h-4 text-green-600" />
+                  )}
+                </div>
+                <div className="text-right">
+                  <p className="text-sm font-medium text-gray-900">{user?.name || '졸업생'}님</p>
+                  <p className="text-xs text-green-600 font-medium">졸업생</p>
+                </div>
+              </div>
               <Button variant="outline" size="sm">
                 <Bell className="w-4 h-4 mr-2" />
                 알림
+              </Button>
+              <Button variant="outline" size="sm" asChild>
+                <Link href="/profile">
+                  <User className="w-4 h-4 mr-2" />
+                  프로필
+                </Link>
               </Button>
             </div>
           </div>
