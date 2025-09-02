@@ -12,11 +12,14 @@ import { useLocation } from 'wouter';
 import { MessageCircle, User, GraduationCap, Building, Shield, LogIn, Smartphone, Zap, Home } from 'lucide-react';
 import { apiRequest } from '@/lib/queryClient';
 import { Link } from 'wouter';
+import { UserTypeSelection } from './user-type-selection';
 
 export function KakaoLogin() {
   const [isLoading, setIsLoading] = useState(false);
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
+  const [currentStep, setCurrentStep] = useState<'kakao' | 'userType'>('kakao');
+  const [kakaoUserInfo, setKakaoUserInfo] = useState<any>(null);
   const { login, refreshUser } = useAuth();
   const { toast } = useToast();
   const [, setLocation] = useLocation();
@@ -37,17 +40,14 @@ export function KakaoLogin() {
         },
       };
 
-      await login(simulatedUserInfo);
+      // 1차 카카오 로그인만 완료, 사용자 타입 선택 단계로 이동
+      setKakaoUserInfo(simulatedUserInfo);
+      setCurrentStep('userType');
       
       toast({
         title: '카카오톡 로그인 성공',
-        description: '드림브릿지에 오신 것을 환영합니다!',
+        description: '사용자 유형을 선택해주세요.',
       });
-      
-      // 카카오 로그인 후 기본 대시보드로 이동
-      setTimeout(() => {
-        setLocation('/dashboard');
-      }, 1000);
     } catch (error) {
       toast({
         title: '카카오톡 로그인 실패',
@@ -188,6 +188,17 @@ export function KakaoLogin() {
     { type: 'admin', label: '관리자', color: 'bg-red-500' }
   ];
 
+  // 2차 로그인: 사용자 타입 선택 단계
+  if (currentStep === 'userType') {
+    return (
+      <UserTypeSelection 
+        kakaoUserInfo={kakaoUserInfo} 
+        onBack={() => setCurrentStep('kakao')} 
+      />
+    );
+  }
+
+  // 1차 로그인: 카카오톡 로그인 단계
   return (
     <div className="min-h-screen flex items-center justify-center bg-gradient-to-br from-blue-50 via-white to-indigo-50 p-4" data-testid="login-page">
       <Card className="w-full max-w-md" data-testid="login-card">

@@ -33,7 +33,7 @@ interface AuthContextType {
   profile: UserProfile | null;
   isLoading: boolean;
   isAuthenticated: boolean;
-  login: (kakaoUserInfo: any) => Promise<void>;
+  login: (kakaoUserInfo: any, userType?: string) => Promise<void>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   updateProfile: (profileData: any) => Promise<void>;
@@ -76,16 +76,29 @@ export function AuthProvider({ children }: AuthProviderProps) {
     }
   };
 
-  const login = async (kakaoUserInfo: any) => {
+  const login = async (kakaoUserInfo: any, userType?: string) => {
     try {
       setIsLoading(true);
-      const res = await apiRequest('/api/auth/dev-login', {
-        method: 'POST',
-        body: JSON.stringify({ userType: kakaoUserInfo.userType || 'student' })
-      });
-      const data = res;
-      setUser(data?.user || null);
-      await refreshUser(); // 프로필 정보도 가져오기
+      
+      // 2단계 로그인인 경우 (카카오 + 사용자 타입)
+      if (userType) {
+        const res = await apiRequest('/api/auth/kakao-complete', {
+          method: 'POST',
+          body: JSON.stringify({ kakaoUserInfo, userType })
+        });
+        const data = res;
+        setUser(data?.user || null);
+        await refreshUser(); // 프로필 정보도 가져오기
+      } else {
+        // 기존 dev-login 호환성 유지
+        const res = await apiRequest('/api/auth/dev-login', {
+          method: 'POST',
+          body: JSON.stringify({ userType: kakaoUserInfo.userType || 'student' })
+        });
+        const data = res;
+        setUser(data?.user || null);
+        await refreshUser(); // 프로필 정보도 가져오기
+      }
     } catch (error) {
       console.error('Login failed:', error);
       throw error;

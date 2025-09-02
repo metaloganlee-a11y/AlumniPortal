@@ -626,6 +626,97 @@ export async function registerRoutes(app: Express): Promise<Server> {
       })(req, res);
     }));
 
+    // 2단계 카카오 로그인 완료 API
+    app.post("/api/auth/kakao-complete", asyncHandler(async (req, res) => {
+      const { kakaoUserInfo, userType } = req.body;
+      
+      if (!kakaoUserInfo || !userType) {
+        return res.status(400).json(apiResponse.error("카카오 정보와 사용자 타입이 필요합니다."));
+      }
+
+      // 사용자 타입별 기본 정보 설정
+      const defaultUserData = {
+        student: {
+          major: '컴퓨터공학과',
+          currentStatus: 'studying',
+          studentId: `S${Date.now().toString().slice(-6)}`
+        },
+        graduate: {
+          major: '전자공학과',
+          currentStatus: 'job_seeking',
+          graduationYear: new Date().getFullYear() - Math.floor(Math.random() * 5 + 1),
+          studentId: `G${Date.now().toString().slice(-6)}`
+        },
+        teacher: {
+          major: '교육학과',
+          currentStatus: 'teaching',
+          studentId: `T${Date.now().toString().slice(-6)}`
+        },
+        company: {
+          major: '경영학과',
+          currentStatus: 'recruiting',
+          studentId: `C${Date.now().toString().slice(-6)}`
+        },
+        admin: {
+          major: '행정학과',
+          currentStatus: 'managing',
+          studentId: `A${Date.now().toString().slice(-6)}`
+        }
+      };
+
+      const userData = defaultUserData[userType as keyof typeof defaultUserData] || defaultUserData.student;
+      
+      // 카카오 ID 기반으로 사용자 조회/생성
+      const kakaoId = `kakao-${kakaoUserInfo.id}`;
+      let user = await storage.getUserByKakaoId(kakaoId);
+      
+      if (!user) {
+        // 새 사용자 생성
+        user = await storage.createUser({
+          kakaoId: kakaoId,
+          email: kakaoUserInfo.kakao_account?.email || `user${kakaoUserInfo.id}@dreambridge.com`,
+          name: kakaoUserInfo.properties?.nickname || '드림브릿지 사용자',
+          profileImage: kakaoUserInfo.properties?.profile_image || null,
+          userType: userType,
+          status: "active",
+          isDetailProfileCompleted: false,
+        });
+        
+        // 기본 프로필 생성
+        try {
+          await storage.createUserProfile({
+            userId: user.id,
+            studentId: userData.studentId,
+            graduationYear: (userData as any).graduationYear,
+            major: userData.major,
+            currentStatus: userData.currentStatus,
+          });
+        } catch (error) {
+          console.error('프로필 생성 에러:', error);
+        }
+      } else {
+        // 기존 사용자 업데이트 (사용자 타입이 다를 수 있음)
+        await storage.updateUser(user.id, { 
+          userType: userType,
+          name: kakaoUserInfo.properties?.nickname || user.name,
+          profileImage: kakaoUserInfo.properties?.profile_image || user.profileImage
+        });
+        
+        user = await storage.getUser(user.id);
+        if (!user) {
+          return res.status(500).json(apiResponse.error("사용자 업데이트 후 조회 실패"));
+        }
+      }
+      
+      // 세션에 사용자 정보 저장
+      req.session!.user = { id: user.id, userType: user.userType };
+      
+      res.json(apiResponse.success({ 
+        user,
+        message: `${user.name}님, ${userType === 'student' ? '재학생' : userType === 'graduate' ? '졸업생' : userType === 'teacher' ? '교사' : userType === 'company' ? '기업' : '관리자'} 계정으로 로그인되었습니다.`
+      }));
+    }));
+
     // 통합 로그아웃 API
     app.post("/api/auth/logout", asyncHandler(async (req, res) => {
       // 세션 완전 파기
@@ -965,9 +1056,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     // This endpoint will get users with teacher role
     // For now, we'll use a simple query to get users with userType 'teacher'
     // You might want to enhance this with proper teacher filtering later
-    const teachers = await storage.getUsers(); // You may need to add filtering for teachers
-    const teacherUsers = teachers.filter(user => user.userType === 'teacher');
-    res.json(apiResponse.success(teacherUsers));
+    try {
+      // Get all users and filter for teachers
+      const allUsers = await storage.getAllUsers({ userType: 'teacher' });
+      res.json(apiResponse.success(allUsers));
+    } catch (error) {
+      console.error('Error fetching teachers:', error);
+      res.status(500).json(apiResponse.error('교사 목록 조회 실패'));
+    }
   }));
 
   // ===== AI 추천 서비스 API =====
@@ -977,7 +1073,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const { page, limit, offset } = DataService.getPaginationParams(req);
     const { type } = req.query;
     
-    const filters = { userId: req.user.id };
+    const filters: any = { userId: req.user.id };
     if (type) filters.type = type as string;
     
     const recommendations = await storage.getAiRecommendations(filters, limit, offset);
