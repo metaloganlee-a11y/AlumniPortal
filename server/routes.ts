@@ -3,7 +3,17 @@ import { createServer, type Server } from "http";
 import session from "express-session";
 import { storage } from "./storage";
 import { DataService } from "./services/dataService";
-import { insertUserSchema, insertUserProfileSchema, insertPostSchema, insertCounselingRequestSchema, insertJobApplicationSchema } from "@shared/schema";
+import { 
+  insertUserSchema, 
+  insertUserProfileSchema, 
+  insertPostSchema, 
+  insertCounselingRequestSchema, 
+  insertJobApplicationSchema,
+  insertResumeSchema,
+  insertResumeReviewRequestSchema,
+  insertResumeReviewCommentSchema,
+  insertResumeAiReviewSchema
+} from "@shared/schema";
 import { z } from "zod";
 import { jobService } from "./services/jobService";
 
@@ -587,6 +597,160 @@ export async function registerRoutes(app: Express): Promise<Server> {
     console.error('API Error:', error);
     res.status(500).json(apiResponse.error("Internal server error", process.env.NODE_ENV === 'development' ? error.message : undefined));
   });
+
+  // Resume management endpoints
+  // Get resumes for a user
+  app.get('/api/resumes', asyncHandler(async (req: Request, res: Response) => {
+    const { userId, limit = 10, offset = 0 } = req.query;
+    const resumes = await storage.getResumes(
+      userId as string, 
+      parseInt(limit as string), 
+      parseInt(offset as string)
+    );
+    res.json(apiResponse.success(resumes));
+  }));
+
+  // Get specific resume
+  app.get('/api/resumes/:id', asyncHandler(async (req: Request, res: Response) => {
+    const resume = await storage.getResume(req.params.id);
+    if (!resume) {
+      return res.status(404).json(apiResponse.error("Resume not found"));
+    }
+    res.json(apiResponse.success(resume));
+  }));
+
+  // Create new resume
+  app.post('/api/resumes', validateBody(insertResumeSchema), asyncHandler(async (req: Request, res: Response) => {
+    const resume = await storage.createResume(req.body);
+    res.status(201).json(apiResponse.success(resume, "Resume created successfully"));
+  }));
+
+  // Update resume
+  app.patch('/api/resumes/:id', asyncHandler(async (req: Request, res: Response) => {
+    const resume = await storage.updateResume(req.params.id, req.body);
+    if (!resume) {
+      return res.status(404).json(apiResponse.error("Resume not found"));
+    }
+    res.json(apiResponse.success(resume, "Resume updated successfully"));
+  }));
+
+  // Delete resume
+  app.delete('/api/resumes/:id', asyncHandler(async (req: Request, res: Response) => {
+    await storage.deleteResume(req.params.id);
+    res.json(apiResponse.success(null, "Resume deleted successfully"));
+  }));
+
+  // Resume review request endpoints
+  // Get review requests (with filters)
+  app.get('/api/resume-reviews', asyncHandler(async (req: Request, res: Response) => {
+    const { studentId, teacherId, status } = req.query;
+    const requests = await storage.getResumeReviewRequests({
+      studentId: studentId as string,
+      teacherId: teacherId as string,
+      status: status as string
+    });
+    res.json(apiResponse.success(requests));
+  }));
+
+  // Get specific review request
+  app.get('/api/resume-reviews/:id', asyncHandler(async (req: Request, res: Response) => {
+    const request = await storage.getResumeReviewRequest(req.params.id);
+    if (!request) {
+      return res.status(404).json(apiResponse.error("Review request not found"));
+    }
+    res.json(apiResponse.success(request));
+  }));
+
+  // Create review request
+  app.post('/api/resume-reviews', validateBody(insertResumeReviewRequestSchema), asyncHandler(async (req: Request, res: Response) => {
+    const request = await storage.createResumeReviewRequest(req.body);
+    res.status(201).json(apiResponse.success(request, "Review request created successfully"));
+  }));
+
+  // Update review request
+  app.patch('/api/resume-reviews/:id', asyncHandler(async (req: Request, res: Response) => {
+    const request = await storage.updateResumeReviewRequest(req.params.id, req.body);
+    if (!request) {
+      return res.status(404).json(apiResponse.error("Review request not found"));
+    }
+    res.json(apiResponse.success(request, "Review request updated successfully"));
+  }));
+
+  // Assign teacher to review request
+  app.post('/api/resume-reviews/:id/assign', asyncHandler(async (req: Request, res: Response) => {
+    const { teacherId } = req.body;
+    if (!teacherId) {
+      return res.status(400).json(apiResponse.error("Teacher ID is required"));
+    }
+    
+    const request = await storage.assignTeacherToRequest(req.params.id, teacherId);
+    if (!request) {
+      return res.status(404).json(apiResponse.error("Review request not found"));
+    }
+    res.json(apiResponse.success(request, "Teacher assigned successfully"));
+  }));
+
+  // Resume review comments endpoints
+  // Get comments for a review request
+  app.get('/api/resume-reviews/:requestId/comments', asyncHandler(async (req: Request, res: Response) => {
+    const comments = await storage.getResumeReviewComments(req.params.requestId);
+    res.json(apiResponse.success(comments));
+  }));
+
+  // Add comment to review request
+  app.post('/api/resume-reviews/:requestId/comments', validateBody(insertResumeReviewCommentSchema), asyncHandler(async (req: Request, res: Response) => {
+    const commentData = {
+      ...req.body,
+      requestId: req.params.requestId
+    };
+    const comment = await storage.createResumeReviewComment(commentData);
+    res.status(201).json(apiResponse.success(comment, "Comment added successfully"));
+  }));
+
+  // Update comment
+  app.patch('/api/resume-review-comments/:id', asyncHandler(async (req: Request, res: Response) => {
+    const comment = await storage.updateResumeReviewComment(req.params.id, req.body);
+    if (!comment) {
+      return res.status(404).json(apiResponse.error("Comment not found"));
+    }
+    res.json(apiResponse.success(comment, "Comment updated successfully"));
+  }));
+
+  // Resume AI review endpoints
+  // Get AI reviews for a resume or user
+  app.get('/api/resume-ai-reviews', asyncHandler(async (req: Request, res: Response) => {
+    const { resumeId, userId } = req.query;
+    const reviews = await storage.getResumeAiReviews(
+      resumeId as string, 
+      userId as string
+    );
+    res.json(apiResponse.success(reviews));
+  }));
+
+  // Get specific AI review
+  app.get('/api/resume-ai-reviews/:id', asyncHandler(async (req: Request, res: Response) => {
+    const review = await storage.getResumeAiReview(req.params.id);
+    if (!review) {
+      return res.status(404).json(apiResponse.error("AI review not found"));
+    }
+    res.json(apiResponse.success(review));
+  }));
+
+  // Create AI review
+  app.post('/api/resume-ai-reviews', validateBody(insertResumeAiReviewSchema), asyncHandler(async (req: Request, res: Response) => {
+    const review = await storage.createResumeAiReview(req.body);
+    res.status(201).json(apiResponse.success(review, "AI review created successfully"));
+  }));
+
+  // Get available teachers for resume review assignment
+  app.get('/api/teachers', asyncHandler(async (req: Request, res: Response) => {
+    // This endpoint will get users with teacher role
+    // For now, we'll use a simple query to get users with userType 'teacher'
+    // You might want to enhance this with proper teacher filtering later
+    const teachers = await storage.getUsers(); // You may need to add filtering for teachers
+    const teacherUsers = teachers.filter(user => user.userType === 'teacher');
+    res.json(apiResponse.success(teacherUsers));
+  }));
 
   const httpServer = createServer(app);
   return httpServer;

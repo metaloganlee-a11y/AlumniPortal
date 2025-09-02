@@ -15,6 +15,10 @@ import {
   certificateTemplates, 
   certificates, 
   certificateVerifications,
+  resumes,
+  resumeReviewRequests,
+  resumeReviewComments,
+  resumeAiReviews,
   type User, 
   type InsertUser,
   type UserProfile,
@@ -44,7 +48,15 @@ import {
   type Certificate,
   type InsertCertificate,
   type CertificateVerification,
-  type InsertCertificateVerification
+  type InsertCertificateVerification,
+  type Resume,
+  type InsertResume,
+  type ResumeReviewRequest,
+  type InsertResumeReviewRequest,
+  type ResumeReviewComment,
+  type InsertResumeReviewComment,
+  type ResumeAiReview,
+  type InsertResumeAiReview
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql, and, or } from "drizzle-orm";
@@ -161,6 +173,30 @@ export interface IStorage {
   // Certificate Verification
   createCertificateVerification(verification: InsertCertificateVerification): Promise<CertificateVerification>;
   getCertificateVerifications(certificateId: string): Promise<CertificateVerification[]>;
+
+  // Resume operations
+  getResumes(userId?: string, limit?: number, offset?: number): Promise<Resume[]>;
+  getResume(id: string): Promise<Resume | undefined>;
+  createResume(resume: InsertResume): Promise<Resume>;
+  updateResume(id: string, resume: Partial<InsertResume>): Promise<Resume | undefined>;
+  deleteResume(id: string): Promise<void>;
+
+  // Resume review request operations
+  getResumeReviewRequests(filters?: { studentId?: string, teacherId?: string, status?: string }): Promise<ResumeReviewRequest[]>;
+  getResumeReviewRequest(id: string): Promise<ResumeReviewRequest | undefined>;
+  createResumeReviewRequest(request: InsertResumeReviewRequest): Promise<ResumeReviewRequest>;
+  updateResumeReviewRequest(id: string, request: Partial<InsertResumeReviewRequest>): Promise<ResumeReviewRequest | undefined>;
+  assignTeacherToRequest(requestId: string, teacherId: string): Promise<ResumeReviewRequest | undefined>;
+
+  // Resume review comment operations
+  getResumeReviewComments(requestId: string): Promise<ResumeReviewComment[]>;
+  createResumeReviewComment(comment: InsertResumeReviewComment): Promise<ResumeReviewComment>;
+  updateResumeReviewComment(id: string, comment: Partial<InsertResumeReviewComment>): Promise<ResumeReviewComment | undefined>;
+
+  // Resume AI review operations
+  getResumeAiReviews(resumeId?: string, userId?: string): Promise<ResumeAiReview[]>;
+  getResumeAiReview(id: string): Promise<ResumeAiReview | undefined>;
+  createResumeAiReview(review: InsertResumeAiReview): Promise<ResumeAiReview>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1052,6 +1088,170 @@ export class DatabaseStorage implements IStorage {
       .from(certificateVerifications)
       .where(eq(certificateVerifications.certificateId, certificateId))
       .orderBy(desc(certificateVerifications.verifiedAt));
+  }
+
+  // Resume operations
+  async getResumes(userId?: string, limit: number = 100, offset: number = 0): Promise<Resume[]> {
+    const query = db.select().from(resumes);
+    
+    if (userId) {
+      query.where(eq(resumes.userId, userId));
+    }
+    
+    return await query
+      .orderBy(desc(resumes.updatedAt))
+      .limit(limit)
+      .offset(offset);
+  }
+
+  async getResume(id: string): Promise<Resume | undefined> {
+    const [resume] = await db
+      .select()
+      .from(resumes)
+      .where(eq(resumes.id, id));
+    return resume;
+  }
+
+  async createResume(resume: InsertResume): Promise<Resume> {
+    const [newResume] = await db
+      .insert(resumes)
+      .values(resume)
+      .returning();
+    return newResume;
+  }
+
+  async updateResume(id: string, resume: Partial<InsertResume>): Promise<Resume | undefined> {
+    const [updatedResume] = await db
+      .update(resumes)
+      .set({ ...resume, updatedAt: new Date() })
+      .where(eq(resumes.id, id))
+      .returning();
+    return updatedResume;
+  }
+
+  async deleteResume(id: string): Promise<void> {
+    await db.delete(resumes).where(eq(resumes.id, id));
+  }
+
+  // Resume review request operations
+  async getResumeReviewRequests(filters?: { studentId?: string, teacherId?: string, status?: string }): Promise<ResumeReviewRequest[]> {
+    let query = db.select().from(resumeReviewRequests);
+    
+    const conditions = [];
+    if (filters?.studentId) {
+      conditions.push(eq(resumeReviewRequests.studentId, filters.studentId));
+    }
+    if (filters?.teacherId) {
+      conditions.push(eq(resumeReviewRequests.teacherId, filters.teacherId));
+    }
+    if (filters?.status) {
+      conditions.push(eq(resumeReviewRequests.status, filters.status));
+    }
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query.orderBy(desc(resumeReviewRequests.createdAt));
+  }
+
+  async getResumeReviewRequest(id: string): Promise<ResumeReviewRequest | undefined> {
+    const [request] = await db
+      .select()
+      .from(resumeReviewRequests)
+      .where(eq(resumeReviewRequests.id, id));
+    return request;
+  }
+
+  async createResumeReviewRequest(request: InsertResumeReviewRequest): Promise<ResumeReviewRequest> {
+    const [newRequest] = await db
+      .insert(resumeReviewRequests)
+      .values(request)
+      .returning();
+    return newRequest;
+  }
+
+  async updateResumeReviewRequest(id: string, request: Partial<InsertResumeReviewRequest>): Promise<ResumeReviewRequest | undefined> {
+    const [updatedRequest] = await db
+      .update(resumeReviewRequests)
+      .set({ ...request, updatedAt: new Date() })
+      .where(eq(resumeReviewRequests.id, id))
+      .returning();
+    return updatedRequest;
+  }
+
+  async assignTeacherToRequest(requestId: string, teacherId: string): Promise<ResumeReviewRequest | undefined> {
+    const [updatedRequest] = await db
+      .update(resumeReviewRequests)
+      .set({ 
+        teacherId, 
+        status: 'assigned',
+        updatedAt: new Date() 
+      })
+      .where(eq(resumeReviewRequests.id, requestId))
+      .returning();
+    return updatedRequest;
+  }
+
+  // Resume review comment operations
+  async getResumeReviewComments(requestId: string): Promise<ResumeReviewComment[]> {
+    return await db
+      .select()
+      .from(resumeReviewComments)
+      .where(eq(resumeReviewComments.requestId, requestId))
+      .orderBy(resumeReviewComments.createdAt);
+  }
+
+  async createResumeReviewComment(comment: InsertResumeReviewComment): Promise<ResumeReviewComment> {
+    const [newComment] = await db
+      .insert(resumeReviewComments)
+      .values(comment)
+      .returning();
+    return newComment;
+  }
+
+  async updateResumeReviewComment(id: string, comment: Partial<InsertResumeReviewComment>): Promise<ResumeReviewComment | undefined> {
+    const [updatedComment] = await db
+      .update(resumeReviewComments)
+      .set({ ...comment, updatedAt: new Date() })
+      .where(eq(resumeReviewComments.id, id))
+      .returning();
+    return updatedComment;
+  }
+
+  // Resume AI review operations
+  async getResumeAiReviews(resumeId?: string, userId?: string): Promise<ResumeAiReview[]> {
+    let query = db.select().from(resumeAiReviews);
+    
+    const conditions = [];
+    if (resumeId) {
+      conditions.push(eq(resumeAiReviews.resumeId, resumeId));
+    }
+    if (userId) {
+      conditions.push(eq(resumeAiReviews.userId, userId));
+    }
+    
+    if (conditions.length > 0) {
+      query = query.where(and(...conditions));
+    }
+    
+    return await query.orderBy(desc(resumeAiReviews.createdAt));
+  }
+
+  async getResumeAiReview(id: string): Promise<ResumeAiReview | undefined> {
+    const [review] = await db
+      .select()
+      .from(resumeAiReviews)
+      .where(eq(resumeAiReviews.id, id));
+    return review;
+  }
+
+  async createResumeAiReview(review: InsertResumeAiReview): Promise<ResumeAiReview> {
+    const [newReview] = await db
+      .insert(resumeAiReviews)
+      .values(review)
+      .returning();
+    return newReview;
   }
 }
 

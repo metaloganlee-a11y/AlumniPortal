@@ -26,7 +26,6 @@ import VerifyCertificatePage from "@/pages/verify-certificate";
 import StartupPage from "@/pages/startup";
 import GlobalPage from "@/pages/global";
 import IndustryVisitPage from "@/pages/industry-visit";
-import AIRecommendationsPage from "@/pages/ai-recommendations";
 import SuccessStoriesPage from "@/pages/success-stories";
 import SuccessStoryDetail from "@/pages/success-story-detail";
 import MonitoringPage from "@/pages/monitoring";
@@ -46,6 +45,9 @@ import JobCreatePage from "@/pages/jobs/create";
 import JobBookmarksPage from "@/pages/jobs/bookmarks";
 import CompanyEditPage from "@/pages/company/edit";
 import LoginRequired from "@/components/auth/login-required";
+import ResumeManagement from "@/pages/resume-management";
+import TeacherResumeReview from "@/pages/teacher-resume-review";
+import AIResumeReview from "@/pages/ai-resume-review";
 
 function LoadingScreen() {
   return (
@@ -165,9 +167,6 @@ function Router() {
       <Route path="/career">
         {() => <LoginRequired><CareerPage /></LoginRequired>}
       </Route>
-      <Route path="/ai-recommendations">
-        {() => <LoginRequired><AIRecommendationsPage /></LoginRequired>}
-      </Route>
       <Route path="/monitoring">
         {() => <LoginRequired requiredUserTypes={['admin', 'teacher']}><MonitoringPage /></LoginRequired>}
       </Route>
@@ -231,6 +230,17 @@ function Router() {
       </Route>
       <Route path="/connections">
         {() => <LoginRequired><UserConnectionSystem /></LoginRequired>}
+      </Route>
+      
+      {/* 이력서 첨삭 서비스 페이지들 */}
+      <Route path="/resume-management">
+        {() => <LoginRequired requiredUserTypes={['student', 'graduate']}><ResumeManagement /></LoginRequired>}
+      </Route>
+      <Route path="/teacher-resume-review">
+        {() => <LoginRequired requiredUserTypes={['teacher']}><TeacherResumeReview /></LoginRequired>}
+      </Route>
+      <Route path="/ai-resume-review">
+        {() => <LoginRequired><AIResumeReview /></LoginRequired>}
       </Route>
       
       <Route component={NotFound} />

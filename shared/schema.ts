@@ -169,12 +169,55 @@ export const resumes = pgTable("resumes", {
   userId: varchar("user_id").notNull().references(() => users.id),
   title: varchar("title").notNull(),
   content: jsonb("content"), // 이력서 전체 내용 JSON
-  aiAnalysis: jsonb("ai_analysis"), // AI 분석 결과
-  aiRecommendations: jsonb("ai_recommendations"), // AI 추천사항
+  fileUrl: varchar("file_url"), // 이력서 파일 URL (PDF 등)
+  status: varchar("status").default("draft"), // draft, submitted, reviewed
   version: integer("version").default(1),
   isDefault: boolean("is_default").default(false),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 이력서 첨삭 요청
+export const resumeReviewRequests = pgTable("resume_review_requests", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  resumeId: varchar("resume_id").notNull().references(() => resumes.id),
+  studentId: varchar("student_id").notNull().references(() => users.id),
+  teacherId: varchar("teacher_id").references(() => users.id),
+  status: varchar("status").default("pending"), // pending, assigned, in_progress, completed, cancelled
+  priority: varchar("priority").default("normal"), // low, normal, high, urgent
+  description: text("description"), // 학생이 작성한 요청 사항
+  subject: varchar("subject"), // 전공 분야
+  targetPosition: varchar("target_position"), // 목표 직무
+  deadline: timestamp("deadline"),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// 이력서 첨삭 의견
+export const resumeReviewComments = pgTable("resume_review_comments", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  requestId: varchar("request_id").notNull().references(() => resumeReviewRequests.id),
+  authorId: varchar("author_id").notNull().references(() => users.id),
+  content: text("content").notNull(),
+  section: varchar("section"), // personal_info, education, experience, skills, etc.
+  type: varchar("type").default("suggestion"), // suggestion, correction, praise, question
+  isResolved: boolean("is_resolved").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// AI 이력서 첨삭 결과
+export const resumeAiReviews = pgTable("resume_ai_reviews", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  resumeId: varchar("resume_id").notNull().references(() => resumes.id),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  overallScore: integer("overall_score"), // 1-100
+  analysis: jsonb("analysis"), // 상세 분석 결과
+  suggestions: jsonb("suggestions"), // 개선 제안사항
+  strengths: jsonb("strengths"), // 강점 분석
+  weaknesses: jsonb("weaknesses"), // 약점 분석
+  industryMatch: jsonb("industry_match"), // 산업 매칭도
+  createdAt: timestamp("created_at").defaultNow(),
 });
 
 // 게시판/커뮤니티
@@ -649,6 +692,10 @@ export const insertUserProfileSchema = createInsertSchema(userProfiles).omit({ i
 export const insertCompanySchema = createInsertSchema(companies).omit({ id: true });
 export const insertJobPostingSchema = createInsertSchema(jobPostings).omit({ id: true });
 export const insertJobApplicationSchema = createInsertSchema(jobApplications).omit({ id: true, appliedAt: true, updatedAt: true, lastStatusChangeAt: true });
+export const insertResumeSchema = createInsertSchema(resumes).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertResumeReviewRequestSchema = createInsertSchema(resumeReviewRequests).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertResumeReviewCommentSchema = createInsertSchema(resumeReviewComments).omit({ id: true, createdAt: true, updatedAt: true });
+export const insertResumeAiReviewSchema = createInsertSchema(resumeAiReviews).omit({ id: true, createdAt: true });
 export const insertPostSchema = createInsertSchema(posts).omit({ id: true });
 export const insertCounselingRequestSchema = createInsertSchema(counselingRequests).omit({ id: true });
 export const insertSuccessStorySchema = createInsertSchema(successStories).omit({ id: true });
@@ -696,6 +743,45 @@ export const messageAttachmentsRelations = relations(messageAttachments, ({ one 
   }),
 }));
 
+
+// Resume review system relations
+export const resumeReviewRequestsRelations = relations(resumeReviewRequests, ({ one, many }) => ({
+  resume: one(resumes, {
+    fields: [resumeReviewRequests.resumeId],
+    references: [resumes.id],
+  }),
+  student: one(users, {
+    fields: [resumeReviewRequests.studentId],
+    references: [users.id],
+  }),
+  teacher: one(users, {
+    fields: [resumeReviewRequests.teacherId],
+    references: [users.id],
+  }),
+  comments: many(resumeReviewComments),
+}));
+
+export const resumeReviewCommentsRelations = relations(resumeReviewComments, ({ one }) => ({
+  request: one(resumeReviewRequests, {
+    fields: [resumeReviewComments.requestId],
+    references: [resumeReviewRequests.id],
+  }),
+  author: one(users, {
+    fields: [resumeReviewComments.authorId],
+    references: [users.id],
+  }),
+}));
+
+export const resumeAiReviewsRelations = relations(resumeAiReviews, ({ one }) => ({
+  resume: one(resumes, {
+    fields: [resumeAiReviews.resumeId],
+    references: [resumes.id],
+  }),
+  user: one(users, {
+    fields: [resumeAiReviews.userId],
+    references: [users.id],
+  }),
+}));
 
 // Additional relations for job application system
 export const applicationDocumentsRelations = relations(applicationDocuments, ({ one }) => ({
@@ -779,4 +865,12 @@ export type InsertCertificateTemplate = z.infer<typeof insertCertificateTemplate
 export type Certificate = typeof certificates.$inferSelect;
 export type InsertCertificate = z.infer<typeof insertCertificateSchema>;
 export type CertificateVerification = typeof certificateVerifications.$inferSelect;
+export type Resume = typeof resumes.$inferSelect;
+export type InsertResume = z.infer<typeof insertResumeSchema>;
+export type ResumeReviewRequest = typeof resumeReviewRequests.$inferSelect;
+export type InsertResumeReviewRequest = z.infer<typeof insertResumeReviewRequestSchema>;
+export type ResumeReviewComment = typeof resumeReviewComments.$inferSelect;
+export type InsertResumeReviewComment = z.infer<typeof insertResumeReviewCommentSchema>;
+export type ResumeAiReview = typeof resumeAiReviews.$inferSelect;
+export type InsertResumeAiReview = z.infer<typeof insertResumeAiReviewSchema>;
 export type InsertCertificateVerification = z.infer<typeof insertCertificateVerificationSchema>;
