@@ -49,6 +49,7 @@ import ResumeManagement from "@/pages/resume-management";
 import TeacherResumeReview from "@/pages/teacher-resume-review";
 import AIResumeReview from "@/pages/ai-resume-review";
 import ResumeServiceHub from "@/pages/resume-service-hub";
+import AIRecommendations from "@/pages/ai-recommendations";
 
 function LoadingScreen() {
   return (
@@ -245,6 +246,11 @@ function Router() {
       </Route>
       <Route path="/ai-resume-review">
         {() => <LoginRequired><AIResumeReview /></LoginRequired>}
+      </Route>
+      
+      {/* AI 추천 서비스 */}
+      <Route path="/ai-recommendations">
+        {() => <LoginRequired><AIRecommendations /></LoginRequired>}
       </Route>
       
       <Route component={NotFound} />

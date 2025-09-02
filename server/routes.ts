@@ -970,6 +970,162 @@ export async function registerRoutes(app: Express): Promise<Server> {
     res.json(apiResponse.success(teacherUsers));
   }));
 
+  // ===== AI 추천 서비스 API =====
+  
+  // AI 추천 목록 조회
+  app.get("/api/ai-recommendations", requireAuth, asyncHandler(async (req, res) => {
+    const { page, limit, offset } = DataService.getPaginationParams(req);
+    const { type } = req.query;
+    
+    const filters = { userId: req.user.id };
+    if (type) filters.type = type as string;
+    
+    const recommendations = await storage.getAiRecommendations(filters, limit, offset);
+    res.json(apiResponse.success(recommendations));
+  }));
+
+  // AI 추천 생성 요청
+  app.post("/api/ai-recommendations", requireAuth, validateBody(z.object({
+    type: z.enum(["job", "education", "career_path"]),
+    resumeId: z.string().optional()
+  })), asyncHandler(async (req, res) => {
+    const { type, resumeId } = req.body;
+    const userId = req.user.id;
+
+    // 사용자 정보 및 이력서 정보 가져오기
+    const user = await storage.getUser(userId);
+    const profile = await storage.getUserProfile(userId);
+    let resume = null;
+    if (resumeId) {
+      resume = await storage.getResume(resumeId);
+    }
+
+    // Mock AI 추천 생성 (실제로는 AI 서비스 호출)
+    const generateMockRecommendations = (type: string) => {
+      switch (type) {
+        case 'job':
+          return [
+            {
+              id: `job-${Date.now()}-1`,
+              title: "프론트엔드 개발자",
+              company: "테크 스타트업",
+              location: "서울 강남구",
+              salary: "3,200만원 ~ 4,500만원",
+              experience: "신입 ~ 3년",
+              skills: ["React", "TypeScript", "JavaScript", "CSS"],
+              matchScore: 92,
+              description: "사용자 경험 중심의 웹 애플리케이션을 개발합니다.",
+              applicationDeadline: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString()
+            },
+            {
+              id: `job-${Date.now()}-2`,
+              title: "풀스택 개발자",
+              company: "스마트 솔루션",
+              location: "경기 성남시",
+              salary: "3,500만원 ~ 5,000만원",
+              experience: "1년 ~ 5년",
+              skills: ["Node.js", "React", "PostgreSQL", "AWS"],
+              matchScore: 87,
+              description: "웹과 모바일 애플리케이션의 전체 스택을 담당합니다.",
+              applicationDeadline: new Date(Date.now() + 21 * 24 * 60 * 60 * 1000).toISOString()
+            }
+          ];
+        case 'education':
+          return [
+            {
+              id: `edu-${Date.now()}-1`,
+              title: "실무 중심 React 개발 과정",
+              institution: "드림 코딩 아카데미",
+              duration: "3개월",
+              level: "초급-중급",
+              skills: ["React", "Redux", "TypeScript", "Next.js"],
+              matchScore: 95,
+              description: "실제 프로젝트를 통해 배우는 React 심화 과정",
+              cost: "180만원"
+            },
+            {
+              id: `edu-${Date.now()}-2`,
+              title: "AWS 클라우드 실무 과정",
+              institution: "클라우드 교육원",
+              duration: "2개월",
+              level: "중급",
+              skills: ["AWS", "Docker", "Kubernetes", "DevOps"],
+              matchScore: 83,
+              description: "클라우드 인프라 구축 및 운영 실무",
+              cost: "220만원"
+            }
+          ];
+        case 'career_path':
+          return [
+            {
+              id: `career-${Date.now()}-1`,
+              title: "프론트엔드 개발 전문가",
+              field: "웹 개발",
+              growthPotential: 85,
+              averageSalary: "4,200만원",
+              requiredSkills: ["React", "Vue.js", "TypeScript", "UI/UX"],
+              timeline: "2-3년",
+              matchScore: 90,
+              description: "사용자 인터페이스 개발의 전문가로 성장하는 경로"
+            },
+            {
+              id: `career-${Date.now()}-2`,
+              title: "풀스택 개발자",
+              field: "전체 스택 개발",
+              growthPotential: 92,
+              averageSalary: "5,000만원",
+              requiredSkills: ["React", "Node.js", "Database", "AWS"],
+              timeline: "3-4년",
+              matchScore: 88,
+              description: "프론트엔드와 백엔드를 모두 다루는 개발자"
+            }
+          ];
+        default:
+          return [];
+      }
+    };
+
+    const recommendations = generateMockRecommendations(type);
+    const reasoning = `${user?.name || '사용자'}님의 프로필과 ${profile?.major || '전공'}을 분석하여 ${type === 'job' ? '채용 정보' : type === 'education' ? '교육 과정' : '진로 경로'}를 추천합니다.`;
+
+    const aiRecommendation = await storage.createAiRecommendation({
+      userId,
+      type,
+      recommendations: JSON.stringify(recommendations),
+      reasoning,
+      confidence: 0.85 + Math.random() * 0.15, // 0.85 ~ 1.0
+      basedOnResumeId: resumeId
+    });
+
+    // 응답 데이터 구성
+    const responseData = {
+      ...aiRecommendation,
+      recommendations: JSON.parse(aiRecommendation.recommendations as string)
+    };
+
+    res.status(201).json(apiResponse.success(responseData, "AI 추천이 생성되었습니다."));
+  }));
+
+  // AI 추천 피드백 제공
+  app.post("/api/ai-recommendations/:id/feedback", requireAuth, validateBody(z.object({
+    feedback: z.enum(["helpful", "not_helpful", "irrelevant"])
+  })), asyncHandler(async (req, res) => {
+    const { id } = req.params;
+    const { feedback } = req.body;
+
+    const recommendation = await storage.getAiRecommendation(id);
+    if (!recommendation) {
+      return res.status(404).json(apiResponse.error("추천을 찾을 수 없습니다."));
+    }
+
+    if (recommendation.userId !== req.user.id) {
+      return res.status(403).json(apiResponse.error("권한이 없습니다."));
+    }
+
+    await storage.updateAiRecommendation(id, { userFeedback: feedback });
+    res.json(apiResponse.success({}, "피드백이 저장되었습니다."));
+  }));
+
   const httpServer = createServer(app);
   return httpServer;
 }

@@ -56,7 +56,8 @@ import {
   type ResumeReviewComment,
   type InsertResumeReviewComment,
   type ResumeAiReview,
-  type InsertResumeAiReview
+  type InsertResumeAiReview,
+  aiRecommendations,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, count, sql, and, or } from "drizzle-orm";
@@ -197,6 +198,12 @@ export interface IStorage {
   getResumeAiReviews(resumeId?: string, userId?: string): Promise<ResumeAiReview[]>;
   getResumeAiReview(id: string): Promise<ResumeAiReview | undefined>;
   createResumeAiReview(review: InsertResumeAiReview): Promise<ResumeAiReview>;
+
+  // AI recommendation operations
+  getAiRecommendations(filters: { userId: string; type?: string }, limit?: number, offset?: number): Promise<any[]>;
+  getAiRecommendation(id: string): Promise<any>;
+  createAiRecommendation(data: { userId: string; type: string; recommendations: string; reasoning: string; confidence: number; basedOnResumeId?: string }): Promise<any>;
+  updateAiRecommendation(id: string, data: { userFeedback?: string }): Promise<any>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -1252,6 +1259,49 @@ export class DatabaseStorage implements IStorage {
       .values(review)
       .returning();
     return newReview;
+  }
+
+  // ===== AI Recommendations =====
+  async getAiRecommendations(filters: { userId: string; type?: string }, limit: number = 10, offset: number = 0) {
+    let query = db.select().from(aiRecommendations).where(eq(aiRecommendations.userId, filters.userId));
+    
+    if (filters.type) {
+      query = query.where(eq(aiRecommendations.type, filters.type));
+    }
+    
+    return await query.orderBy(desc(aiRecommendations.createdAt)).limit(limit).offset(offset);
+  }
+
+  async getAiRecommendation(id: string) {
+    const [recommendation] = await db.select().from(aiRecommendations).where(eq(aiRecommendations.id, id));
+    return recommendation;
+  }
+
+  async createAiRecommendation(data: {
+    userId: string;
+    type: string;
+    recommendations: string;
+    reasoning: string;
+    confidence: number;
+    basedOnResumeId?: string;
+  }) {
+    const [recommendation] = await db.insert(aiRecommendations).values({
+      userId: data.userId,
+      type: data.type,
+      recommendations: data.recommendations,
+      reasoning: data.reasoning,
+      confidence: data.confidence.toString(),
+      basedOnResumeId: data.basedOnResumeId,
+    }).returning();
+    return recommendation;
+  }
+
+  async updateAiRecommendation(id: string, data: { userFeedback?: string }) {
+    const [recommendation] = await db.update(aiRecommendations)
+      .set({ ...data, updatedAt: new Date() })
+      .where(eq(aiRecommendations.id, id))
+      .returning();
+    return recommendation;
   }
 }
 
