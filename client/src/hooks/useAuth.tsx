@@ -61,20 +61,11 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const refreshUser = async () => {
     try {
       setIsLoading(true);
-      const res = await apiRequest('/api/auth/me', 'GET');
+      const res = await apiRequest('/api/users/me');
       
-      if (res.ok) {
-        const data = await res.json();
-        setUser(data.user);
-        setProfile(data.profile || null);
-      } else {
-        // 서버 에러인 경우만 로그 출력
-        if (res.status >= 500) {
-          console.error('Server error while refreshing user:', res.status);
-        }
-        setUser(null);
-        setProfile(null);
-      }
+      const data = res;
+      setUser(data?.user || null);
+      setProfile(data?.profile || null);
     } catch (error) {
       // 네트워크 에러나 예상치 못한 에러만 로그 출력
       console.error('Network error while refreshing user:', error);
@@ -88,12 +79,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
   const login = async (kakaoUserInfo: any) => {
     try {
       setIsLoading(true);
-      const res = await apiRequest('/api/auth/kakao-login', 'POST', {
-        accessToken: 'simulated-token', // 실제 구현 시 실제 토큰 사용
-        userInfo: kakaoUserInfo,
+      const res = await apiRequest('/api/auth/dev-login', {
+        method: 'POST',
+        body: JSON.stringify({ userType: kakaoUserInfo.userType || 'student' })
       });
-      const data = await res.json();
-      setUser(data.user);
+      const data = res;
+      setUser(data?.user || null);
       await refreshUser(); // 프로필 정보도 가져오기
     } catch (error) {
       console.error('Login failed:', error);
@@ -105,7 +96,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = async () => {
     try {
-      await apiRequest('/api/auth/logout', 'POST');
+      await apiRequest('/api/auth/logout', { method: 'POST' });
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
@@ -116,9 +107,12 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const updateProfile = async (profileData: any) => {
     try {
-      const res = await apiRequest('PUT', '/api/profile', profileData);
-      const data = await res.json();
-      setProfile(data.profile);
+      const res = await apiRequest('/api/users/profile', {
+        method: 'PUT',
+        body: JSON.stringify(profileData)
+      });
+      const data = res;
+      setProfile(data?.profile || null);
       
       // 프로필 완료 상태 업데이트
       if (!user?.isDetailProfileCompleted) {

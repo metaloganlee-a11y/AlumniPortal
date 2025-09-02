@@ -7,19 +7,30 @@ async function throwIfResNotOk(res: Response) {
   }
 }
 
+// 개선된 apiRequest 함수 - 자동 JSON 파싱과 에러 처리
 export async function apiRequest(
   url: string,
-  method: string = "GET",
-  data?: unknown | undefined,
-): Promise<Response> {
+  options?: RequestInit
+): Promise<any> {
   const res = await fetch(url, {
-    method,
-    headers: data ? { "Content-Type": "application/json" } : {},
-    body: data ? JSON.stringify(data) : undefined,
+    method: "GET",
+    headers: {
+      "Content-Type": "application/json",
+    },
     credentials: "include",
+    ...options,
   });
 
   await throwIfResNotOk(res);
+  
+  // JSON 응답 자동 파싱
+  const contentType = res.headers.get("content-type");
+  if (contentType && contentType.includes("application/json")) {
+    const data = await res.json();
+    // 표준 API 응답 형식에서 data 추출
+    return data.success ? data.data : data;
+  }
+  
   return res;
 }
 
@@ -44,10 +55,13 @@ export const getQueryFn: <T>(options: {
 export const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
-      queryFn: getQueryFn({ on401: "throw" }),
+      queryFn: async ({ queryKey }) => {
+        const url = queryKey[0] as string;
+        return apiRequest(url);
+      },
       refetchInterval: false,
       refetchOnWindowFocus: false,
-      staleTime: Infinity,
+      staleTime: 5 * 60 * 1000, // 5분 캐시
       retry: false,
     },
     mutations: {

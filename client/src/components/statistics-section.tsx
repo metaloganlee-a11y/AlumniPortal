@@ -1,6 +1,10 @@
 import { useState, useEffect } from 'react';
+import { useSystemStats } from '@/hooks/useSystemData';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function StatisticsSection() {
+  const { data: statsData, isLoading } = useSystemStats();
+  
   const [statistics, setStatistics] = useState([
     { value: 23450, label: "전체 졸업생", color: "text-primary", suffix: "명" },
     { value: 94.2, label: "취업률", color: "text-green-600", suffix: "%" },
@@ -9,11 +13,22 @@ export default function StatisticsSection() {
   ]);
 
   const baseValues = {
-    graduates: 23450,
-    employmentRate: 94.2,
-    activeMembers: 8340,
-    partners: 1247
+    graduates: statsData?.totalGraduates || 23450,
+    employmentRate: ((statsData?.successfulPlacements || 980) / (statsData?.totalGraduates || 1250)) * 100 || 94.2,
+    activeMembers: (statsData?.totalGraduates || 23450) * 0.35,
+    partners: statsData?.companiesPartnered || 1247
   };
+
+  useEffect(() => {
+    if (statsData) {
+      setStatistics([
+        { value: baseValues.graduates, label: "전체 졸업생", color: "text-primary", suffix: "명" },
+        { value: Math.round(baseValues.employmentRate * 10) / 10, label: "취업률", color: "text-green-600", suffix: "%" },
+        { value: Math.round(baseValues.activeMembers), label: "활동 회원", color: "text-orange-500", suffix: "명" },
+        { value: baseValues.partners, label: "협력기업", color: "text-purple-600", suffix: "개" },
+      ]);
+    }
+  }, [statsData]);
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -22,7 +37,7 @@ export default function StatisticsSection() {
         const variation = (Math.random() - 0.5) * 0.1; // -5% to +5% range
         let newValue = baseValue * (1 + variation);
         
-        // 치업률은 소수점 첫째 자리까지, 나머지는 정수
+        // 취업률은 소수점 첫째 자리까지, 나머지는 정수
         if (stat.suffix === '%') {
           newValue = Math.max(90, Math.min(99.9, newValue));
           newValue = Math.round(newValue * 10) / 10;
@@ -35,7 +50,28 @@ export default function StatisticsSection() {
     }, 5000); // 5초마다 업데이트
 
     return () => clearInterval(interval);
-  }, []);
+  }, [baseValues]);
+
+  if (isLoading) {
+    return (
+      <section className="bg-white py-12 border-b border-border">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="text-center mb-8">
+            <Skeleton className="h-8 w-48 mx-auto mb-2" />
+            <Skeleton className="h-4 w-64 mx-auto" />
+          </div>
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-8">
+            {[1, 2, 3, 4].map((index) => (
+              <div key={index} className="text-center">
+                <Skeleton className="h-12 w-32 mx-auto mb-2" />
+                <Skeleton className="h-6 w-24 mx-auto" />
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="bg-white py-12 border-b border-border">
