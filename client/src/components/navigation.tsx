@@ -171,22 +171,13 @@ export default function Navigation() {
                   로그아웃
                 </Button>
               ) : (
-                <>
-                  <Button asChild
-                    variant="outline"
-                    size="sm"
-                    data-testid="button-test-login"
-                  >
-                    <Link href="/test-login">테스트 로그인</Link>
-                  </Button>
-                  <Button asChild
-                    size="sm"
-                    className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                    data-testid="button-login"
-                  >
-                    <Link href="/login">로그인</Link>
-                  </Button>
-                </>
+                <Button asChild
+                  size="sm"
+                  className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+                  data-testid="button-login"
+                >
+                  <Link href="/login">로그인</Link>
+                </Button>
               )}
             </div>
           </div>
@@ -286,21 +277,12 @@ export default function Navigation() {
                         로그아웃
                       </Button>
                     ) : (
-                      <div className="space-y-2">
-                        <Button asChild
-                          variant="outline"
-                          className="w-full"
-                          data-testid="button-mobile-test-login"
-                        >
-                          <Link href="/test-login" onClick={() => setIsOpen(false)}>테스트 로그인</Link>
-                        </Button>
-                        <Button asChild
-                          className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors w-full"
-                          data-testid="button-mobile-login"
-                        >
-                          <Link href="/login" onClick={() => setIsOpen(false)}>로그인</Link>
-                        </Button>
-                      </div>
+                      <Button asChild
+                        className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors w-full"
+                        data-testid="button-mobile-login"
+                      >
+                        <Link href="/login" onClick={() => setIsOpen(false)}>로그인</Link>
+                      </Button>
                     )}
                   </div>
                 </div>

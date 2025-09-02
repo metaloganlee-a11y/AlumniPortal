@@ -124,7 +124,6 @@ function Router() {
       
       {/* 로그인 관련 페이지 */}
       <Route path="/login" component={KakaoLogin} />
-      <Route path="/test-login" component={TestLogin} />
       <Route path="/dashboard" component={DashboardRouter} />
       
       {/* 사용자 타입별 대시보드 직접 접근 */}
