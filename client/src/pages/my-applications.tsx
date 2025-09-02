@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Calendar, Building, MapPin, Clock, Eye, FileText, MessageSquare } from "lucide-react";
 import { Link } from "wouter";
+import Navigation from "@/components/navigation";
 import type { JobApplication } from "@shared/schema";
 
 interface ApplicationWithJob extends JobApplication {
@@ -186,8 +187,11 @@ export default function MyApplicationsPage() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-6">
-        <div className="text-center">로딩 중...</div>
+      <div className="min-h-screen bg-gray-50">
+        <Navigation />
+        <div className="container mx-auto px-4 py-6">
+          <div className="text-center">로딩 중...</div>
+        </div>
       </div>
     );
   }
@@ -298,29 +302,31 @@ export default function MyApplicationsPage() {
   };
 
   return (
-    <div className="container mx-auto px-4 py-6 max-w-4xl">
-      <div className="mb-6">
-        <h1 className="text-2xl font-bold mb-2">내 지원 현황</h1>
-        <p className="text-muted-foreground">
-          지원한 채용 공고의 현황을 확인하고 관리할 수 있습니다.
-        </p>
-      </div>
+    <div className="min-h-screen bg-gray-50">
+      <Navigation />
+      <div className="container mx-auto px-4 py-6 max-w-4xl">
+        <div className="mb-6">
+          <h1 className="text-2xl font-bold mb-2">내 지원 현황</h1>
+          <p className="text-muted-foreground">
+            지원한 채용 공고의 현황을 확인하고 관리할 수 있습니다.
+          </p>
+        </div>
 
-      <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid w-full grid-cols-4">
-          <TabsTrigger value="all" data-testid="tab-all">
-            전체 ({statusCounts.all})
-          </TabsTrigger>
-          <TabsTrigger value="pending" data-testid="tab-pending">
-            진행 중 ({statusCounts.pending})
-          </TabsTrigger>
-          <TabsTrigger value="interviews" data-testid="tab-interviews">
-            면접 ({statusCounts.interviews})
-          </TabsTrigger>
-          <TabsTrigger value="completed" data-testid="tab-completed">
-            완료 ({statusCounts.completed})
-          </TabsTrigger>
-        </TabsList>
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
+          <TabsList className="grid w-full grid-cols-4">
+            <TabsTrigger value="all" data-testid="tab-all">
+              전체 ({statusCounts.all})
+            </TabsTrigger>
+            <TabsTrigger value="pending" data-testid="tab-pending">
+              진행 중 ({statusCounts.pending})
+            </TabsTrigger>
+            <TabsTrigger value="interviews" data-testid="tab-interviews">
+              면접 ({statusCounts.interviews})
+            </TabsTrigger>
+            <TabsTrigger value="completed" data-testid="tab-completed">
+              완료 ({statusCounts.completed})
+            </TabsTrigger>
+          </TabsList>
 
         <TabsContent value={activeTab} className="space-y-4">
           {filteredApplications.length === 0 ? (
@@ -343,8 +349,9 @@ export default function MyApplicationsPage() {
               ))}
             </div>
           )}
-        </TabsContent>
-      </Tabs>
+          </TabsContent>
+        </Tabs>
+      </div>
     </div>
   );
 }

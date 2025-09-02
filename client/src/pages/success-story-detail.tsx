@@ -9,6 +9,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Heart, Eye, MessageCircle, Share, ArrowLeft } from "lucide-react";
 import { Link } from "wouter";
+import Navigation from "@/components/navigation";
 import { apiRequest } from "@/lib/queryClient";
 import type { SuccessStory, SuccessStoryComment } from "@shared/schema";
 
@@ -50,13 +51,16 @@ export default function SuccessStoryDetail() {
 
   if (isLoading) {
     return (
-      <div className="container mx-auto px-4 py-8">
-        <div className="animate-pulse space-y-4">
-          <div className="h-8 bg-gray-200 rounded w-1/4"></div>
-          <div className="h-64 bg-gray-200 rounded"></div>
-          <div className="space-y-2">
-            <div className="h-4 bg-gray-200 rounded w-full"></div>
-            <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+        <Navigation />
+        <div className="container mx-auto px-4 py-8">
+          <div className="animate-pulse space-y-4">
+            <div className="h-8 bg-gray-200 rounded w-1/4"></div>
+            <div className="h-64 bg-gray-200 rounded"></div>
+            <div className="space-y-2">
+              <div className="h-4 bg-gray-200 rounded w-full"></div>
+              <div className="h-4 bg-gray-200 rounded w-3/4"></div>
+            </div>
           </div>
         </div>
       </div>
@@ -65,11 +69,14 @@ export default function SuccessStoryDetail() {
 
   if (!story) {
     return (
-      <div className="container mx-auto px-4 py-8 text-center">
-        <h2 className="text-2xl font-bold mb-4">스토리를 찾을 수 없습니다</h2>
-        <Link href="/success-stories">
-          <Button>목록으로 돌아가기</Button>
-        </Link>
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+        <Navigation />
+        <div className="container mx-auto px-4 py-8 text-center">
+          <h2 className="text-2xl font-bold mb-4">스토리를 찾을 수 없습니다</h2>
+          <Link href="/success-stories">
+            <Button>목록으로 돌아가기</Button>
+          </Link>
+        </div>
       </div>
     );
   }
@@ -87,6 +94,7 @@ export default function SuccessStoryDetail() {
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      <Navigation />
       <div className="container mx-auto px-4 py-8">
         {/* 헤더 */}
         <div className="mb-6">

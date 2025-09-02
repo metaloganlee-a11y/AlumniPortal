@@ -22,7 +22,7 @@ export default function TestLogin() {
   const handleSimpleLogin = async () => {
     setIsLoading(true);
     try {
-      const res = await apiRequest('POST', '/api/auth/test-login', {
+      const res = await apiRequest('/api/auth/test-login', 'POST', {
         username,
         password,
         userType: username // admin으로 로그인하면 관리자 타입으로 설정
@@ -52,7 +52,7 @@ export default function TestLogin() {
   const handleDevLogin = async () => {
     setIsLoading(true);
     try {
-      const res = await apiRequest('POST', '/api/auth/dev-login', {
+      const res = await apiRequest('/api/auth/dev-login', 'POST', {
         userType: selectedUserType
       });
       
