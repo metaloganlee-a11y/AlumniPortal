@@ -428,60 +428,83 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
       const userData = testUserData[userType as keyof typeof testUserData] || testUserData.student;
       
-      // 테스트 사용자 생성/조회
-      let user = await storage.getUserByKakaoId(userData.kakaoId);
+      // 테스트 사용자 생성/조회 (데이터베이스 연결 오류 시 임시 사용자 생성)
+      let user = null;
       
-      if (!user) {
-        try {
-          const existingUser = await storage.getUserByEmail(userData.email);
-          if (existingUser) {
-            user = existingUser;
-            await storage.updateUser(user.id, { 
-              kakaoId: userData.kakaoId,
-              userType: userData.userType,
-              name: userData.name
-            });
-          }
-        } catch (error) {
-          // 계속 진행
-        }
+      try {
+        user = await storage.getUserByKakaoId(userData.kakaoId);
         
         if (!user) {
-          user = await storage.createUser({
-            kakaoId: userData.kakaoId,
-            email: userData.email,
-            name: userData.name,
-            profileImage: null,
-            userType: userData.userType,
-            status: "active",
-            isDetailProfileCompleted: true,
-          });
-        }
-        
-        // 프로필 생성
-        try {
-          const profile = await storage.getUserProfile(user.id);
-          if (!profile) {
-            await storage.createUserProfile({
-              userId: user.id,
-              studentId: userData.studentId,
-              graduationYear: userData.graduationYear,
-              major: userData.major,
-              currentStatus: userData.currentStatus,
+          try {
+            const existingUser = await storage.getUserByEmail(userData.email);
+            if (existingUser) {
+              user = existingUser;
+              await storage.updateUser(user.id, { 
+                kakaoId: userData.kakaoId,
+                userType: userData.userType,
+                name: userData.name
+              });
+            }
+          } catch (error) {
+            // 계속 진행
+          }
+          
+          if (!user) {
+            user = await storage.createUser({
+              kakaoId: userData.kakaoId,
+              email: userData.email,
+              name: userData.name,
+              profileImage: null,
+              userType: userData.userType,
+              status: "active",
+              isDetailProfileCompleted: true,
             });
           }
-        } catch (error) {
-          // 프로필 생성 에러는 무시
+          
+          // 프로필 생성
+          try {
+            const profile = await storage.getUserProfile(user.id);
+            if (!profile) {
+              await storage.createUserProfile({
+                userId: user.id,
+                studentId: userData.studentId,
+                graduationYear: userData.graduationYear,
+                major: userData.major,
+                currentStatus: userData.currentStatus,
+              });
+            }
+          } catch (error) {
+            // 프로필 생성 에러는 무시
+          }
         }
+      } catch (dbError) {
+        // 데이터베이스 연결 실패 시 임시 사용자 데이터 사용
+        console.log('Database connection failed, using temporary test user data:', dbError);
+        user = {
+          id: `dev-${userType}-${Date.now()}`,
+          kakaoId: userData.kakaoId,
+          email: userData.email,
+          name: userData.name,
+          profileImage: null,
+          userType: userData.userType,
+          status: "active",
+          isDetailProfileCompleted: true,
+          createdAt: new Date(),
+          updatedAt: new Date()
+        };
       }
       
       // 세션에 사용자 정보 저장
-      req.session!.user = { id: user.id, userType: user.userType };
-      
-      res.json(apiResponse.success({ 
-        user,
-        message: `${userData.name}로 로그인되었습니다.`
-      }));
+      if (user) {
+        req.session!.user = { id: user.id, userType: user.userType };
+        
+        res.json(apiResponse.success({ 
+          user,
+          message: `${userData.name}로 로그인되었습니다.`
+        }));
+      } else {
+        throw new Error('테스트 사용자 생성 실패');
+      }
     }));
 
     // 테스트 로그인 API (호환성 유지)
