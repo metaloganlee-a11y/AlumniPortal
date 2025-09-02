@@ -690,7 +690,7 @@ export default function ResumeManagement() {
               ) : (
                 <div className="space-y-3">
                   {(aiReviews as any[]).map((review: any) => {
-                    const scoreBadge = getScoreBadge(review.score || 0);
+                    const scoreBadge = getScoreBadge(review.overallScore || 0);
                     return (
                       <Card 
                         key={review.id}
@@ -709,7 +709,7 @@ export default function ResumeManagement() {
                               </CardDescription>
                             </div>
                             <Badge variant={scoreBadge.variant}>
-                              {review.score || 0}점
+                              {review.overallScore || 0}점
                             </Badge>
                           </div>
                         </CardHeader>
@@ -727,8 +727,8 @@ export default function ResumeManagement() {
                   {/* Dynamic AI Feedback Visualization */}
                   <AIFeedbackVisualization 
                     analysisData={{
-                      score: selectedAIReview.score || 0,
-                      analysisResult: selectedAIReview.analysisResult,
+                      score: selectedAIReview.overallScore || 0,
+                      analysisResult: selectedAIReview.analysis,
                       createdAt: selectedAIReview.createdAt
                     }}
                     compareData={(aiReviews as any[]).slice(0, -1)} // Compare with previous reviews
@@ -746,23 +746,23 @@ export default function ResumeManagement() {
                     <CardContent>
                       <div className="flex items-center justify-between mb-4">
                         <div>
-                          <div className={`text-4xl font-bold ${getScoreColor(selectedAIReview.score || 0)}`}>
-                            {selectedAIReview.score || 0}
+                          <div className={`text-4xl font-bold ${getScoreColor(selectedAIReview.overallScore || 0)}`}>
+                            {selectedAIReview.overallScore || 0}
                           </div>
                           <div className="text-sm text-muted-foreground">100점 만점</div>
                         </div>
                         <div className="text-right">
-                          <Badge variant={getScoreBadge(selectedAIReview.score || 0).variant} className="text-lg px-3 py-1">
-                            {getScoreBadge(selectedAIReview.score || 0).label}
+                          <Badge variant={getScoreBadge(selectedAIReview.overallScore || 0).variant} className="text-lg px-3 py-1">
+                            {getScoreBadge(selectedAIReview.overallScore || 0).label}
                           </Badge>
                         </div>
                       </div>
-                      <Progress value={selectedAIReview.score || 0} className="w-full" />
+                      <Progress value={selectedAIReview.overallScore || 0} className="w-full" />
                     </CardContent>
                   </Card>
 
                   {/* Section Scores */}
-                  {selectedAIReview.analysisResult?.sections && (
+                  {selectedAIReview.analysis?.sections && (
                     <Card>
                       <CardHeader>
                         <CardTitle className="flex items-center gap-2">
@@ -771,7 +771,7 @@ export default function ResumeManagement() {
                         </CardTitle>
                       </CardHeader>
                       <CardContent className="space-y-4">
-                        {Object.entries(selectedAIReview.analysisResult.sections).map(([section, data]: [string, any]) => (
+                        {Object.entries(selectedAIReview.analysis.sections).map(([section, data]: [string, any]) => (
                           <div key={section} className="space-y-2">
                             <div className="flex justify-between items-center">
                               <span className="font-medium capitalize">
@@ -796,7 +796,7 @@ export default function ResumeManagement() {
                   {/* Strengths & Improvements */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                     {/* Strengths */}
-                    {selectedAIReview.analysisResult?.strengths && (
+                    {selectedAIReview.analysis?.strengths && (
                       <Card>
                         <CardHeader>
                           <CardTitle className="flex items-center gap-2 text-green-700">
@@ -806,7 +806,7 @@ export default function ResumeManagement() {
                         </CardHeader>
                         <CardContent>
                           <ul className="space-y-2">
-                            {selectedAIReview.analysisResult.strengths.map((strength: string, index: number) => (
+                            {selectedAIReview.analysis.strengths.map((strength: string, index: number) => (
                               <li key={index} className="flex items-start gap-2">
                                 <CheckCircle className="h-4 w-4 text-green-600 mt-0.5 flex-shrink-0" />
                                 <span className="text-sm">{strength}</span>
@@ -818,7 +818,7 @@ export default function ResumeManagement() {
                     )}
 
                     {/* Improvements */}
-                    {selectedAIReview.analysisResult?.improvements && (
+                    {selectedAIReview.analysis?.improvements && (
                       <Card>
                         <CardHeader>
                           <CardTitle className="flex items-center gap-2 text-orange-700">
@@ -828,7 +828,7 @@ export default function ResumeManagement() {
                         </CardHeader>
                         <CardContent>
                           <ul className="space-y-2">
-                            {selectedAIReview.analysisResult.improvements.map((improvement: string, index: number) => (
+                            {selectedAIReview.analysis.improvements.map((improvement: string, index: number) => (
                               <li key={index} className="flex items-start gap-2">
                                 <AlertCircle className="h-4 w-4 text-orange-600 mt-0.5 flex-shrink-0" />
                                 <span className="text-sm">{improvement}</span>
@@ -841,7 +841,7 @@ export default function ResumeManagement() {
                   </div>
 
                   {/* Keywords Analysis */}
-                  {selectedAIReview.analysisResult?.keywords && (
+                  {selectedAIReview.analysis?.keywords && (
                     <Card>
                       <CardHeader>
                         <CardTitle className="flex items-center gap-2">
@@ -853,7 +853,7 @@ export default function ResumeManagement() {
                         <div>
                           <h4 className="font-medium text-green-700 mb-2">포함된 키워드</h4>
                           <div className="flex flex-wrap gap-2">
-                            {selectedAIReview.analysisResult.keywords.present.map((keyword: string, index: number) => (
+                            {selectedAIReview.analysis.keywords.present.map((keyword: string, index: number) => (
                               <Badge key={index} variant="secondary" className="text-green-700 bg-green-100">
                                 {keyword}
                               </Badge>
@@ -864,7 +864,7 @@ export default function ResumeManagement() {
                         <div>
                           <h4 className="font-medium text-red-700 mb-2">누락된 키워드</h4>
                           <div className="flex flex-wrap gap-2">
-                            {selectedAIReview.analysisResult.keywords.missing.map((keyword: string, index: number) => (
+                            {selectedAIReview.analysis.keywords.missing.map((keyword: string, index: number) => (
                               <Badge key={index} variant="outline" className="text-red-700 border-red-300">
                                 {keyword}
                               </Badge>
@@ -876,7 +876,7 @@ export default function ResumeManagement() {
                   )}
 
                   {/* Industry Match */}
-                  {selectedAIReview.analysisResult?.industryMatch && (
+                  {selectedAIReview.analysis?.industryMatch && (
                     <Card>
                       <CardHeader>
                         <CardTitle className="flex items-center gap-2">
@@ -886,16 +886,16 @@ export default function ResumeManagement() {
                       </CardHeader>
                       <CardContent className="space-y-4">
                         <div className="flex justify-between items-center">
-                          <span>대상 업계: <strong>{selectedAIReview.analysisResult.industryMatch.targetIndustry}</strong></span>
-                          <span className={`font-bold ${getScoreColor(selectedAIReview.analysisResult.industryMatch.score)}`}>
-                            {selectedAIReview.analysisResult.industryMatch.score}점
+                          <span>대상 업계: <strong>{selectedAIReview.analysis.industryMatch.targetIndustry}</strong></span>
+                          <span className={`font-bold ${getScoreColor(selectedAIReview.analysis.industryMatch.score)}`}>
+                            {selectedAIReview.analysis.industryMatch.score}점
                           </span>
                         </div>
-                        <Progress value={selectedAIReview.analysisResult.industryMatch.score} className="w-full" />
+                        <Progress value={selectedAIReview.analysis.industryMatch.score} className="w-full" />
                         <div>
                           <h4 className="font-medium mb-2">업계 맞춤 추천사항</h4>
                           <ul className="space-y-1">
-                            {selectedAIReview.analysisResult.industryMatch.recommendations.map((rec: string, index: number) => (
+                            {selectedAIReview.analysis.industryMatch.recommendations.map((rec: string, index: number) => (
                               <li key={index} className="flex items-start gap-2">
                                 <Lightbulb className="h-4 w-4 text-yellow-600 mt-0.5 flex-shrink-0" />
                                 <span className="text-sm">{rec}</span>
