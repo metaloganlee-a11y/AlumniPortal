@@ -368,18 +368,79 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // ===== 개발 전용 테스트 로그인 =====
   if (process.env.NODE_ENV === 'development') {
+    // 통합 로그인 API (기존 dev-login과 test-login 통합)
     app.post("/api/auth/dev-login", asyncHandler(async (req, res) => {
-      const { userType = 'student' } = req.body;
+      const { userType = 'student', username, password } = req.body;
+      
+      // 사용자 타입별 테스트 사용자 정보
+      const testUserData = {
+        student: {
+          kakaoId: 'dev-student-user',
+          email: 'student@jeonju-tech.kr',
+          name: '재학생 테스트',
+          userType: 'student' as const,
+          studentId: '2024001',
+          graduationYear: undefined,
+          major: '컴퓨터공학과',
+          currentStatus: 'studying'
+        },
+        graduate: {
+          kakaoId: 'dev-graduate-user',
+          email: 'graduate@jeonju-tech.kr',
+          name: '졸업생 테스트',
+          userType: 'graduate' as const,
+          studentId: '2020001',
+          graduationYear: 2020,
+          major: '전자공학과',
+          currentStatus: 'employed'
+        },
+        teacher: {
+          kakaoId: 'dev-teacher-user',
+          email: 'teacher@jeonju-tech.kr',
+          name: '교사 테스트',
+          userType: 'teacher' as const,
+          studentId: 'T001',
+          graduationYear: undefined,
+          major: '교육학과',
+          currentStatus: 'teaching'
+        },
+        company: {
+          kakaoId: 'dev-company-user',
+          email: 'company@jeonju-tech.kr',
+          name: '기업 테스트',
+          userType: 'company' as const,
+          studentId: 'C001',
+          graduationYear: undefined,
+          major: '경영학과',
+          currentStatus: 'recruiting'
+        },
+        admin: {
+          kakaoId: 'dev-admin-user',
+          email: 'admin@jeonju-tech.kr',
+          name: '관리자 테스트',
+          userType: 'admin' as const,
+          studentId: 'A001',
+          graduationYear: undefined,
+          major: '행정학과',
+          currentStatus: 'managing'
+        }
+      };
+
+      const userData = testUserData[userType as keyof typeof testUserData] || testUserData.student;
       
       // 테스트 사용자 생성/조회
-      let user = await storage.getUserByKakaoId('dev-test-user');
+      let user = await storage.getUserByKakaoId(userData.kakaoId);
       
       if (!user) {
         try {
-          const existingUser = await storage.getUserByEmail('test@jeonju-tech.kr');
+          const existingUser = await storage.getUserByEmail(userData.email);
           if (existingUser) {
             user = existingUser;
-            await storage.updateUser(user.id, { kakaoId: 'dev-test-user' });
+            await storage.updateUser(user.id, { 
+              kakaoId: userData.kakaoId,
+              userType: userData.userType,
+              name: userData.name
+            });
           }
         } catch (error) {
           // 계속 진행
@@ -387,11 +448,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         if (!user) {
           user = await storage.createUser({
-            kakaoId: 'dev-test-user',
-            email: 'test@jeonju-tech.kr',
-            name: '테스트 사용자',
+            kakaoId: userData.kakaoId,
+            email: userData.email,
+            name: userData.name,
             profileImage: null,
-            userType: userType as any,
+            userType: userData.userType,
             status: "active",
             isDetailProfileCompleted: true,
           });
@@ -403,10 +464,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
           if (!profile) {
             await storage.createUserProfile({
               userId: user.id,
-              studentId: '2024001',
-              graduationYear: userType === 'graduate' ? 2020 : undefined,
-              major: '컴퓨터공학과',
-              currentStatus: userType === 'graduate' ? 'employed' : 'studying',
+              studentId: userData.studentId,
+              graduationYear: userData.graduationYear,
+              major: userData.major,
+              currentStatus: userData.currentStatus,
             });
           }
         } catch (error) {
@@ -419,17 +480,174 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       res.json(apiResponse.success({ 
         user,
-        message: `${userType} 타입으로 로그인되었습니다.`
+        message: `${userData.name}로 로그인되었습니다.`
       }));
     }));
 
-    app.post("/api/auth/logout", asyncHandler(async (req, res) => {
-      req.session?.destroy((err) => {
-        if (err) {
-          return res.status(500).json(apiResponse.error("로그아웃 실패"));
+    // 테스트 로그인 API (호환성 유지)
+    app.post("/api/auth/test-login", asyncHandler(async (req, res) => {
+      const { username, password, userType } = req.body;
+      
+      // 아이디/비밀번호 검증
+      const validCredentials = {
+        student: { username: 'student', password: 'student' },
+        graduate: { username: 'graduate', password: 'graduate' },
+        teacher: { username: 'teacher', password: 'teacher' },
+        company: { username: 'company', password: 'company' },
+        admin: { username: 'admin', password: 'admin' }
+      };
+
+      const accountType = userType || Object.keys(validCredentials).find(type => 
+        validCredentials[type as keyof typeof validCredentials].username === username &&
+        validCredentials[type as keyof typeof validCredentials].password === password
+      ) || 'student';
+
+      if (username && password && validCredentials[accountType as keyof typeof validCredentials]) {
+        const valid = validCredentials[accountType as keyof typeof validCredentials];
+        if (username !== valid.username || password !== valid.password) {
+          return res.status(401).json(apiResponse.error("Invalid credentials"));
         }
-        res.json(apiResponse.success({}, "로그아웃되었습니다."));
-      });
+      }
+
+      // dev-login API 재사용
+      return await asyncHandler(async (req, res) => {
+        const { userType = accountType } = req.body;
+        
+        // dev-login 로직 재사용
+        const testUserData = {
+          student: {
+            kakaoId: 'dev-student-user',
+            email: 'student@jeonju-tech.kr',
+            name: '재학생 테스트',
+            userType: 'student' as const,
+            studentId: '2024001',
+            graduationYear: undefined,
+            major: '컴퓨터공학과',
+            currentStatus: 'studying'
+          },
+          graduate: {
+            kakaoId: 'dev-graduate-user',
+            email: 'graduate@jeonju-tech.kr',
+            name: '졸업생 테스트',
+            userType: 'graduate' as const,
+            studentId: '2020001',
+            graduationYear: 2020,
+            major: '전자공학과',
+            currentStatus: 'employed'
+          },
+          teacher: {
+            kakaoId: 'dev-teacher-user',
+            email: 'teacher@jeonju-tech.kr',
+            name: '교사 테스트',
+            userType: 'teacher' as const,
+            studentId: 'T001',
+            graduationYear: undefined,
+            major: '교육학과',
+            currentStatus: 'teaching'
+          },
+          company: {
+            kakaoId: 'dev-company-user',
+            email: 'company@jeonju-tech.kr',
+            name: '기업 테스트',
+            userType: 'company' as const,
+            studentId: 'C001',
+            graduationYear: undefined,
+            major: '경영학과',
+            currentStatus: 'recruiting'
+          },
+          admin: {
+            kakaoId: 'dev-admin-user',
+            email: 'admin@jeonju-tech.kr',
+            name: '관리자 테스트',
+            userType: 'admin' as const,
+            studentId: 'A001',
+            graduationYear: undefined,
+            major: '행정학과',
+            currentStatus: 'managing'
+          }
+        };
+
+        const userData = testUserData[userType as keyof typeof testUserData] || testUserData.student;
+        
+        // 테스트 사용자 생성/조회
+        let user = await storage.getUserByKakaoId(userData.kakaoId);
+        
+        if (!user) {
+          try {
+            const existingUser = await storage.getUserByEmail(userData.email);
+            if (existingUser) {
+              user = existingUser;
+              await storage.updateUser(user.id, { 
+                kakaoId: userData.kakaoId,
+                userType: userData.userType,
+                name: userData.name
+              });
+            }
+          } catch (error) {
+            // 계속 진행
+          }
+          
+          if (!user) {
+            user = await storage.createUser({
+              kakaoId: userData.kakaoId,
+              email: userData.email,
+              name: userData.name,
+              profileImage: null,
+              userType: userData.userType,
+              status: "active",
+              isDetailProfileCompleted: true,
+            });
+          }
+          
+          // 프로필 생성
+          try {
+            const profile = await storage.getUserProfile(user.id);
+            if (!profile) {
+              await storage.createUserProfile({
+                userId: user.id,
+                studentId: userData.studentId,
+                graduationYear: userData.graduationYear,
+                major: userData.major,
+                currentStatus: userData.currentStatus,
+              });
+            }
+          } catch (error) {
+            // 프로필 생성 에러는 무시
+          }
+        }
+        
+        // 세션에 사용자 정보 저장
+        req.session!.user = { id: user.id, userType: user.userType };
+        
+        res.json(apiResponse.success({ 
+          user,
+          message: `${userData.name}로 로그인되었습니다.`
+        }));
+      })(req, res);
+    }));
+
+    // 통합 로그아웃 API
+    app.post("/api/auth/logout", asyncHandler(async (req, res) => {
+      // 세션 완전 파기
+      if (req.session) {
+        req.session.destroy((err) => {
+          if (err) {
+            console.error('Session destruction error:', err);
+            return res.status(500).json(apiResponse.error("로그아웃 실패"));
+          }
+          
+          // 쿠키도 명시적으로 삭제
+          res.clearCookie('connect.sid', {
+            path: '/',
+            httpOnly: true,
+            secure: process.env.NODE_ENV === 'production'
+          });
+          
+          res.json(apiResponse.success({}, "모든 세션이 종료되었습니다."));
+        });
+      } else {
+        res.json(apiResponse.success({}, "이미 로그아웃되었습니다."));
+      }
     }));
   }
 

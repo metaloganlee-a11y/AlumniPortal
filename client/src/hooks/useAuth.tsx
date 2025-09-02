@@ -96,12 +96,30 @@ export function AuthProvider({ children }: AuthProviderProps) {
 
   const logout = async () => {
     try {
+      // 서버에서 세션 완전 삭제
       await apiRequest('/api/auth/logout', { method: 'POST' });
     } catch (error) {
       console.error('Logout error:', error);
     } finally {
+      // 클라이언트 상태 완전 정리
       setUser(null);
       setProfile(null);
+      
+      // 로컬 스토리지 정리
+      localStorage.clear();
+      sessionStorage.clear();
+      
+      // 현재 페이지가 로그인이 필요한 페이지라면 홈으로 리다이렉트
+      const currentPath = window.location.pathname;
+      const protectedPaths = [
+        '/dashboard', '/profile', '/resume-management', 
+        '/teacher-resume-review', '/ai-resume-review', '/jobs/create',
+        '/company', '/admin', '/students', '/reports', '/stats'
+      ];
+      
+      if (protectedPaths.some(path => currentPath.startsWith(path))) {
+        window.location.href = '/';
+      }
     }
   };
 

@@ -63,24 +63,23 @@ export function KakaoLogin() {
   const handleTestAccountLogin = async (userType: string) => {
     setIsLoading(true);
     try {
-      const res = await apiRequest('/api/auth/test-login', 'POST', {
-        username: userType,
-        password: userType,
-        userType: userType
+      const res = await apiRequest('/api/auth/test-login', {
+        method: 'POST',
+        body: JSON.stringify({
+          username: userType,
+          password: userType,
+          userType: userType
+        })
       });
       
-      if (res.ok) {
-        await refreshUser();
-        toast({
-          title: '테스트 로그인 성공',
-          description: `${getUserTypeLabel(userType)} 계정으로 로그인되었습니다.`,
-        });
-        
-        // 사용자 타입별 대시보드로 자동 이동
-        redirectToDashboard(userType);
-      } else {
-        throw new Error('Test login failed');
-      }
+      await refreshUser();
+      toast({
+        title: '테스트 로그인 성공',
+        description: `${getUserTypeLabel(userType)} 계정으로 로그인되었습니다.`,
+      });
+      
+      // 사용자 타입별 대시보드로 자동 이동
+      redirectToDashboard(userType);
     } catch (error) {
       toast({
         title: '테스트 로그인 실패',
@@ -97,24 +96,23 @@ export function KakaoLogin() {
     setIsLoading(true);
     try {
       const userType = getUserTypeFromCredentials(username, password);
-      const res = await apiRequest('/api/auth/test-login', 'POST', {
-        username,
-        password,
-        userType
+      const res = await apiRequest('/api/auth/test-login', {
+        method: 'POST',
+        body: JSON.stringify({
+          username,
+          password,
+          userType
+        })
       });
       
-      if (res.ok) {
-        await refreshUser();
-        toast({
-          title: '로그인 성공',
-          description: `${getUserTypeLabel(userType)} 계정으로 로그인되었습니다.`,
-        });
-        
-        // 사용자 타입별 대시보드로 자동 이동
-        redirectToDashboard(userType);
-      } else {
-        throw new Error('Login failed');
-      }
+      await refreshUser();
+      toast({
+        title: '로그인 성공',
+        description: `${getUserTypeLabel(userType)} 계정으로 로그인되었습니다.`,
+      });
+      
+      // 사용자 타입별 대시보드로 자동 이동
+      redirectToDashboard(userType);
     } catch (error) {
       toast({
         title: '로그인 실패',
