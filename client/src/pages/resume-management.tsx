@@ -19,6 +19,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Progress } from "@/components/ui/progress";
 import { Separator } from "@/components/ui/separator";
 import { Alert, AlertDescription } from "@/components/ui/alert";
+import { AIFeedbackVisualization } from "@/components/AIFeedbackVisualization";
 
 // Form schemas
 const resumeFormSchema = z.object({
@@ -419,7 +420,7 @@ export default function ResumeManagement() {
             <div className="flex justify-center py-8">
               <div className="text-muted-foreground">로딩 중...</div>
             </div>
-          ) : resumes.length === 0 ? (
+          ) : (resumes as any[]).length === 0 ? (
             <Card>
               <CardContent className="py-8 text-center">
                 <FileText className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
@@ -429,7 +430,7 @@ export default function ResumeManagement() {
             </Card>
           ) : (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {resumes.map((resume: any) => (
+              {(resumes as any[]).map((resume: any) => (
                 <Card key={resume.id} data-testid={`card-resume-${resume.id}`}>
                   <CardHeader>
                     <CardTitle className="text-lg">{resume.title}</CardTitle>
@@ -493,7 +494,7 @@ export default function ResumeManagement() {
             <div className="flex justify-center py-8">
               <div className="text-muted-foreground">로딩 중...</div>
             </div>
-          ) : reviewRequests.length === 0 ? (
+          ) : (reviewRequests as any[]).length === 0 ? (
             <Card>
               <CardContent className="py-8 text-center">
                 <Clock className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
@@ -503,7 +504,7 @@ export default function ResumeManagement() {
             </Card>
           ) : (
             <div className="space-y-4">
-              {reviewRequests.map((request: any) => (
+              {(reviewRequests as any[]).map((request: any) => (
                 <Card key={request.id} data-testid={`card-review-request-${request.id}`}>
                   <CardHeader>
                     <div className="flex justify-between items-start">
@@ -578,7 +579,7 @@ export default function ResumeManagement() {
                           <FormControl>
                             <select {...field} className="w-full p-2 border rounded" data-testid="select-resume-ai">
                               <option value="">이력서를 선택해주세요</option>
-                              {resumes.map((resume: any) => (
+                              {(resumes as any[]).map((resume: any) => (
                                 <option key={resume.id} value={resume.id}>
                                   {resume.title}
                                 </option>
@@ -638,7 +639,7 @@ export default function ResumeManagement() {
                 <div className="flex justify-center py-8">
                   <div className="text-muted-foreground">로딩 중...</div>
                 </div>
-              ) : aiReviews.length === 0 ? (
+              ) : (aiReviews as any[]).length === 0 ? (
                 <Card>
                   <CardContent className="py-8 text-center">
                     <Bot className="h-12 w-12 mx-auto text-muted-foreground mb-4" />
@@ -650,7 +651,7 @@ export default function ResumeManagement() {
                 </Card>
               ) : (
                 <div className="space-y-3">
-                  {aiReviews.map((review: any) => {
+                  {(aiReviews as any[]).map((review: any) => {
                     const scoreBadge = getScoreBadge(review.score || 0);
                     return (
                       <Card 
@@ -685,6 +686,17 @@ export default function ResumeManagement() {
             <div className="lg:col-span-2 space-y-6">
               {selectedAIReview ? (
                 <>
+                  {/* Dynamic AI Feedback Visualization */}
+                  <AIFeedbackVisualization 
+                    analysisData={{
+                      score: selectedAIReview.score || 0,
+                      analysisResult: selectedAIReview.analysisResult,
+                      createdAt: selectedAIReview.createdAt
+                    }}
+                    compareData={(aiReviews as any[]).slice(0, -1)} // Compare with previous reviews
+                    showAnimations={true}
+                  />
+
                   {/* Overall Score */}
                   <Card>
                     <CardHeader>
