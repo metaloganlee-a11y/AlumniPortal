@@ -22,21 +22,22 @@ export default function TestLogin() {
   const handleSimpleLogin = async () => {
     setIsLoading(true);
     try {
-      const res = await apiRequest('/api/auth/test-login', 'POST', {
-        username,
-        password,
-        userType: username // admin으로 로그인하면 관리자 타입으로 설정
+      const res = await apiRequest('/api/auth/dev-login', {
+        method: 'POST',
+        body: JSON.stringify({
+          userType: username === 'admin' ? 'admin' : selectedUserType
+        })
       });
       
-      if (res.ok) {
+      const data = await res.json();
+      if (data.success) {
         await refreshUser();
         toast({
           title: '로그인 성공',
-          description: '관리자 계정으로 로그인되었습니다.',
+          description: `${getUserTypeLabel(username === 'admin' ? 'admin' : selectedUserType)} 계정으로 로그인되었습니다.`,
         });
       } else {
-        const errorData = await res.json();
-        throw new Error(errorData.error || '로그인 실패');
+        throw new Error(data.error || '로그인 실패');
       }
     } catch (error: any) {
       toast({
@@ -52,23 +53,27 @@ export default function TestLogin() {
   const handleDevLogin = async () => {
     setIsLoading(true);
     try {
-      const res = await apiRequest('/api/auth/dev-login', 'POST', {
-        userType: selectedUserType
+      const res = await apiRequest('/api/auth/dev-login', {
+        method: 'POST',
+        body: JSON.stringify({
+          userType: selectedUserType
+        })
       });
       
-      if (res.ok) {
+      const data = await res.json();
+      if (data.success) {
         await refreshUser();
         toast({
           title: '테스트 로그인 성공',
           description: `${getUserTypeLabel(selectedUserType)} 계정으로 로그인되었습니다.`,
         });
       } else {
-        throw new Error('Dev login failed');
+        throw new Error(data.error || 'Dev login failed');
       }
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: '테스트 로그인 실패',
-        description: '테스트 로그인 중 오류가 발생했습니다.',
+        description: error.message || '테스트 로그인 중 오류가 발생했습니다.',
         variant: 'destructive',
       });
     } finally {

@@ -118,49 +118,24 @@ function Router() {
       
       {/* 사용자 타입별 대시보드 직접 접근 */}
       <Route path="/dashboard/student">
-        {() => {
-          const { user } = useAuth();
-          if (!user) return <KakaoLogin />;
-          return <StudentDashboard />;
-        }}
+        {() => <LoginRequired><StudentDashboard /></LoginRequired>}
       </Route>
       <Route path="/dashboard/graduate">
-        {() => {
-          const { user } = useAuth();
-          if (!user) return <KakaoLogin />;
-          return <GraduateDashboard />;
-        }}
+        {() => <LoginRequired><GraduateDashboard /></LoginRequired>}
       </Route>
       <Route path="/dashboard/teacher">
-        {() => {
-          const { user } = useAuth();
-          if (!user) return <KakaoLogin />;
-          return <TeacherDashboard />;
-        }}
+        {() => <LoginRequired requiredUserTypes={['teacher']}><TeacherDashboard /></LoginRequired>}
       </Route>
       <Route path="/dashboard/company">
-        {() => {
-          const { user } = useAuth();
-          if (!user) return <KakaoLogin />;
-          return <CompanyDashboard />;
-        }}
+        {() => <LoginRequired requiredUserTypes={['company']}><CompanyDashboard /></LoginRequired>}
       </Route>
       <Route path="/dashboard/admin">
-        {() => {
-          const { user } = useAuth();
-          if (!user) return <KakaoLogin />;
-          return <AdminDashboard />;
-        }}
+        {() => <LoginRequired requiredUserTypes={['admin']}><AdminDashboard /></LoginRequired>}
       </Route>
       
       {/* 관리자 전용 페이지 */}
       <Route path="/admin">
-        {() => {
-          const { user } = useAuth();
-          if (!user) return <KakaoLogin />;
-          if (user.userType !== 'admin') return <div className="p-8 text-center"><h1 className="text-2xl font-bold text-red-600">접근 권한이 없습니다</h1><p className="text-gray-600 mt-2">관리자만 접근 가능합니다.</p></div>;
-          return <AdminDashboard />;
-        }}
+        {() => <LoginRequired requiredUserTypes={['admin']}><AdminDashboard /></LoginRequired>}
       </Route>
       
       {/* 모든 서비스 페이지 - 로그인 없이 접근 가능 */}
@@ -225,12 +200,7 @@ function Router() {
       
       {/* 관리자 전용 페이지 */}
       <Route path="/admin/notification-templates">
-        {() => {
-          const { user } = useAuth();
-          if (!user) return <KakaoLogin />;
-          if (user.userType !== 'admin') return <div className="p-8 text-center"><h1 className="text-2xl font-bold text-red-600">접근 권한이 없습니다</h1><p className="text-gray-600 mt-2">관리자만 접근 가능합니다.</p></div>;
-          return <NotificationTemplates />;
-        }}
+        {() => <LoginRequired requiredUserTypes={['admin']}><NotificationTemplates /></LoginRequired>}
       </Route>
       
       {/* 등록 페이지 - 로그인 없이 접근 가능 */}
