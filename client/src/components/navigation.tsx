@@ -15,6 +15,17 @@ export default function Navigation() {
   const [isOpen, setIsOpen] = useState(false);
   const { user, isAuthenticated, logout, refreshUser } = useAuth();
 
+  const getUserTypeLabel = (userType: string) => {
+    const typeLabels = {
+      student: '재학생',
+      graduate: '졸업생',
+      teacher: '교사',
+      company: '기업',
+      admin: '관리자'
+    };
+    return typeLabels[userType as keyof typeof typeLabels] || '사용자';
+  };
+
 
   const handleLogout = async () => {
     try {
@@ -26,7 +37,6 @@ export default function Navigation() {
 
   const navItems = [
     { label: "홈", href: "/" },
-    { label: "대시보드", href: "/dashboard" },
     { label: "채용 정보", href: "/jobs" },
     { label: "동문 네트워킹", href: "/networking" },
     { label: "진로 상담", href: "/counseling" },
@@ -59,7 +69,7 @@ export default function Navigation() {
   return (
     <nav className="bg-white shadow-sm border-b border-border sticky top-0 z-40">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex justify-between items-center h-18 lg:h-20">
+        <div className="flex justify-between items-center h-16 lg:h-18">
           <div className="flex items-center">
             <Link href="/" className="flex items-center space-x-3" data-testid="logo">
               <div className="relative flex-shrink-0">
@@ -81,12 +91,12 @@ export default function Navigation() {
             </Link>
           </div>
           
-          <div className="hidden md:flex items-center space-x-4 lg:space-x-6 xl:space-x-8">
+          <div className="hidden md:flex items-center space-x-3 lg:space-x-5 xl:space-x-6">
             {navItems.map((item) => (
               <Link
                 key={item.href}
                 href={item.href}
-                className="text-foreground hover:text-primary transition-colors"
+                className="text-foreground hover:text-primary transition-colors font-medium"
                 data-testid={`nav-${item.label.replace(/\s+/g, '-')}`}
               >
                 {item.label}
@@ -95,7 +105,7 @@ export default function Navigation() {
             
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <button className="text-foreground hover:text-primary transition-colors">
+                <button className="text-foreground hover:text-primary transition-colors font-medium">
                   전체 서비스 ▼
                 </button>
               </DropdownMenuTrigger>
@@ -110,7 +120,7 @@ export default function Navigation() {
               </DropdownMenuContent>
             </DropdownMenu>
 
-            <div className="flex items-center space-x-2 lg:space-x-3">
+            <div className="flex items-center space-x-2 lg:space-x-3 ml-2 lg:ml-4">
               <Button variant="outline" size="sm" asChild>
                 <Link href="/graduate-registration">졸업생 등록</Link>
               </Button>
@@ -119,20 +129,28 @@ export default function Navigation() {
               </Button>
               
               {isAuthenticated ? (
-                <div className="flex items-center space-x-4">
-                  <span className="text-sm text-muted-foreground">
-                    {user?.name || user?.email || '사용자'}님
-                  </span>
-                  <Button 
-                    variant="outline"
-                    onClick={handleLogout}
-                    data-testid="button-logout"
-                  >
-                    로그아웃
-                  </Button>
+                <div className="flex flex-col items-end space-y-1 ml-3">
+                  <div className="flex items-center space-x-3">
+                    <span className="text-sm text-muted-foreground">
+                      {user?.name || user?.email || '사용자'}님
+                    </span>
+                    <Button 
+                      variant="outline"
+                      size="sm"
+                      onClick={handleLogout}
+                      data-testid="button-logout"
+                    >
+                      로그아웃
+                    </Button>
+                  </div>
+                  {user?.userType && (
+                    <div className="text-xs text-primary font-medium bg-primary/10 px-2 py-1 rounded-full">
+                      {getUserTypeLabel(user.userType)}
+                    </div>
+                  )}
                 </div>
               ) : (
-                <div className="flex items-center space-x-2">
+                <div className="flex items-center space-x-2 ml-3">
                   <Button asChild
                     className="bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
                     data-testid="button-login"
@@ -214,20 +232,27 @@ export default function Navigation() {
                   </div>
                   
                   {isAuthenticated ? (
-                    <div className="pt-4 border-t">
-                      <p className="text-sm text-muted-foreground mb-2">
-                        {user?.name || user?.email || '사용자'}님
-                      </p>
-                      <Button 
-                        variant="outline"
-                        onClick={() => {
-                          handleLogout();
-                          setIsOpen(false);
-                        }}
-                        data-testid="button-mobile-logout"
-                      >
-                        로그아웃
-                      </Button>
+                    <div className="pt-4 border-t space-y-3">
+                      <div className="flex flex-col space-y-2">
+                        <p className="text-sm text-muted-foreground">
+                          {user?.name || user?.email || '사용자'}님
+                        </p>
+                        <Button 
+                          variant="outline"
+                          onClick={() => {
+                            handleLogout();
+                            setIsOpen(false);
+                          }}
+                          data-testid="button-mobile-logout"
+                        >
+                          로그아웃
+                        </Button>
+                        {user?.userType && (
+                          <div className="inline-flex text-xs text-primary font-medium bg-primary/10 px-2 py-1 rounded-full self-start">
+                            {getUserTypeLabel(user.userType)}
+                          </div>
+                        )}
+                      </div>
                     </div>
                   ) : (
                     <div className="pt-4 border-t space-y-3">

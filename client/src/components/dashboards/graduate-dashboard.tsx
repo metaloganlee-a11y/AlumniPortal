@@ -69,8 +69,8 @@ export function GraduateDashboard() {
       
       {/* Dashboard Header */}
       <header className="bg-white shadow-sm border-b">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+          <div className="flex justify-between items-center">
             <div className="flex items-center space-x-4">
               <div className="w-10 h-10 bg-gradient-to-br from-green-600 to-emerald-600 rounded-full flex items-center justify-center">
                 <GraduationCap className="w-6 h-6 text-white" />
@@ -91,7 +91,7 @@ export function GraduateDashboard() {
         </div>
       </header>
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
         {/* 환영 메시지 */}
         <div className="mb-8">
           <div className="bg-gradient-to-r from-green-600 to-emerald-600 rounded-lg p-6 text-white">
