@@ -31,6 +31,7 @@ import MonitoringPage from "@/pages/monitoring";
 import GraduateRegistrationPage from "@/pages/graduate-registration";
 import CompanyRegistrationPage from "@/pages/company-registration";
 import TestLogin from "@/pages/test-login";
+import NotificationTemplates from "@/pages/admin/notification-templates";
 
 function LoadingScreen() {
   return (
@@ -163,6 +164,16 @@ function Router() {
       <Route path="/success-stories" component={SuccessStoriesPage} />
       <Route path="/success-stories/:id" component={SuccessStoryDetail} />
       <Route path="/monitoring" component={MonitoringPage} />
+      
+      {/* 관리자 전용 페이지 */}
+      <Route path="/admin/notification-templates">
+        {() => {
+          const { user } = useAuth();
+          if (!user) return <KakaoLogin />;
+          if (user.userType !== 'admin') return <div className="p-8 text-center"><h1 className="text-2xl font-bold text-red-600">접근 권한이 없습니다</h1><p className="text-gray-600 mt-2">관리자만 접근 가능합니다.</p></div>;
+          return <NotificationTemplates />;
+        }}
+      </Route>
       
       {/* 등록 페이지 - 로그인 없이 접근 가능 */}
       <Route path="/graduate-registration" component={GraduateRegistrationPage} />

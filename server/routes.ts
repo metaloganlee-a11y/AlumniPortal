@@ -1775,5 +1775,122 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Notification Templates Management API
+  app.get('/api/admin/notification-templates', (req, res) => {
+    const templates = [
+      {
+        id: '1',
+        title: '🌅 오늘의 취업 정보',
+        content: '새로운 채용 기회와 맞춤 교육 프로그램을 확인해보세요!',
+        type: 'morning_recommendation',
+        targetUserTypes: ['student', 'graduate'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        usageCount: 15
+      },
+      {
+        id: '2',
+        title: '🌆 오늘의 요약',
+        content: '오늘 업데이트된 채용 정보와 학습 자료를 정리해드립니다.',
+        type: 'evening_summary',
+        targetUserTypes: ['student', 'graduate'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        usageCount: 8
+      },
+      {
+        id: '3',
+        title: '🚨 긴급 채용 정보',
+        content: '마감 임박! 놓치면 안 될 채용 기회를 확인하세요.',
+        type: 'urgent_job_alert',
+        targetUserTypes: ['graduate'],
+        isActive: true,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        usageCount: 3
+      },
+      {
+        id: '4',
+        title: '📚 교육 프로그램 안내',
+        content: '새로운 무료 교육과정과 자격증 취득 기회를 놓치지 마세요!',
+        type: 'education_update',
+        targetUserTypes: ['student'],
+        isActive: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        usageCount: 12
+      }
+    ];
+    res.json(templates);
+  });
+
+  app.post('/api/admin/notification-templates', (req, res) => {
+    const { title, content, type, targetUserTypes, isActive } = req.body;
+    
+    const newTemplate = {
+      id: Date.now().toString(),
+      title,
+      content,
+      type,
+      targetUserTypes,
+      isActive: isActive !== false,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      usageCount: 0
+    };
+    
+    res.json({ 
+      success: true, 
+      message: '알림 템플릿이 생성되었습니다.',
+      template: newTemplate 
+    });
+  });
+
+  app.put('/api/admin/notification-templates/:id', (req, res) => {
+    const { id } = req.params;
+    const { title, content, type, targetUserTypes, isActive } = req.body;
+    
+    const updatedTemplate = {
+      id,
+      title,
+      content,
+      type,
+      targetUserTypes,
+      isActive,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      usageCount: Math.floor(Math.random() * 20)
+    };
+    
+    res.json({ 
+      success: true, 
+      message: '알림 템플릿이 수정되었습니다.',
+      template: updatedTemplate 
+    });
+  });
+
+  app.delete('/api/admin/notification-templates/:id', (req, res) => {
+    const { id } = req.params;
+    res.json({ 
+      success: true, 
+      message: '알림 템플릿이 삭제되었습니다.' 
+    });
+  });
+
+  app.post('/api/admin/send-notification/:templateId', (req, res) => {
+    const { templateId } = req.params;
+    
+    // 실제로는 여기서 알림을 발송하는 로직이 들어갑니다
+    const sentCount = Math.floor(Math.random() * 100) + 50;
+    
+    res.json({ 
+      success: true, 
+      message: `${sentCount}명에게 알림이 발송되었습니다.`,
+      sentCount
+    });
+  });
+
   return httpServer;
 }

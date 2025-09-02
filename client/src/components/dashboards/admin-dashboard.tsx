@@ -370,58 +370,75 @@ export function AdminDashboard() {
         </CardHeader>
         <CardContent>
           <div className="space-y-4">
+            <div className="flex items-center justify-between mb-4">
+              <p className="text-sm text-gray-600">
+                AI 알림을 발송하기 전에 먼저 템플릿을 생성하고 관리하세요.
+              </p>
+              <Button 
+                variant="default" 
+                onClick={() => window.location.href = '/admin/notification-templates'}
+                data-testid="button-manage-templates"
+              >
+                템플릿 관리하기
+              </Button>
+            </div>
+            
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <Button 
-                onClick={() => sendAINotificationsMutation.mutate({
-                  notificationType: 'morning_recommendation',
-                  targetUserTypes: ['student', 'graduate'],
-                  title: '🌅 오늘의 취업 정보',
-                  content: '새로운 채용 기회와 맞춤 교육 프로그램을 확인해보세요!'
-                })}
-                disabled={sendAINotificationsMutation.isPending}
-                data-testid="button-send-morning-notifications"
-              >
-                오전 추천 알림 발송
-              </Button>
+              <div className="p-4 border rounded-lg bg-gray-50">
+                <h4 className="font-medium text-gray-900 mb-2">📋 템플릿 기반 발송</h4>
+                <p className="text-sm text-gray-600 mb-3">
+                  미리 작성된 템플릿을 사용하여 일관된 품질의 알림을 발송합니다.
+                </p>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => window.location.href = '/admin/notification-templates'}
+                >
+                  템플릿 보기
+                </Button>
+              </div>
 
-              <Button 
-                onClick={() => sendAINotificationsMutation.mutate({
-                  notificationType: 'evening_summary',
-                  targetUserTypes: ['student', 'graduate'],
-                  title: '🌆 오늘의 요약',
-                  content: '오늘 업데이트된 채용 정보와 학습 자료를 정리해드립니다.'
-                })}
-                disabled={sendAINotificationsMutation.isPending}
-                data-testid="button-send-evening-notifications"
-              >
-                오후 요약 알림 발송
-              </Button>
+              <div className="p-4 border rounded-lg bg-blue-50">
+                <h4 className="font-medium text-gray-900 mb-2">⚙️ 자동 스케줄링</h4>
+                <p className="text-sm text-gray-600 mb-3">
+                  정해진 시간에 자동으로 알림을 발송하도록 설정할 수 있습니다.
+                </p>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => window.location.href = '/admin/notification-templates'}
+                >
+                  스케줄 설정
+                </Button>
+              </div>
 
-              <Button 
-                onClick={() => sendAINotificationsMutation.mutate({
-                  notificationType: 'urgent_job_alert',
-                  targetUserTypes: ['graduate'],
-                  title: '🚨 긴급 채용 정보',
-                  content: '마감 임박! 놓치면 안 될 채용 기회를 확인하세요.'
-                })}
-                disabled={sendAINotificationsMutation.isPending}
-                data-testid="button-send-urgent-alerts"
-              >
-                긴급 채용 알림 발송
-              </Button>
+              <div className="p-4 border rounded-lg bg-green-50">
+                <h4 className="font-medium text-gray-900 mb-2">📊 발송 통계</h4>
+                <p className="text-sm text-gray-600 mb-3">
+                  각 템플릿의 발송 횟수와 성과를 확인할 수 있습니다.
+                </p>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => window.location.href = '/admin/notification-templates'}
+                >
+                  통계 보기
+                </Button>
+              </div>
 
-              <Button 
-                onClick={() => sendAINotificationsMutation.mutate({
-                  notificationType: 'education_update',
-                  targetUserTypes: ['student'],
-                  title: '📚 교육 프로그램 안내',
-                  content: '새로운 무료 교육과정과 자격증 취득 기회를 놓치지 마세요!'
-                })}
-                disabled={sendAINotificationsMutation.isPending}
-                data-testid="button-send-education-updates"
-              >
-                교육 프로그램 알림 발송
-              </Button>
+              <div className="p-4 border rounded-lg bg-orange-50">
+                <h4 className="font-medium text-gray-900 mb-2">✨ AI 내용 생성</h4>
+                <p className="text-sm text-gray-600 mb-3">
+                  AI를 활용하여 효과적인 알림 내용을 자동 생성할 수 있습니다.
+                </p>
+                <Button 
+                  variant="outline" 
+                  size="sm"
+                  onClick={() => window.location.href = '/admin/notification-templates'}
+                >
+                  AI 생성하기
+                </Button>
+              </div>
             </div>
           </div>
         </CardContent>
