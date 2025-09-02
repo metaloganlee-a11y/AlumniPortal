@@ -2,6 +2,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
+import { useToast } from '@/hooks/use-toast';
 import { 
   Users, 
   MessageSquare, 
@@ -13,12 +14,31 @@ import {
   Bell,
   BookOpen,
   CheckCircle,
-  Briefcase
+  Briefcase,
+  LogOut,
+  Settings
 } from 'lucide-react';
 import { Link } from 'wouter';
 
 export function TeacherDashboard() {
-  const { user, profile } = useAuth();
+  const { user, profile, logout } = useAuth();
+  const { toast } = useToast();
+
+  const handleLogout = async () => {
+    try {
+      await logout();
+      toast({
+        title: '로그아웃',
+        description: '성공적으로 로그아웃되었습니다.',
+      });
+    } catch (error) {
+      toast({
+        title: '오류',
+        description: '로그아웃 중 오류가 발생했습니다.',
+        variant: 'destructive',
+      });
+    }
+  };
 
   const teacherStats = {
     totalStudents: 45,
@@ -105,11 +125,19 @@ export function TeacherDashboard() {
                 <Bell className="w-4 h-4 mr-2" />
                 알림 {teacherStats.counselingRequests}
               </Button>
-              <Button asChild>
+              <Button variant="outline" size="sm" asChild>
                 <Link href="/profile">
                   <User className="w-4 h-4 mr-2" />
                   프로필
                 </Link>
+              </Button>
+              <Button variant="outline" size="sm">
+                <Settings className="w-4 h-4 mr-2" />
+                설정
+              </Button>
+              <Button variant="outline" size="sm" onClick={handleLogout}>
+                <LogOut className="w-4 h-4 mr-2" />
+                로그아웃
               </Button>
             </div>
           </div>

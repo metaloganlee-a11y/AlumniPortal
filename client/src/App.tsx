@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { AuthProvider, useAuth } from "./hooks/useAuth.tsx";
 import { KakaoLogin } from "./components/kakao-login";
 import { StudentDashboard } from "./components/dashboards/student-dashboard";
+import { GraduateDashboard } from "./components/dashboards/graduate-dashboard";
 import { TeacherDashboard } from "./components/dashboards/teacher-dashboard";
 import { CompanyDashboard } from "./components/dashboards/company-dashboard";
 import { AdminDashboard } from "./components/dashboards/admin-dashboard";
